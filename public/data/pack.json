@@ -1,4 +1,6 @@
 {
-  "pack": null,
-  "note": "Written by the mi-datapack-release skill. No data pack has been built yet."
+  "pack": "v08",
+  "file": "datapack-v08.json",
+  "sha256": "397383943960a599a33cfc8332325c1b561e1c1e39b7671b5146981c8e707b9c",
+  "schema": 1
 }

@@ -109,7 +109,7 @@ a { color: var(--teal); }
   border-top: 1px solid var(--line);
 }
 .row:first-child { border-top: 0; }
-.row .label { color: var(--muted); font-size: 13px; }
+.row .label { flex: none; color: var(--muted); font-size: 13px; }
 .row .value { font-weight: 600; text-align: right; }
 
 .pill {

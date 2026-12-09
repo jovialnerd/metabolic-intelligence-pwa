@@ -3,6 +3,7 @@ import { fetchVersion, type VersionInfo } from '../data/version';
 import { persistState, requestPersistence, storageEstimate } from '../data/storage';
 import { offlineReady } from '../app/sw-register';
 import { canPromptInstall, isIOS, isStandalone, promptInstall } from '../app/install';
+import { packState } from '../data/pack-state';
 
 const PERSIST_TEXT = {
   unknown: ['Not checked', 'pill--warn'],
@@ -24,7 +25,16 @@ export function Today() {
   }, []);
 
   const persist = PERSIST_TEXT[persistState.value];
-  const pack = version !== 'loading' && version?.pack ? version.pack : null;
+  const ps = packState.value;
+  const packText =
+    ps.status === 'ready'
+      ? `${ps.pack} · ${ps.counts.ingredients} ingredients · ${ps.counts.ledgerQualifying} qualifying sources`
+      : ps.status === 'loading'
+        ? 'Loading…'
+        : ps.status === 'error'
+          ? `Not loaded: ${ps.message}`
+          : 'Not built yet';
+  const newerPack = version !== 'loading' && version?.pack && ps.status === 'ready' && version.pack !== ps.pack ? version.pack : null;
 
   return (
     <main class="screen">
@@ -75,8 +85,14 @@ export function Today() {
           )}
           <div class="row">
             <span class="label">Data pack</span>
-            <span class="value">{version === 'loading' ? '…' : pack ?? 'Not built yet'}</span>
+            <span class="value" data-testid="pack-status">{packText}</span>
           </div>
+          {newerPack && (
+            <div class="row">
+              <span class="label">Newer data pack online</span>
+              <span class="pill pill--warn">{newerPack}</span>
+            </div>
+          )}
           <div class="row">
             <span class="label">App version</span>
             <span class="value" data-testid="app-version">

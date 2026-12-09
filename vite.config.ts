@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')) as { version: string };
+const packPointerPath = resolve(import.meta.dirname, 'public/data/pack.json');
+const packPointer = existsSync(packPointerPath) ? JSON.parse(readFileSync(packPointerPath, 'utf8')) : { pack: null };
 
 /**
  * Writes dist/data/version.json after the build: the data-pack pointer kept in
@@ -60,7 +62,9 @@ export default defineConfig(({ mode }) => ({
   // scope, its own databases and caches (mi-staging-*), its own install.
   base: mode === 'staging' ? '/staging/' : '/',
   define: {
-    __APP_VERSION__: JSON.stringify(pkg.version)
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    // The data pack this build ships with, so the app can load it offline.
+    __PACK__: JSON.stringify({ pack: packPointer.pack, file: packPointer.file, sha256: packPointer.sha256, schema: packPointer.schema })
   },
   plugins: [
     preact(),

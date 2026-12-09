@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://metabolic-intelligence/schema/datapack-1.json",
+  "title": "Metabolic Intelligence data pack, schema 1",
+  "type": "object",
+  "required": ["schema", "pack", "source", "counts", "nutrients", "ingredients", "composition", "categories", "rows", "ledger", "limits", "watchlist", "sources", "notes", "checks"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": { "type": ["string", "null"] },
+    "number": { "type": ["number", "null"] },
+    "verdict": { "enum": ["Keep", "Keep, fix dose", "Conditional", "Insufficient evidence", "Drop"] },
+    "grade": { "enum": ["A", "B", "C", "D"] },
+    "tier": { "enum": ["R", "S", "F", "X", null] },
+    "stackKey": { "enum": ["coreGated", "fullGated", "core", "full"] },
+    "ingredientId": { "type": "string", "pattern": "^I\\d+$" },
+    "nutrientId": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "flags": {
+      "type": "object",
+      "required": ["coreGated", "fullGated", "core", "full"],
+      "additionalProperties": false,
+      "properties": { "coreGated": { "type": "boolean" }, "fullGated": { "type": "boolean" }, "core": { "type": "boolean" }, "full": { "type": "boolean" } }
+    },
+    "stackNumbers": {
+      "type": "object",
+      "required": ["coreGated", "fullGated", "core", "full"],
+      "additionalProperties": false,
+      "properties": { "coreGated": { "type": "number" }, "fullGated": { "type": "number" }, "core": { "type": "number" }, "full": { "type": "number" } }
+    }
+  },
+  "properties": {
+    "schema": { "const": 1 },
+    "pack": { "type": "string", "pattern": "^v\\d+$" },
+    "source": {
+      "type": "object",
+      "required": ["workbook", "sha256"],
+      "properties": { "workbook": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "title": { "$ref": "#/$defs/text" }, "summary": { "$ref": "#/$defs/text" } }
+    },
+    "counts": { "type": "object" },
+    "nutrients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "unit"],
+        "additionalProperties": false,
+        "properties": { "id": { "$ref": "#/$defs/nutrientId" }, "label": { "type": "string" }, "unit": { "type": "string" }, "group": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "ingredients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "verdict", "grade", "doseG", "nsf", "stack"],
+        "properties": {
+          "id": { "$ref": "#/$defs/ingredientId" },
+          "name": { "type": "string" },
+          "verdict": { "$ref": "#/$defs/verdict" },
+          "grade": { "$ref": "#/$defs/grade" },
+          "doseG": { "type": ["number", "null"], "minimum": 0 },
+          "nsf": { "enum": ["Yes", "Exempt (food)", "Partial", "Not found", "Not checked"] },
+          "qualifyingSources": { "$ref": "#/$defs/number" },
+          "stack": { "$ref": "#/$defs/flags" }
+        }
+      }
+    },
+    "composition": {
+      "type": "object",
+      "propertyNames": { "pattern": "^I\\d+$" },
+      "additionalProperties": { "type": "object", "propertyNames": { "pattern": "^[a-z0-9_]+$" }, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "markers"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "bestTier": { "$ref": "#/$defs/tier" },
+          "markers": { "type": "array", "items": { "type": "object", "required": ["name", "tier"], "properties": { "name": { "type": "string" }, "tier": { "$ref": "#/$defs/tier" }, "altTiers": { "type": "array", "items": { "$ref": "#/$defs/tier" } }, "note": { "type": "string" } } } }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["categoryId", "ingredientId", "grade"],
+        "properties": { "categoryId": { "type": "integer" }, "ingredientId": { "$ref": "#/$defs/ingredientId" }, "grade": { "$ref": "#/$defs/grade" } }
+      }
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ingredientId", "citation", "qualifies"],
+        "properties": { "ingredientId": { "$ref": "#/$defs/ingredientId" }, "year": { "type": ["integer", "null"] }, "qualifies": { "type": "boolean" } }
+      }
+    },
+    "limits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["nutrientId", "label", "unit", "strictestUl", "ulAppliesTo"],
+        "properties": {
+          "nutrientId": { "$ref": "#/$defs/nutrientId" },
+          "components": { "type": "array", "items": { "$ref": "#/$defs/nutrientId" } },
+          "usUl": { "$ref": "#/$defs/number" },
+          "efsaUl": { "$ref": "#/$defs/number" },
+          "strictestUl": { "$ref": "#/$defs/number" },
+          "dv": { "$ref": "#/$defs/number" }
+        }
+      }
+    },
+    "watchlist": { "type": "array" },
+    "sources": { "type": "array" },
+    "notes": { "type": "array", "items": { "type": "object", "required": ["id"] } },
+    "checks": {
+      "type": "object",
+      "required": ["stackTotals", "stackStatus"],
+      "properties": {
+        "stackTotals": { "type": "object", "additionalProperties": { "$ref": "#/$defs/stackNumbers" } },
+        "stackStatus": { "type": "object" }
+      }
+    }
+  }
+}

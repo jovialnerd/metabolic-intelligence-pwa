@@ -58,7 +58,8 @@ src/
   main.tsx              entry: fonts, styles, router, install watch, service worker
   sw.ts                 service worker: precache, offline navigation, update on request
   app/                  shell, hash router, service-worker registration, install prompt
-  data/                 Dexie databases, version.json check, storage persistence
+  data/                 Dexie databases, data-pack types and loader, version.json check, storage persistence
+  engine/               stack totals, PhenoAge, KDM, unit conversions
   screens/              Today and the not-yet-built tabs
   ui/                   icons
 public/
@@ -66,6 +67,9 @@ public/
   icons/                app icons
   .htaccess             optional server rules (see Hosting)
 scripts/release.mjs     packages dist/ into a two-batch upload zip
+tools/build-datapack.mjs  workbook → data pack converter (tools/lib/xlsx-read.mjs reads .xlsx)
+schema/                 JSON schema of the data pack
+reports/                data-pack build reports
 tests/unit/             Vitest
 e2e/                    Playwright
 ```
@@ -111,7 +115,31 @@ Staging is uploaded into the `staging/` folder of the same subdomain and opened 
 
 ## Data packs
 
-Built from the workbook with the **mi-datapack-release** skill: `public/data/datapack-vNN.json` plus the pointer in `public/data/pack.json`. Packs are immutable: never edit a published one.
+A data pack is the workbook turned into one JSON file, built with the **mi-datapack-release** skill:
+
+```bash
+npm run datapack -- --workbook "C:\Users\<you>\Documents\Claude\TrainingProtocol\MetabolicMarkers_and_SuperFoodsSupplements_v08.xlsx"
+```
+
+`tools/build-datapack.mjs` reads the values Excel last calculated (it never writes to the workbook; if a formula has no saved value it asks you to open and save the file in Excel), then checks:
+
+- every sheet and header it needs, every ID and name, verdicts, grades, tiers and NSF statuses;
+- the ≥5 qualifying 2024–26 sources rule for every Keep / Keep, fix dose / Conditional ingredient;
+- the stack flags against verdict and NSF status, and **every stack total recomputed from composition × dose against Excel's own totals** (core and full, with and without the NSF gate);
+- the JSON schema in `schema/datapack.schema.json`.
+
+On success it writes `public/data/datapack-vNN.json`, the pointer `public/data/pack.json` and a report in `reports/datapack-vNN.md`; on any error it writes only the report. Packs are immutable: never edit a published one, build vNN+1 instead. The build is deterministic: the same workbook always gives the same file.
+
+The app ships the pack named in `pack.json`, verifies its SHA-256 and loads it once into its own database (`mi-pack-vNN`); older pack databases are then removed. The personal database is never touched.
+
+## Calculations (`src/engine`)
+
+| Module | What it does | Checked against |
+|---|---|---|
+| `stack.ts` | daily nutrient totals for any stack (composition × grams), % Daily Value, UL status (Within / Near ≥80 % / Above, diet added when the UL covers total intake) | Excel's Stack Totals & Limits: all totals and statuses, all four stacks |
+| `phenoage.ts` | PhenoAge (Levine et al. 2018, doi:10.18632/aging.101414) in the paper's units; counts as measured only when all nine markers are routine lab values from one blood draw | the paper's Table 1 units and weights; the old dashboard's result, which used the wrong units (59.1 vs 56.5 for the same inputs) |
+| `kdm.ts` | KDM biological age (Klemera & Doubal 2006, doi:10.1016/j.mad.2005.10.004), parameters passed in | the old dashboard's result (56.2). Its parameter set has no traceable source, so it is marked `validated: false` and not shown in the app |
+| `units.ts` | lab unit conversions (albumin, creatinine, glucose, CRP, BUN) | |
 
 ## Health information
 

@@ -56,8 +56,8 @@ describe('data pack database', () => {
     const v08 = openPackDb('test', 'v08');
     const v09 = openPackDb('test', 'v09');
     opened.push(v08, v09);
-    await v08.ingredients.add({ id: 'I01', name: 'Creatine Monohydrate', verdict: 'Keep', grade: 'A' });
-    expect(await v08.ingredients.count()).toBe(1);
-    expect(await v09.ingredients.count()).toBe(0);
+    await v08.meta.put({ key: 'pack', value: 'v08' });
+    expect(await v08.meta.count()).toBe(1);
+    expect(await v09.meta.count()).toBe(0);
   });
 });

@@ -1,4 +1,5 @@
 import { Dexie, type EntityTable } from 'dexie';
+import type { Category, GradedRow, Ingredient, LedgerEntry, Limit, Nutrient } from './pack-types';
 
 /**
  * Two databases on purpose (see the Architecture board):
@@ -156,33 +157,47 @@ export function openPersonalDb(mode: string): PersonalDB {
 
 // ---------- Data pack (DB 1) ----------
 
+
 export interface PackMeta {
   key: string;
   value: unknown;
 }
 
+export interface CompositionRow {
+  ingredientId: string;
+  nutrientId: string;
+  perGram: number;
+}
+
 export type PackDB = Dexie & {
   meta: EntityTable<PackMeta, 'key'>;
-  ingredients: EntityTable<{ id: string; name: string; verdict: string; grade: string }, 'id'>;
-  nutrients: EntityTable<{ id: string; label: string; unit: string }, 'id'>;
-  composition: EntityTable<{ ingredientId: string; nutrientId: string; perGram: number }, 'ingredientId'>;
-  categories: EntityTable<{ id: number; name: string; panel: string }, 'id'>;
-  rows: EntityTable<{ id?: number; categoryId: number; ingredientId: string; grade: string }, 'id'>;
-  ledger: EntityTable<{ id?: number; ingredientId: string; year: number; qualifies: boolean }, 'id'>;
-  limits: EntityTable<{ nutrientId: string; unit: string; strictestUl?: number }, 'nutrientId'>;
+  ingredients: EntityTable<Ingredient, 'id'>;
+  nutrients: EntityTable<Nutrient, 'id'>;
+  composition: EntityTable<CompositionRow, 'ingredientId'>;
+  categories: EntityTable<Category, 'id'>;
+  rows: EntityTable<GradedRow & { id?: number }, 'id'>;
+  ledger: EntityTable<LedgerEntry & { id?: number }, 'id'>;
+  limits: EntityTable<Limit, 'nutrientId'>;
+  watchlist: EntityTable<Record<string, unknown> & { id?: number }, 'id'>;
+  sources: EntityTable<Record<string, unknown> & { id: string }, 'id'>;
+  notes: EntityTable<{ id: string; area: string | null; change: string | null; before: string | null; after: string | null; source: string | null }, 'id'>;
 };
 
 export function openPackDb(mode: string, packVersion: string): PackDB {
   const db = new Dexie(packDbName(mode, packVersion)) as PackDB;
+  // One database per pack version, filled once and then only read.
   db.version(1).stores({
     meta: 'key',
-    ingredients: 'id, verdict, grade',
+    ingredients: 'id, verdict, grade, nsf',
     nutrients: 'id',
     composition: '[ingredientId+nutrientId], ingredientId, nutrientId',
-    categories: 'id, panel',
+    categories: 'id, panel, status',
     rows: '++id, categoryId, ingredientId',
     ledger: '++id, ingredientId, qualifies',
-    limits: 'nutrientId'
+    limits: 'nutrientId',
+    watchlist: '++id, ingredientId, categoryId',
+    sources: 'id',
+    notes: 'id'
   });
   return db;
 }
