@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { BIOAGE_HTML } from '../tests/unit/import-fixtures';
 
 test('stack builder: mode and NSF gate change the stack and its totals', async ({ page }) => {
@@ -13,17 +13,23 @@ test('stack builder: mode and NSF gate change the stack and its totals', async (
   await expect(page.getByTestId('stack-count')).toContainText('8 items'); // the choice is kept
 });
 
+/** Open a dose window's section unless it is already open (the next window by time of day opens by itself). */
+async function openWindow(page: Page, name: string) {
+  const details = page.getByTestId('dose-windows').locator('details', { has: page.locator('summary', { hasText: name }) });
+  if (!(await details.evaluate((d) => (d as HTMLDetailsElement).open))) await details.locator('summary').click();
+}
+
 test('today: one limit flag, dose windows tick off and stay ticked', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('limit-chip')).toHaveText('1 limit flag');
   const windows = page.getByTestId('dose-windows');
-  await windows.locator('summary', { hasText: 'Wind-down' }).click();
+  await openWindow(page, 'Wind-down');
   const mg = windows.getByLabel(/Magnesium Glycinate/);
   await mg.check();
   await page.reload();
   const winddown = page.getByTestId('dose-windows').locator('summary', { hasText: 'Wind-down' });
   await expect(winddown).toContainText('1 of 3'); // stored, and counted after a reload
-  await winddown.click();
+  await openWindow(page, 'Wind-down');
   await expect(page.getByTestId('dose-windows').getByLabel(/Magnesium Glycinate/)).toBeChecked();
 });
 

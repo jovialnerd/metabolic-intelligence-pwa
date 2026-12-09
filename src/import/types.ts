@@ -12,6 +12,10 @@ export interface Observation {
   source: string;
   tier: Tier;
   estimate?: boolean;
+  lab?: string;
+  refLow?: number;
+  refHigh?: number;
+  fasting?: boolean;
   /** Set when the file itself flags the reading (e.g. the scale reported an error): held for the user. */
   quality?: string;
 }

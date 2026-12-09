@@ -171,3 +171,15 @@ MI_REAL_WITHINGS=/path/Withings_data.zip MI_REAL_POLAR=/path/Polar-data.zip npx 
 ## Health information
 
 Flags and comparisons in this app are points to discuss with a clinician, not medical advice.
+
+## Markers (v0.4)
+
+| Piece | Where |
+|---|---|
+| Lab, DEXA and diet metrics, cited unit conversions | `src/metrics/labs.ts` |
+| KDM engine and the CALERIE men's parameters | `src/engine/kdm.ts`, `docs/research/kdm-parameters.md` |
+| PhenoAge and KDM unlock rules (one real draw) | `src/markers/bioage.ts` |
+| Dashboard values as undated rows | `src/legacy/values.ts`, `src/markers/dates.ts` |
+| Usual diet, input status, flags, cell systems | `src/markers/` |
+| labs.csv, dexa.csv, nutrition.csv | `src/import/sources/labs.ts`, `src/import/sources/wide.ts`, `src/import/templates.ts` |
+| Screens | `src/screens/Markers.tsx`, `Systems.tsx`, `BioAge.tsx`, `Inputs.tsx`, `Profile.tsx`, `EntryForm.tsx` |

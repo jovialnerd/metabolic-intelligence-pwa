@@ -10,6 +10,9 @@ import { recogniseFile } from '../../src/import/run';
 import { openSource } from '../../src/import/source';
 import { recognise } from '../../src/import/sources';
 import { LEGACY_TO_V08 } from '../../src/legacy/map';
+import { snapshotObservations } from '../../src/legacy/values';
+import { kdmStatus, phenoAgeStatus } from '../../src/markers/bioage';
+import type { MarkerLog } from '../../src/data/db';
 
 const B = process.env.MI_REAL_BIOAGE;
 const M = process.env.MI_REAL_METABOLIC;
@@ -38,6 +41,22 @@ describe.skipIf(!B)('real BioAge dashboard', () => {
   it('is recognised from a File, as the Choose step does', async () => {
     const r = await pick(B!);
     expect('summary' in r && r.summary.title).toBe('BioAge dashboard');
+  });
+  it('its values: 23 real labs, 5 PhenoAge defaults, DEXA estimates; PhenoAge 4 of 9, KDM 6 of 10', async () => {
+    const s = (await parse(B!)).snapshots![0]!;
+    const obs = snapshotObservations(s);
+    const labs = obs.filter((o) => o.tier === 'R');
+    console.log(`bioage values: ${obs.length}, labs ${labs.length} (${labs.filter((o) => o.estimate).map((o) => o.metric).join(', ')} are defaults)`);
+    expect(labs.filter((o) => !o.estimate)).toHaveLength(23);
+    expect(labs.filter((o) => o.estimate).map((o) => o.metric).sort()).toEqual(['albumin', 'alp', 'crp', 'mcv', 'rdw']);
+    expect(obs.filter((o) => o.metric.startsWith('dexa_')).every((o) => o.estimate)).toBe(true);
+    const rows = obs.map((o) => ({ ...o }) as MarkerLog);
+    const profile = { sex: 'male' as const, ageAt: { age: 65, on: '2026-12-09' } };
+    const pheno = phenoAgeStatus(rows, profile, '2026-12-09');
+    const kdm = kdmStatus(rows, profile, '2026-12-09');
+    console.log(`PhenoAge ${pheno.status} ${'have' in pheno ? pheno.have : ''}; KDM ${kdm.status} ${'have' in kdm ? kdm.have : ''}, missing ${'missing' in kdm ? kdm.missing.join(', ') : ''}`);
+    expect(pheno).toMatchObject({ status: 'incomplete', have: 4, need: 9 });
+    expect(kdm).toMatchObject({ status: 'incomplete', have: 6, need: 10 });
   });
 });
 

@@ -45,6 +45,11 @@ export interface MarkerLog {
   tier: Tier;
   /** True for estimates and old defaults: never unlocks a bio-age method. */
   estimate?: boolean;
+  /** Lab that reported it (LifeLabs…), the report's reference range in the stored unit, and whether the draw was fasting. */
+  lab?: string;
+  refLow?: number;
+  refHigh?: number;
+  fasting?: boolean;
   /** Set when the row came from a CSV import, so Undo can remove the batch. */
   batchId?: number;
   /**

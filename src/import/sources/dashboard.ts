@@ -1,3 +1,4 @@
+import { snapshotObservations } from '../../legacy/values';
 import { readConst, type JsValue } from '../../legacy/js-literal';
 import { LEGACY_UNITS } from '../../legacy/map';
 import type { LegacyKind, LegacySnapshot, ProtocolItem } from '../../legacy/snapshot';
@@ -114,7 +115,7 @@ export const dashboard: SourceAdapter = {
       sourceLabel: k.label,
       fileName: src.fileName,
       rowsRead: Object.keys(inputs).length + Object.keys(consts).length,
-      observations: [],
+      observations: snapshotObservations(snapshot),
       sessions: [],
       snapshots: [snapshot],
       skipped: [],

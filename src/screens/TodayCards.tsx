@@ -1,3 +1,4 @@
+import { useDietNutrients } from '../markers/data';
 import { useEffect, useState } from 'preact/hooks';
 import type { DoseTaken, MarkerLog } from '../data/db';
 import { backupDue, BACKUP_KEY } from '../data/backup';
@@ -147,8 +148,9 @@ export function DoseWindows() {
 export function LimitChip() {
   const p = pack.value;
   const rows = useStackRows();
+  const diet = useDietNutrients();
   if (!p) return null;
-  const n = limitFlags(p, activeStack(p, stackChoice.value, rows, localDay())).filter((f) => f.ratio > 1).length;
+  const n = limitFlags(p, activeStack(p, stackChoice.value, rows, localDay()), diet).filter((f) => f.ratio > 1).length;
   if (!n) return null;
   return (
     <a class="chip chip--alert" href="#/stack" data-testid="limit-chip">

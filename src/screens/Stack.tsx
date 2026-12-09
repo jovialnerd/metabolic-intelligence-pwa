@@ -1,3 +1,4 @@
+import { useDietNutrients } from '../markers/data';
 import { useEffect, useState } from 'preact/hooks';
 import { subparam, subroute } from '../app/router';
 import type { StackItem } from '../data/db';
@@ -70,10 +71,11 @@ function UlBar({ f }: { f: LimitFlag }) {
 
 function Builder() {
   const p = pack.value!;
+  const diet = useDietNutrients();
   const choice = stackChoice.value;
   const rows = useStackRows();
   const items = activeStack(p, choice, rows, localDay());
-  const flags = limitFlags(p, items).slice(0, 5);
+  const flags = limitFlags(p, items, diet).slice(0, 5);
   const grams = items.reduce((a, i) => a + i.doseG, 0);
   const left = leftOutByGate(p, choice.mode);
   return (

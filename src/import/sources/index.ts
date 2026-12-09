@@ -1,10 +1,12 @@
 import type { FileSource, SourceAdapter } from '../types';
 import { dashboard } from './dashboard';
+import { labs } from './labs';
+import { dexa, nutrition } from './wide';
 import { morning } from './morning';
 import { polar } from './polar';
 import { withings } from './withings';
 
-export const SOURCES: readonly SourceAdapter[] = [withings, polar, morning, dashboard];
+export const SOURCES: readonly SourceAdapter[] = [withings, polar, morning, dashboard, labs, dexa, nutrition];
 
 /** Best matching source for an opened file, or null when nothing recognises it with confidence ≥ 0.5. */
 export function recognise(src: Pick<FileSource, 'kind' | 'names' | 'firstLines' | 'head'>): { adapter: SourceAdapter; confidence: number } | null {

@@ -12,7 +12,7 @@ export interface Recognised {
   summary: SourceSummary;
 }
 
-const NOT_READ = 'Not a file this app reads. Choose the ZIP Withings or Polar emailed you, one Withings CSV, a morning check-in CSV made from the template, or one of your old dashboard pages (.html).';
+const NOT_READ = 'Not a file this app reads. Choose the ZIP Withings or Polar emailed you, one Withings CSV, a CSV made from one of the templates (morning check-ins, labs, DEXA, nutrition), or one of your old dashboard pages (.html).';
 
 /** Pages re-saved by a browser wrap the HTML in another format and may have run the page's scripts first. */
 const BROWSER_SAVED = /\.(mhtml|mht|webarchive)$/i;

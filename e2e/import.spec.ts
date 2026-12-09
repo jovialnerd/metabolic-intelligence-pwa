@@ -53,8 +53,9 @@ test('imports a Polar export from a chosen workout date', async ({ page }) => {
   await page.getByTestId('save').click();
   await expect(page.getByTestId('done')).toContainText('Added 23 values and 1 workout from Polar-data.zip');
   await page.getByRole('link', { name: 'Done' }).click();
-  await expect(page.getByTestId('input-counts')).toContainText('Polar');
-  await expect(page.getByTestId('input-counts')).toContainText('Workouts');
+  await page.goto('/#/markers/inputs');
+  await expect(page.getByTestId('status-polar')).not.toHaveText('NONE YET');
+  await expect(page.getByTestId('source-polar')).not.toContainText('nothing yet');
 });
 
 test('says so when a file is not an export it reads', async ({ page }) => {
@@ -77,5 +78,5 @@ test('the step bar shows all four steps on one row, and the picker offers ZIP, C
   expect(new Set(tops).size).toBe(1);
   const accept = (await page.getByTestId('import-file').getAttribute('accept')) ?? '';
   expect(accept.split(',')).toEqual(expect.arrayContaining(['.zip', '.csv', '.html', 'application/zip', 'text/csv', 'text/html']));
-  await expect(page.getByText(/soreness, joints and energy from 1 to 5/)).toBeVisible();
+  for (const f of ['template', 'template-labs.csv', 'template-dexa.csv', 'template-nutrition.csv']) await expect(page.getByTestId(f)).toBeVisible();
 });

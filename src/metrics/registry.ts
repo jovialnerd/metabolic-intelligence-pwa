@@ -1,4 +1,5 @@
 import type { Tier } from '../data/db';
+import { DEXA_DEFS, DIET_DEFS, LAB_DEFS } from './labs';
 
 /**
  * Metric registry: one entry per metric the app stores in markerLogs.
@@ -31,6 +32,16 @@ export interface MetricDef {
    * morning and the same night in a later export are not reported as a change.
    */
   step?: number;
+  /** Conversions that are not a plain factor: canonical = a × value + b. */
+  affine?: Record<string, [number, number]>;
+  /** Section on the New lab panel and in templates (PhenoAge, Lipids, Kidney…). */
+  group?: string;
+  /** Shown on the Markers list. */
+  list?: boolean;
+  /** Other names a labs.csv may use for this metric (lowercase, underscores). */
+  aliases?: string[];
+  /** Data-pack nutrient this diet average adds to in the Stack totals. */
+  nutrient?: string;
 }
 
 /** 1 lb = 0.45359237 kg exactly (International Yard and Pound Agreement, 1959; NIST SP 811, App. B). */
@@ -101,8 +112,15 @@ const defs: MetricDef[] = [
 
   // Fitness and neuromuscular (Polar tests)
   { id: 'vo2max_fitness_test', label: 'VO₂max (Polar fitness test)', unit: 'mL/kg/min', range: [10, 95], tier: 'F', estimate: true, category: 23, decimals: 0 },
-  { id: 'cmj_height', label: 'Countermovement jump height', unit: 'm', units: { cm: 0.01 }, range: [0.03, 1.2], tier: 'F', category: 22, decimals: 3 }
+  { id: 'cmj_height', label: 'Countermovement jump height', unit: 'm', units: { cm: 0.01 }, range: [0.03, 1.2], tier: 'F', category: 22, decimals: 3 },
+  ...LAB_DEFS,
+  ...DEXA_DEFS,
+  ...DIET_DEFS
 ];
+
+/** Home-device metrics also shown on the Markers list. */
+const LISTED = new Set(['weight', 'fat_pct', 'visceral_fat', 'muscle_mass', 'bp_systolic', 'bp_diastolic', 'pwv', 'hrv_rmssd_night', 'hr_night', 'vo2max_fitness_test', 'cmj_height']);
+for (const d of defs) if (LISTED.has(d.id)) d.list = true;
 
 export const METRICS: Readonly<Record<string, MetricDef>> = Object.freeze(
   Object.fromEntries(defs.map((d) => [d.id, d]))
@@ -118,15 +136,31 @@ export function metric(id: string): MetricDef {
 export function toCanonical(id: string, value: number, unit: string): number {
   const m = metric(id);
   if (unit === m.unit) return value;
+  const a = m.affine?.[unit];
+  if (a) return a[0] * value + a[1];
   const f = m.units?.[unit];
-  if (f === undefined) throw new Error(`${m.label}: unit "${unit}" is not accepted (use ${[m.unit, ...Object.keys(m.units ?? {})].join(', ')})`);
+  if (f === undefined) throw new Error(`${m.label}: unit "${unit}" is not accepted (use ${unitsOf(id).join(', ')})`);
   return value * f;
+}
+
+/** The canonical unit first, then every other unit an import or form may use. */
+export function unitsOf(id: string): string[] {
+  const m = metric(id);
+  return [m.unit, ...Object.keys(m.affine ?? {}), ...Object.keys(m.units ?? {})];
+}
+
+/** Find a metric by its id, label or one of its aliases (case, spaces, dashes and brackets ignored). */
+export function metricByName(name: string): MetricDef | undefined {
+  const k = name.trim().toLowerCase().replace(/[()]/g, '').replace(/[\s\-/]+/g, '_');
+  return METRICS[k] ?? defs.find((d) => d.aliases?.includes(k) || d.label.toLowerCase().replace(/[()]/g, '').replace(/[\s\-/]+/g, '_') === k);
 }
 
 /** Convert a canonical value back to `unit` (for display or round trips). */
 export function fromCanonical(id: string, value: number, unit: string): number {
   const m = metric(id);
   if (unit === m.unit) return value;
+  const a = m.affine?.[unit];
+  if (a) return (value - a[1]) / a[0];
   const f = m.units?.[unit];
   if (f === undefined) throw new Error(`${m.label}: unit "${unit}" is not accepted`);
   return value / f;

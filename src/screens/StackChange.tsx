@@ -1,3 +1,4 @@
+import { useDietNutrients } from '../markers/data';
 import { useState } from 'preact/hooks';
 import type { StackItem } from '../data/db';
 import { pack } from '../data/pack-state';
@@ -21,6 +22,7 @@ function stepFor(doseG: number): number {
 /** Change a dose (mockup 25): a dated dose, window or stop for one stack item. */
 export function StackChange({ ingredientId }: { ingredientId: string }) {
   const p = pack.value;
+  const diet = useDietNutrients();
   const rows = useStackRows();
   const ing = p?.ingredients.find((i) => i.id === ingredientId);
   const today = localDay();
@@ -43,7 +45,7 @@ export function StackChange({ ingredientId }: { ingredientId: string }) {
   const perGram = key ? (p.composition[ing.id]?.[key.nutrientId] ?? 0) : 0;
   const after = items.map((i) => (i.ingredient.id === ing.id ? { ...i, doseG: d } : i));
   if (!current) after.push({ ingredient: ing, doseG: d, windows: windowsFor(ing.id) });
-  const flag = key ? limitFlags(p, after).find((f) => f.limit.nutrientId === key.nutrientId) : undefined;
+  const flag = key ? limitFlags(p, after, diet).find((f) => f.limit.nutrientId === key.nutrientId) : undefined;
   const changed = d !== baseDose || (w !== null && w !== baseWindow);
   const history = rows.filter((r) => r.ingredientId === ing.id).sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate) || (a.id ?? 0) - (b.id ?? 0));
 

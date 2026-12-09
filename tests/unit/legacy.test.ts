@@ -60,9 +60,12 @@ describe('old dashboard import', () => {
     expect((await latestSnapshot(db, 'bioage'))?.protocol).toHaveLength(6);
     const again = await planImport(db, await dashboard.parse(await openSource(new Blob([BIOAGE]), 'b.html')));
     expect(again.addSnapshots).toHaveLength(0);
-    expect(again.duplicates).toBe(1);
+    expect(again.add).toHaveLength(0);
+    // the snapshot and each of its dated-on-import values are already stored
+    expect(again.duplicates).toBe(1 + parsed.observations.length);
     await undoImport(db, first.batchId);
     expect(await latestSnapshot(db, 'bioage')).toBeNull();
+    expect(await db.markerLogs.count()).toBe(0);
   });
 });
 

@@ -2,11 +2,12 @@ import { useEffect, useState } from 'preact/hooks';
 import { subparam } from '../app/router';
 import type { ImportBatch } from '../data/db';
 import { personalDb } from '../data/personal';
+import { touch } from '../data/settings';
 import { METRICS } from '../metrics/registry';
 import { commitImport, planImport, undoImport, type HeldItem, type ImportPlan } from '../import/pipeline';
 import { parseFile, recogniseFile, type Recognised } from '../import/run';
 import { CLOUD_HINT, isUnreadable } from '../import/cloud';
-import { morningTemplateCsv, TEMPLATE_NAME } from '../import/morning';
+import { downloadText, TEMPLATES } from '../import/templates';
 
 type Result = { batchId: number; added: number; sessionsAdded: number; heldKept: number };
 
@@ -95,6 +96,7 @@ export function Import() {
   async function save(plan: ImportPlan, keep: Set<string>) {
     setStep({ name: 'saving', plan });
     const result = await commitImport(personalDb(), plan, keep);
+    touch();
     setStep({ name: 'done', plan, result, undone: false });
   }
 
@@ -149,6 +151,7 @@ export function Import() {
           step={step}
           onUndo={async () => {
             await undoImport(personalDb(), step.result.batchId);
+            touch();
             setStep({ ...step, undone: true });
           }}
           onAnother={() => setStep({ name: 'choose' })}
@@ -196,35 +199,40 @@ function Choose({ dashboard, error, onPick }: { dashboard: boolean; error?: stri
       <section class="card">
         <h2>Choose a file</h2>
         <p>
-          The export ZIP that Withings or Polar emailed you, one Withings CSV, a morning check-in CSV, or one of your old dashboard pages (.html). It is read on this device; nothing is uploaded.
+          The export ZIP that Withings or Polar emailed you, one Withings CSV, a CSV made from one of the templates below, or one of your old dashboard pages (.html). It is read on this device; nothing is uploaded.
         </p>
         <p class="small">Choose a copy saved on this phone. A file still only in iCloud Drive or Google Drive has to be downloaded first.</p>
         {picker('Choose file')}
         {shown}
       </section>
-      <section class="card">
-        <h2>Morning check-ins as a CSV</h2>
-        <p>
-          One row per morning: date (YYYY-MM-DD), Polar’s Nightly Recharge and sleep numbers, soreness, joints and energy from 1 to 5, and a note. Any column can be left empty.
-        </p>
-        <button class="btn btn--block" onClick={downloadTemplate} data-testid="template">
-          Download the template ({TEMPLATE_NAME})
-        </button>
-      </section>
+      <Templates />
       <PastImports />
     </>
   );
 }
 
-function downloadTemplate() {
-  const url = URL.createObjectURL(new Blob([morningTemplateCsv()], { type: 'text/csv' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = TEMPLATE_NAME;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+/** Download buttons for every CSV template. */
+export function Templates() {
+  return (
+    <section class="card" id="templates">
+      <h2>CSV templates</h2>
+      <p class="small">One header row, ISO dates (YYYY-MM-DD), dot decimals. Blank cells stay blank; the EXAMPLE row is skipped.</p>
+      <div class="rows">
+        {TEMPLATES.map((t) => (
+          <div class="row row--tall" key={t.file}>
+            <span class="label">
+              <b>{t.title}</b>
+              <br />
+              <span class="small">{t.note}</span>
+            </span>
+            <button class="btn btn--small" onClick={() => downloadText(t.file, t.csv())} data-testid={t.file === 'polar_daily.csv' ? 'template' : `template-${t.file}`}>
+              {t.file}
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function RecognisedCard({ step, onSince, onRead, onCancel }: { step: Extract<Step, { name: 'recognised' }>; onSince: (s: string) => void; onRead: () => void; onCancel: () => void }) {
@@ -384,7 +392,7 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
           Cancel
         </button>
         <button class="btn btn--primary" onClick={onSave} disabled={adding + addingSessions + addingCheckIns + snapshots === 0} data-testid="save">
-          {snapshots && !adding ? 'Keep the snapshot' : <>Add {count(adding, 'value')}{addingSessions ? ` and ${count(addingSessions, 'workout')}` : ''}</>}
+          {snapshots ? (adding ? `Keep the snapshot and add ${count(adding, 'value')}` : 'Keep the snapshot') : <>Add {count(adding, 'value')}{addingSessions ? ` and ${count(addingSessions, 'workout')}` : ''}</>}
         </button>
       </div>
     </>
@@ -401,8 +409,8 @@ function Done({ step, onUndo, onAnother, dashboard }: { step: Extract<Step, { na
       <p>
         {undone
           ? `Removed the ${count(result.added, 'value')}${result.sessionsAdded ? ` and ${count(result.sessionsAdded, 'workout')}` : ''} imported from ${plan.fileName}.`
-          : plan.addSnapshots.length && !plan.add.length
-            ? `Kept a snapshot of ${plan.fileName} on this device.`
+          : plan.addSnapshots.length
+            ? `Kept a snapshot of ${plan.fileName}${result.added ? ` and added ${count(result.added, 'value')}` : ''} on this device.`
             : `Added ${count(result.added, 'value')}${result.sessionsAdded ? ` and ${count(result.sessionsAdded, 'workout')}` : ''} from ${plan.fileName}.`}
       </p>
       <div class="actions">
@@ -473,6 +481,7 @@ function PastImports() {
                     return;
                   }
                   await undoImport(personalDb(), b.id!);
+                  touch();
                   setConfirming(null);
                   load();
                 }}
