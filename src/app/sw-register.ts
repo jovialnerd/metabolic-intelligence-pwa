@@ -16,8 +16,11 @@ export function registerServiceWorker(): void {
   wb.addEventListener('waiting', () => {
     updateWaiting.value = true;
   });
-  wb.addEventListener('controlling', () => {
-    window.location.reload();
+  wb.addEventListener('controlling', (event) => {
+    // On a first visit clientsClaim() also fires this; nothing changed then, and a reload
+    // would throw away whatever the user had started (an import, a form). Reload only
+    // when an update the user accepted takes over.
+    if (event.isUpdate) window.location.reload();
   });
   wb.addEventListener('activated', (event) => {
     if (!event.isUpdate) offlineReady.value = true;

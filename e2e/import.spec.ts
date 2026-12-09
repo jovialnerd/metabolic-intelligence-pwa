@@ -1,0 +1,64 @@
+import { expect, test, type Page } from '@playwright/test';
+import { strToU8, zipSync } from 'fflate';
+import { POLAR_FILES, WITHINGS_FILES } from '../tests/unit/import-fixtures';
+
+// Synthetic exports: the real file names, headers and keys, made-up values.
+function zip(files: Record<string, string>): Buffer {
+  return Buffer.from(zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)]))));
+}
+
+async function pick(page: Page, name: string, files: Record<string, string>) {
+  await page.getByTestId('import-file').setInputFiles({ name, mimeType: 'application/zip', buffer: zip(files) });
+}
+
+test('imports a Withings export with the expected counts, then undoes it', async ({ page }) => {
+  await page.goto('/#/markers');
+  await page.getByRole('link', { name: 'Import a file' }).click();
+  await pick(page, 'Withings_data.zip', WITHINGS_FILES);
+  await expect(page.getByTestId('recognised')).toHaveText('Recognised: Withings export');
+  await page.getByTestId('read').click();
+  await expect(page.getByTestId('check')).toBeVisible();
+  await expect(page.getByTestId('new-values')).toHaveText('23');
+  await expect(page.getByTestId('held')).toHaveText('6'); // one scan the scale flagged
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('done')).toContainText('Added 23 values from Withings_data.zip');
+  await page.getByTestId('undo').click();
+  await page.getByTestId('undo').click();
+  await expect(page.getByTestId('done')).toContainText('Import undone');
+});
+
+test('a second import of the same file adds nothing', async ({ page }) => {
+  await page.goto('/#/markers/import');
+  await pick(page, 'Withings_data.zip', WITHINGS_FILES);
+  await page.getByTestId('read').click();
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('done')).toBeVisible();
+  await page.getByRole('button', { name: 'Import another' }).click();
+  await pick(page, 'Withings_data.zip', WITHINGS_FILES);
+  await page.getByTestId('read').click();
+  await expect(page.getByTestId('new-values')).toHaveText('0');
+  await expect(page.getByTestId('duplicates')).toHaveText('23');
+  await expect(page.getByTestId('save')).toBeDisabled();
+});
+
+test('imports a Polar export from a chosen workout date', async ({ page }) => {
+  await page.goto('/#/markers/import');
+  await pick(page, 'Polar-data.zip', POLAR_FILES);
+  await expect(page.getByTestId('recognised')).toHaveText('Recognised: Polar export');
+  await expect(page.getByTestId('since')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+  await page.getByTestId('since').fill('2025-01-01');
+  await page.getByTestId('read').click();
+  await expect(page.getByTestId('new-values')).toHaveText('23');
+  await expect(page.getByTestId('new-sessions')).toHaveText('1');
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('done')).toContainText('Added 23 values and 1 workout from Polar-data.zip');
+  await page.getByRole('link', { name: 'Done' }).click();
+  await expect(page.getByTestId('input-counts')).toContainText('Polar');
+  await expect(page.getByTestId('input-counts')).toContainText('Workouts');
+});
+
+test('says so when a file is not an export it reads', async ({ page }) => {
+  await page.goto('/#/markers/import');
+  await page.getByTestId('import-file').setInputFiles({ name: 'notes.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
+  await expect(page.getByRole('alert')).toContainText('Not a file this app reads');
+});

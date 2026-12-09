@@ -1,0 +1,32 @@
+/// <reference lib="webworker" />
+import { openSource } from './source';
+import { adapterById } from './sources';
+import type { ParseOptions } from './types';
+
+/** Parses an import file off the main thread; progress and the result are posted back. */
+export interface ParseRequest {
+  file: File;
+  sourceId: string;
+  options: Omit<ParseOptions, 'onProgress'>;
+}
+
+export type ParseMessage =
+  | { type: 'progress'; done: number; total: number }
+  | { type: 'done'; parsed: import('./types').ParsedImport }
+  | { type: 'error'; message: string };
+
+const ctx = self as unknown as DedicatedWorkerGlobalScope;
+
+ctx.onmessage = async (e: MessageEvent<ParseRequest>) => {
+  const { file, sourceId, options } = e.data;
+  try {
+    const src = await openSource(file, file.name);
+    const parsed = await adapterById(sourceId).parse(src, {
+      ...options,
+      onProgress: (done, total) => ctx.postMessage({ type: 'progress', done, total } satisfies ParseMessage)
+    });
+    ctx.postMessage({ type: 'done', parsed } satisfies ParseMessage);
+  } catch (err) {
+    ctx.postMessage({ type: 'error', message: err instanceof Error ? err.message : String(err) } satisfies ParseMessage);
+  }
+};

@@ -60,7 +60,9 @@ src/
   app/                  shell, hash router, service-worker registration, install prompt
   data/                 Dexie databases, data-pack types and loader, version.json check, storage persistence
   engine/               stack totals, PhenoAge, KDM, unit conversions
-  screens/              Today and the not-yet-built tabs
+  import/               file import: ZIP/CSV readers, Withings and Polar adapters, pipeline, worker
+  metrics/              metric registry
+  screens/              Today, Markers, Import and the not-yet-built tabs
   ui/                   icons
 public/
   data/pack.json        pointer to the current data pack (written by the data-pack skill)
@@ -70,7 +72,9 @@ scripts/release.mjs     packages dist/ into a two-batch upload zip
 tools/build-datapack.mjs  workbook → data pack converter (tools/lib/xlsx-read.mjs reads .xlsx)
 schema/                 JSON schema of the data pack
 reports/                data-pack build reports
+docs/adr/               architecture decision records
 tests/unit/             Vitest
+tests/real/             importers over real exports (local only, skipped without paths)
 e2e/                    Playwright
 ```
 
@@ -140,6 +144,26 @@ The app ships the pack named in `pack.json`, verifies its SHA-256 and loads it o
 | `phenoage.ts` | PhenoAge (Levine et al. 2018, doi:10.18632/aging.101414) in the paper's units; counts as measured only when all nine markers are routine lab values from one blood draw | the paper's Table 1 units and weights; the old dashboard's result, which used the wrong units (59.1 vs 56.5 for the same inputs) |
 | `kdm.ts` | KDM biological age (Klemera & Doubal 2006, doi:10.1016/j.mad.2005.10.004), parameters passed in | the old dashboard's result (56.2). Its parameter set has no traceable source, so it is marked `validated: false` and not shown in the app |
 | `units.ts` | lab unit conversions (albumin, creatinine, glucose, CRP, BUN) | |
+
+## Device data (Withings, Polar)
+
+Device data comes in as the vendors' own export files: Markers › Inputs › Import a file takes the Withings ZIP (or one Withings CSV) and the Polar account-export ZIP. Each morning, Polar's Nightly Recharge and sleep numbers and a readiness score can be typed (Today › Morning check-in) or imported as a CSV made from the `polar_daily.csv` template, which the Import screen downloads. The app does not read Apple Health or Health Connect: a web app cannot, and the hubs drop most of the measures this app uses. Details: [ADR 0001](docs/adr/0001-device-data-by-file-import.md).
+
+| Piece | Where |
+|---|---|
+| Metric ids, canonical units, conversions, plausible ranges | `src/metrics/registry.ts` |
+| ZIP index and entry reader, CSV parser | `src/import/zip.ts`, `src/import/csv.ts` |
+| Source adapters (recognise, summarise, parse) | `src/import/sources/` |
+| Shared pipeline: duplicates skipped, changed and out-of-range values held, one batch per import, Undo | `src/import/pipeline.ts` |
+| Parsing off the main thread | `src/import/parse.worker.ts`, `src/import/run.ts` |
+| Morning check-in: fields, template, form | `src/import/morning.ts`, `src/import/sources/morning.ts`, `src/screens/CheckIn.tsx` |
+| Screens | `src/screens/Import.tsx`, `src/screens/CheckIn.tsx` |
+
+To check the importers against real exports on your own machine (counts only are printed; the files stay where they are):
+
+```
+MI_REAL_WITHINGS=/path/Withings_data.zip MI_REAL_POLAR=/path/Polar-data.zip npx vitest run tests/real
+```
 
 ## Health information
 

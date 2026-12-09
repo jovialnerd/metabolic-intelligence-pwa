@@ -47,28 +47,53 @@ export interface MarkerLog {
   estimate?: boolean;
   /** Set when the row came from a CSV import, so Undo can remove the batch. */
   batchId?: number;
+  /**
+   * Id of an older row with the same key (metric, date, source) that this row replaces,
+   * kept when an import brought a changed value and the user chose the new one.
+   * Rows stay append-only: the old row is never edited, and Undo brings it back.
+   */
+  supersedes?: number;
+  /** Why the user was asked before this row was kept (out of range, device error). */
+  note?: string;
 }
 
+/**
+ * One morning check-in: records that it was done, with the note typed that morning.
+ * Its numbers (HRV, sleep, readiness…) are markerLogs rows with the same date.
+ */
 export interface CheckIn {
   id?: number;
+  /** The morning, YYYY-MM-DD (Polar's "night" date for the night before). */
   date: string;
-  hrvRmssdMs?: number;
-  rhrBpm?: number;
-  sleepScore?: number;
-  sleepH?: number;
-  readiness1to5?: number;
+  note?: string;
   source: string;
   batchId?: number;
+  supersedes?: number;
 }
 
 export interface Session {
   id?: number;
+  /** Local start time, with the UTC offset when the source gives one. */
   start: string;
+  end?: string;
+  /** Sport or session type, e.g. "polar:49" until sports are named. */
   kind: string;
   durationMin?: number;
+  /** Training load on the source's own scale (Polar cardio load). */
   load?: number;
+  kcal?: number;
+  hrAvg?: number;
+  hrMax?: number;
+  /** Polar perceived load (RPE × minutes) and the RPE given. */
+  perceivedLoad?: number;
+  rpe?: string;
+  distanceM?: number;
+  device?: string;
+  /** The source's own id for the session. */
+  externalId?: string;
   source: string;
   batchId?: number;
+  supersedes?: number;
 }
 
 export interface NutritionDay {
@@ -120,6 +145,11 @@ export interface ImportBatch {
   rowsAdded: number;
   duplicates: number;
   held: number;
+  /** Held rows the user chose to keep, and workouts added. */
+  heldKept?: number;
+  sessionsAdded?: number;
+  /** "form" for a typed check-in; file imports leave it unset. */
+  kind?: 'file' | 'form';
   undoneAt?: string;
 }
 

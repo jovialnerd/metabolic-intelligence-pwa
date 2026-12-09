@@ -1,0 +1,150 @@
+import type { Tier } from '../data/db';
+
+/**
+ * Metric registry: one entry per metric the app stores in markerLogs.
+ *
+ * `unit` is the canonical unit every stored value is normalised to: SI where that is
+ * how the measure is read (kg, m, s, m/s), the clinical convention where it is not
+ * (mmHg, bpm, kcal/d). `units` lists the other units an import or form may carry,
+ * with the factor that converts one of them into the canonical unit.
+ *
+ * `range` is a plausibility check, not a reference interval: a value outside it is
+ * held for the user to keep or skip, never dropped.
+ *
+ * `category` is the marker-category id in the data pack (Markers tab grouping).
+ */
+export interface MetricDef {
+  id: string;
+  label: string;
+  unit: string;
+  units?: Record<string, number>;
+  range: [number, number];
+  tier: Tier;
+  /** Device or algorithm estimate: shown, but never unlocks a bio-age method. */
+  estimate?: boolean;
+  category?: number;
+  decimals: number;
+  /**
+   * Resolution at which two values count as the same reading, in the canonical unit.
+   * Set where an app shows a rounded number that may later arrive unrounded in an
+   * export (Polar shows 55 bpm, its export gives 55.05), so a value typed in the
+   * morning and the same night in a later export are not reported as a change.
+   */
+  step?: number;
+}
+
+/** 1 lb = 0.45359237 kg exactly (International Yard and Pound Agreement, 1959; NIST SP 811, App. B). */
+export const KG_PER_LB = 0.45359237;
+
+const MASS = { lb: KG_PER_LB, g: 0.001 };
+
+const defs: MetricDef[] = [
+  // Body composition (Withings Body Scan)
+  { id: 'weight', label: 'Weight', unit: 'kg', units: MASS, range: [30, 250], tier: 'F', category: 5, decimals: 2 },
+  { id: 'height', label: 'Height', unit: 'm', units: { cm: 0.01 }, range: [1.2, 2.3], tier: 'F', category: 5, decimals: 3 },
+  { id: 'fat_mass', label: 'Fat mass', unit: 'kg', units: MASS, range: [1, 120], tier: 'F', category: 5, decimals: 2 },
+  { id: 'fat_pct', label: 'Body fat', unit: '%', range: [2, 70], tier: 'F', category: 5, decimals: 1 },
+  { id: 'muscle_mass', label: 'Muscle mass', unit: 'kg', units: MASS, range: [10, 130], tier: 'F', category: 5, decimals: 2 },
+  { id: 'bone_mass', label: 'Bone mass', unit: 'kg', units: MASS, range: [0.5, 8], tier: 'F', category: 5, decimals: 2 },
+  { id: 'body_water', label: 'Body water', unit: 'kg', units: MASS, range: [10, 100], tier: 'F', category: 5, decimals: 2 },
+  { id: 'ecw', label: 'Extracellular water', unit: 'kg', units: MASS, range: [5, 60], tier: 'F', category: 5, decimals: 1 },
+  { id: 'icw', label: 'Intracellular water', unit: 'kg', units: MASS, range: [5, 70], tier: 'F', category: 5, decimals: 1 },
+  { id: 'visceral_fat', label: 'Visceral fat index', unit: 'index', range: [1, 60], tier: 'F', category: 5, decimals: 1 },
+  { id: 'bmr', label: 'Basal metabolic rate', unit: 'kcal/d', range: [800, 4500], tier: 'F', estimate: true, category: 5, decimals: 0 },
+  { id: 'metabolic_age', label: 'Metabolic age', unit: 'y', range: [15, 110], tier: 'F', estimate: true, category: 5, decimals: 0 },
+  ...(['torso', 'left_arm', 'right_arm', 'left_leg', 'right_leg'] as const).flatMap((seg) => {
+    const name = seg.replace('_', ' ');
+    return [
+      { id: `muscle_mass_${seg}`, label: `Muscle mass, ${name}`, unit: 'kg', units: MASS, range: [0.5, 70] as [number, number], tier: 'F' as Tier, category: 5, decimals: 1 },
+      { id: `fat_mass_${seg}`, label: `Fat mass, ${name}`, unit: 'kg', units: MASS, range: [0.1, 60] as [number, number], tier: 'F' as Tier, category: 5, decimals: 1 }
+    ];
+  }),
+
+  // Cardiovascular (Withings)
+  // 1 mmHg = 133.322 Pa (NIST SP 811, App. B), so 1 kPa = 7.50062 mmHg.
+  { id: 'bp_systolic', label: 'Systolic blood pressure', unit: 'mmHg', units: { kPa: 7.50062 }, range: [70, 250], tier: 'F', category: 7, decimals: 0 },
+  { id: 'bp_diastolic', label: 'Diastolic blood pressure', unit: 'mmHg', units: { kPa: 7.50062 }, range: [35, 150], tier: 'F', category: 7, decimals: 0 },
+  { id: 'bp_heart_rate', label: 'Heart rate at BP reading', unit: 'bpm', range: [30, 200], tier: 'F', category: 7, decimals: 0 },
+  { id: 'hr_scale', label: 'Standing heart rate (scale)', unit: 'bpm', range: [30, 200], tier: 'F', category: 7, decimals: 0 },
+  { id: 'pwv', label: 'Pulse wave velocity', unit: 'm/s', range: [3, 20], tier: 'F', category: 7, decimals: 1 },
+  { id: 'vascular_age', label: 'Vascular age', unit: 'y', range: [15, 110], tier: 'F', estimate: true, category: 7, decimals: 0 },
+  { id: 'nerve_health_feet', label: 'Nerve health score, feet', unit: 'score', range: [0, 100], tier: 'F', decimals: 0 },
+  { id: 'nerve_health_left_foot', label: 'Nerve health score, left foot', unit: 'score', range: [0, 100], tier: 'F', decimals: 0 },
+  { id: 'nerve_health_right_foot', label: 'Nerve health score, right foot', unit: 'score', range: [0, 100], tier: 'F', decimals: 0 },
+
+  // Autonomic and recovery (Polar Nightly Recharge, orthostatic test)
+  { id: 'hrv_rmssd_night', label: 'Overnight HRV (RMSSD)', unit: 'ms', range: [5, 250], tier: 'F', category: 25, decimals: 0, step: 1 },
+  { id: 'hr_night', label: 'Overnight heart rate', unit: 'bpm', range: [30, 110], tier: 'F', category: 25, decimals: 1, step: 1 },
+  { id: 'breathing_rate_night', label: 'Overnight breathing rate', unit: '/min', range: [6, 30], tier: 'F', category: 25, decimals: 1, step: 0.1 },
+  { id: 'ans_charge', label: 'ANS charge', unit: 'score', range: [-10, 10], tier: 'F', category: 25, decimals: 1, step: 0.1 },
+  { id: 'nightly_recharge_status', label: 'Nightly Recharge status', unit: 'level 1–6', range: [1, 6], tier: 'F', category: 25, decimals: 0 },
+  { id: 'hr_supine', label: 'Heart rate lying (orthostatic test)', unit: 'bpm', range: [30, 120], tier: 'F', category: 25, decimals: 0 },
+  { id: 'hr_standing', label: 'Heart rate standing (orthostatic test)', unit: 'bpm', range: [35, 160], tier: 'F', category: 25, decimals: 0 },
+  { id: 'rmssd_supine', label: 'HRV lying (orthostatic test)', unit: 'ms', range: [3, 250], tier: 'F', category: 25, decimals: 0 },
+  { id: 'rmssd_standing', label: 'HRV standing (orthostatic test)', unit: 'ms', range: [2, 250], tier: 'F', category: 25, decimals: 0 },
+
+  // Sleep (Polar)
+  { id: 'sleep_duration', label: 'Sleep time', unit: 's', units: { min: 60, h: 3600 }, range: [0, 16 * 3600], tier: 'F', category: 8, decimals: 0, step: 60 },
+  { id: 'sleep_deep', label: 'Deep sleep', unit: 's', units: { min: 60, h: 3600 }, range: [0, 8 * 3600], tier: 'F', category: 8, decimals: 0, step: 60 },
+  { id: 'sleep_rem', label: 'REM sleep', unit: 's', units: { min: 60, h: 3600 }, range: [0, 8 * 3600], tier: 'F', category: 8, decimals: 0, step: 60 },
+  { id: 'sleep_light', label: 'Light sleep', unit: 's', units: { min: 60, h: 3600 }, range: [0, 14 * 3600], tier: 'F', category: 8, decimals: 0, step: 60 },
+  { id: 'sleep_wake', label: 'Awake in bed', unit: 's', units: { min: 60, h: 3600 }, range: [0, 10 * 3600], tier: 'F', category: 8, decimals: 0, step: 60 },
+  { id: 'sleep_efficiency', label: 'Sleep efficiency', unit: '%', range: [0, 100], tier: 'F', category: 8, decimals: 1 },
+  { id: 'sleep_continuity', label: 'Sleep continuity', unit: 'index 1–5', range: [0, 5], tier: 'F', category: 8, decimals: 1 },
+  { id: 'sleep_score', label: 'Sleep score', unit: 'score', range: [0, 100], tier: 'F', category: 8, decimals: 1, step: 1 },
+
+  // How you feel (morning check-in)
+  { id: 'readiness', label: 'Readiness (how ready you feel)', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 25, decimals: 0 },
+
+  // Fitness and neuromuscular (Polar tests)
+  { id: 'vo2max_fitness_test', label: 'VO₂max (Polar fitness test)', unit: 'mL/kg/min', range: [10, 95], tier: 'F', estimate: true, category: 23, decimals: 0 },
+  { id: 'cmj_height', label: 'Countermovement jump height', unit: 'm', units: { cm: 0.01 }, range: [0.03, 1.2], tier: 'F', category: 22, decimals: 3 }
+];
+
+export const METRICS: Readonly<Record<string, MetricDef>> = Object.freeze(
+  Object.fromEntries(defs.map((d) => [d.id, d]))
+);
+
+export function metric(id: string): MetricDef {
+  const m = METRICS[id];
+  if (!m) throw new Error(`Unknown metric: ${id}`);
+  return m;
+}
+
+/** Convert a value in `unit` to the metric's canonical unit. Throws on an unknown unit. */
+export function toCanonical(id: string, value: number, unit: string): number {
+  const m = metric(id);
+  if (unit === m.unit) return value;
+  const f = m.units?.[unit];
+  if (f === undefined) throw new Error(`${m.label}: unit "${unit}" is not accepted (use ${[m.unit, ...Object.keys(m.units ?? {})].join(', ')})`);
+  return value * f;
+}
+
+/** Convert a canonical value back to `unit` (for display or round trips). */
+export function fromCanonical(id: string, value: number, unit: string): number {
+  const m = metric(id);
+  if (unit === m.unit) return value;
+  const f = m.units?.[unit];
+  if (f === undefined) throw new Error(`${m.label}: unit "${unit}" is not accepted`);
+  return value / f;
+}
+
+export function inRange(id: string, value: number): boolean {
+  const [lo, hi] = metric(id).range;
+  return Number.isFinite(value) && value >= lo && value <= hi;
+}
+
+/** Round to two places past the metric's stored precision. */
+export function roundFor(id: string, value: number): number {
+  const p = 10 ** (metric(id).decimals + 2);
+  return Math.round(value * p) / p;
+}
+
+/**
+ * True when two values are the same reading: within the metric's step where it has one
+ * (a typed "7 h 52 min" and an exported PT7H52M30S), else equal after roundFor.
+ */
+export function sameReading(id: string, a: number, b: number): boolean {
+  const step = metric(id).step;
+  return step ? Math.abs(a - b) < step - 1e-9 : roundFor(id, a) === roundFor(id, b);
+}
