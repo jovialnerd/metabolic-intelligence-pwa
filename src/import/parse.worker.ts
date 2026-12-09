@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { openSource } from './source';
 import { adapterById } from './sources';
+import { CLOUD_HINT, isUnreadable } from './cloud';
 import type { ParseOptions } from './types';
 
 /** Parses an import file off the main thread; progress and the result are posted back. */
@@ -27,6 +28,7 @@ ctx.onmessage = async (e: MessageEvent<ParseRequest>) => {
     });
     ctx.postMessage({ type: 'done', parsed } satisfies ParseMessage);
   } catch (err) {
-    ctx.postMessage({ type: 'error', message: err instanceof Error ? err.message : String(err) } satisfies ParseMessage);
+    const message = isUnreadable(err) ? `The phone stopped handing over ${file.name} part-way. ${CLOUD_HINT}` : err instanceof Error ? err.message : String(err);
+    ctx.postMessage({ type: 'error', message } satisfies ParseMessage);
   }
 };

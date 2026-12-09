@@ -1,3 +1,4 @@
+import { CLOUD_HINT, isUnreadable } from './cloud';
 import { openSource } from './source';
 import { adapterById, recognise } from './sources';
 import type { ParseMessage, ParseRequest } from './parse.worker';
@@ -11,16 +12,24 @@ export interface Recognised {
   summary: SourceSummary;
 }
 
+const NOT_READ = 'Not a file this app reads. Choose the ZIP Withings or Polar emailed you, one Withings CSV, or a morning check-in CSV made from the template.';
+
 /** Step 2: open the picked file (an archive's index only) and say what it is. */
 export async function recogniseFile(file: File): Promise<Recognised | { error: string }> {
+  if (/\.icloud$/i.test(file.name)) return { error: `${file.name} is a placeholder for a file in iCloud, not the file itself. ${CLOUD_HINT}` };
+  if (file.size === 0) return { error: `${file.name} arrived empty: the phone did not hand over its content, which happens when a file is still only in the cloud. ${CLOUD_HINT}` };
   let src: FileSource;
   try {
     src = await openSource(file, file.name);
   } catch (err) {
+    if (isUnreadable(err)) return { error: `The phone could not read ${file.name}. ${CLOUD_HINT}` };
     return { error: err instanceof Error ? err.message : String(err) };
   }
   const hit = recognise(src);
-  if (!hit) return { error: 'Not a file this app reads. Choose the ZIP Withings or Polar emailed you, one Withings CSV, or a morning check-in CSV made from the template.' };
+  if (!hit) {
+    if (/\.zip$/i.test(file.name) && src.kind !== 'zip') return { error: `${file.name} is named like a ZIP, but what the phone handed over is not a ZIP archive. ${CLOUD_HINT}` };
+    return { error: NOT_READ };
+  }
   return { file, src, adapter: hit.adapter, confidence: hit.confidence, summary: hit.adapter.summarise(src) };
 }
 

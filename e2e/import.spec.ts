@@ -62,3 +62,10 @@ test('says so when a file is not an export it reads', async ({ page }) => {
   await page.getByTestId('import-file').setInputFiles({ name: 'notes.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
   await expect(page.getByRole('alert')).toContainText('Not a file this app reads');
 });
+
+test('explains a file that is still only in the cloud', async ({ page }) => {
+  await page.goto('/#/markers/import');
+  await page.getByTestId('import-file').setInputFiles({ name: 'Polar-data.zip', mimeType: 'application/zip', buffer: Buffer.alloc(0) });
+  await expect(page.getByRole('alert')).toContainText('arrived empty');
+  await expect(page.getByRole('alert')).toContainText('download it to the phone first');
+});

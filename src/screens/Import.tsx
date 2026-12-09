@@ -4,6 +4,7 @@ import { personalDb } from '../data/personal';
 import { METRICS } from '../metrics/registry';
 import { commitImport, planImport, undoImport, type HeldItem, type ImportPlan } from '../import/pipeline';
 import { parseFile, recogniseFile, type Recognised } from '../import/run';
+import { CLOUD_HINT, isUnreadable } from '../import/cloud';
 import { morningTemplateCsv, TEMPLATE_NAME } from '../import/morning';
 
 type Result = { batchId: number; added: number; sessionsAdded: number; heldKept: number };
@@ -78,7 +79,7 @@ export function Import() {
       const plan = await planImport(personalDb(), parsed);
       setStep({ name: 'check', r, plan, keep: new Set() });
     } catch (err) {
-      setStep({ name: 'choose', error: err instanceof Error ? err.message : String(err) });
+      setStep({ name: 'choose', error: isUnreadable(err) ? `The phone stopped handing over ${r.file.name} part-way. ${CLOUD_HINT}` : err instanceof Error ? err.message : String(err) });
     }
   }
 
@@ -119,6 +120,7 @@ export function Import() {
             <span style={{ width: `${step.total ? (100 * step.done) / step.total : 0}%` }} />
           </div>
           <p class="small">{step.total ? `${n(step.done)} of ${n(step.total)} files` : 'Starting…'}</p>
+          {step.r.file.size > 50_000_000 && <p class="small">A large archive: on a phone this can take a minute or more. Keep the app open until it finishes.</p>}
         </section>
       )}
       {step.name === 'check' && <Check step={step} onKeep={(keep) => setStep({ ...step, keep })} onSave={() => void save(step.plan, step.keep)} onCancel={() => setStep({ name: 'choose' })} />}
@@ -147,6 +149,7 @@ function Choose({ error, onPick }: { error?: string; onPick: (e: Event) => void 
       <section class="card">
         <h2>Choose a file</h2>
         <p>The export ZIP that Withings or Polar emailed you, one Withings CSV, or a morning check-in CSV. It is read on this device; nothing is uploaded.</p>
+        <p class="small">Choose a copy saved on this phone. A file still only in iCloud Drive or Google Drive has to be downloaded first.</p>
         <label class="btn btn--primary btn--block file-pick">
           Choose file
           <input type="file" accept=".zip,.csv,application/zip,text/csv" onChange={onPick} data-testid="import-file" />
