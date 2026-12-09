@@ -1,5 +1,5 @@
 import type { Tier } from '../data/db';
-import { DEXA_DEFS, DIET_DEFS, LAB_DEFS } from './labs';
+import { DEXA_DEFS, DIET_DEFS, FIELD_DEFS, LAB_DEFS } from './labs';
 
 /**
  * Metric registry: one entry per metric the app stores in markerLogs.
@@ -115,7 +115,8 @@ const defs: MetricDef[] = [
   { id: 'cmj_height', label: 'Countermovement jump height', unit: 'm', units: { cm: 0.01 }, range: [0.03, 1.2], tier: 'F', category: 22, decimals: 3 },
   ...LAB_DEFS,
   ...DEXA_DEFS,
-  ...DIET_DEFS
+  ...DIET_DEFS,
+  ...FIELD_DEFS
 ];
 
 /** Home-device metrics also shown on the Markers list. */

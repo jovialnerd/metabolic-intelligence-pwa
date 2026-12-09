@@ -109,3 +109,14 @@ export const DIET_DEFS: Def[] = [
   { id: 'diet_vitamin_c', label: 'Vitamin C from food', unit: 'mg', range: [5, 5000], tier: F, group: 'Diet', decimals: 0, nutrient: 'vitamin_c' },
   { id: 'diet_selenium', label: 'Selenium from food', unit: 'µg', units: { ug: 1, mcg: 1 }, range: [5, 1000], tier: F, group: 'Diet', decimals: 0, nutrient: 'selenium' }
 ];
+
+/**
+ * Monthly field tests (Train › RFD & tests), tier F. Isometric pull in newtons converts
+ * to kilograms-force with standard gravity, 9.80665 m/s² (3rd CGPM, 1901).
+ */
+export const FIELD_DEFS: Def[] = [
+  { id: 'grip_strength', label: 'Grip strength', unit: 'kg', units: { lb: 0.45359237 }, range: [5, 100], tier: F, category: 22, group: 'Field tests', decimals: 1, list: true },
+  { id: 'isometric_pull', label: 'Isometric pull, peak', unit: 'kg', units: { lb: 0.45359237, N: 1 / 9.80665 }, range: [20, 500], tier: F, category: 27, group: 'Field tests', decimals: 0, list: true },
+  { id: 'hrr_1min', label: 'Heart-rate recovery, 1 min', unit: 'bpm', range: [2, 80], tier: F, category: 25, group: 'Field tests', decimals: 0, list: true },
+  { id: 'lactate_threshold_hr', label: 'Heart rate at lactate threshold', unit: 'bpm', range: [80, 210], tier: F, category: 23, group: 'Field tests', decimals: 0, list: true }
+];

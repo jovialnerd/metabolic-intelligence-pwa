@@ -4,7 +4,7 @@ import { persistState, requestPersistence, storageEstimate } from '../data/stora
 import { offlineReady } from '../app/sw-register';
 import { canPromptInstall, isIOS, isStandalone, promptInstall } from '../app/install';
 import { packState } from '../data/pack-state';
-import { ReadinessCard, DoseWindows, LimitChip, BackupReminder } from './TodayCards';
+import { ReadinessCard, DoseWindows, LimitChip, BackupReminder, PlanLine } from './TodayCards';
 
 const PERSIST_TEXT = {
   unknown: ['Not checked', 'pill--warn'],
@@ -57,6 +57,7 @@ export function Today() {
 
       <BackupReminder />
       <ReadinessCard />
+      <PlanLine />
       <DoseWindows />
 
       {!isStandalone.value && (

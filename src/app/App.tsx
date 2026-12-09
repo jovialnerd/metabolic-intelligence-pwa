@@ -1,8 +1,9 @@
 import { route, subroute, TABS, type Tab } from './router';
+import { Train } from '../screens/Train';
+import { Library } from '../screens/Library';
 import { acceptUpdate, updateWaiting } from './sw-register';
 import { TabIcon } from '../ui/icons';
 import { Today } from '../screens/Today';
-import { Placeholder } from '../screens/Placeholder';
 import { Markers } from '../screens/Markers';
 import { CheckIn } from '../screens/CheckIn';
 import { Data } from '../screens/Data';
@@ -21,13 +22,13 @@ function Screen({ tab }: { tab: Tab }) {
     case 'today':
       return subroute.value === 'checkin' ? <CheckIn /> : subroute.value === 'data' ? <Data /> : <Today />;
     case 'train':
-      return <Placeholder title="Train" subtitle="Week, power tests, match day, recovery" sections={['Week', 'RFD', 'Match day', 'Recovery']} next="Training load from Polar, match-day plan and recovery protocols." />;
+      return <Train />;
     case 'stack':
       return <Stack />;
     case 'markers':
       return <Markers />;
     case 'library':
-      return <Placeholder title="Library" subtitle="Ingredients, evidence, biology" sections={['Ingredients', 'Evidence map', 'Biology']} next="Ingredient detail with the 2024–2026 evidence ledger, graded rows and limits." />;
+      return <Library />;
   }
 }
 

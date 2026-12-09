@@ -183,3 +183,12 @@ Flags and comparisons in this app are points to discuss with a clinician, not me
 | Usual diet, input status, flags, cell systems | `src/markers/` |
 | labs.csv, dexa.csv, nutrition.csv | `src/import/sources/labs.ts`, `src/import/sources/wide.ts`, `src/import/templates.ts` |
 | Screens | `src/screens/Markers.tsx`, `Systems.tsx`, `BioAge.tsx`, `Inputs.tsx`, `Profile.tsx`, `EntryForm.tsx` |
+
+## Train and Library (v0.5)
+
+| Piece | Where |
+|---|---|
+| Day types, match-day plan, caffeine limits, field-test baselines | `src/train/plan.ts` |
+| Week, match, recovery and caffeine settings | `src/train/store.ts` |
+| Field-test metrics | `src/metrics/labs.ts` (FIELD_DEFS) |
+| Screens | `src/screens/Train.tsx`, `src/screens/Library.tsx`, Today plan line in `src/screens/TodayCards.tsx` |

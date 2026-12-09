@@ -26,6 +26,8 @@ test('today: one limit flag, dose windows tick off and stay ticked', async ({ pa
   await openWindow(page, 'Wind-down');
   const mg = windows.getByLabel(/Magnesium Glycinate/);
   await mg.check();
+  // the tick is saved asynchronously: wait until it shows before reloading
+  await expect(windows.locator('summary', { hasText: 'Wind-down' })).toContainText('1 of 3');
   await page.reload();
   const winddown = page.getByTestId('dose-windows').locator('summary', { hasText: 'Wind-down' });
   await expect(winddown).toContainText('1 of 3'); // stored, and counted after a reload

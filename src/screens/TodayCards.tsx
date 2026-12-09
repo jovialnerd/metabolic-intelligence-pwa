@@ -1,3 +1,6 @@
+import { useTrainSettings } from './Train';
+import { addDays, dayType, matchPlan, nextStep } from '../train/plan';
+import { formatDay } from '../markers/dates';
 import { useDietNutrients } from '../markers/data';
 import { useEffect, useState } from 'preact/hooks';
 import type { DoseTaken, MarkerLog } from '../data/db';
@@ -168,6 +171,35 @@ export function BackupReminder() {
   return (
     <a class="card card--amber link" href="#/today/data" data-testid="backup-due">
       Back up your data: export a file from Data & backup ›
+    </a>
+  );
+}
+
+/** Today's plan line: the day type from Train, and on a match day the next timed step. */
+export function PlanLine() {
+  const { week, match, ready } = useTrainSettings();
+  const stackRows = useStackRows();
+  const p = pack.value;
+  if (!ready) return null;
+  const today = localDay();
+  const t = dayType(today, week, match);
+  const upcoming = match && match.date > today && match.date <= addDays(today, 7) ? match : null;
+  let line: string;
+  let sub = '';
+  if (!t) line = 'Set your usual week in Train to see today’s plan';
+  else if (t === 'match' && match && p) {
+    const steps = matchPlan(p, activeStack(p, stackChoice.value, stackRows, today), match.firstServe);
+    const now = new Date();
+    const next = nextStep(steps, now.getHours() * 60 + now.getMinutes());
+    line = `Match day · first serve ${match.firstServe}`;
+    sub = next ? `Next: ${next.time} ${next.title}` : 'Between matches: fluids, salt, carbs; protein after the last one';
+  } else line = t === 'match' ? 'Match day' : t === 'training' ? 'Training day' : 'Rest day';
+  if (upcoming) sub = `${sub ? `${sub} · ` : ''}Next match ${formatDay(upcoming.date)}, first serve ${upcoming.firstServe}`;
+  return (
+    <a class="card planline" href={t === 'match' ? '#/train/match' : '#/train'} data-testid="plan-line">
+      <b>{line}</b>
+      {sub && <span class="small">{sub}</span>}
+      <span class="planline__go" aria-hidden="true">›</span>
     </a>
   );
 }
