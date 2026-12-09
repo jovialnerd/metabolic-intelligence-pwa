@@ -5,6 +5,8 @@ import { personalDb } from '../data/personal';
 import { getSetting, loadStackChoice, touch, dataVersion } from '../data/settings';
 import { fetchVersion } from '../data/version';
 import { localDay } from './CheckIn';
+import type { ImportBatch } from '../data/db';
+import { undoImport } from '../import/pipeline';
 
 const TABLES: [string, string][] = [
   ['checkIns', 'Morning check-ins and notes'],
@@ -149,6 +151,7 @@ export function Data() {
         <p class="small">A reminder shows on Today when the last backup is over 30 days old. Keep the file somewhere other than this phone.</p>
       </section>
 
+      <TypedEntries />
       <section class="card">
         <div class="rows">
           <a class="row link" href="#/markers/import/dashboard">
@@ -168,5 +171,28 @@ export function Data() {
         {import.meta.env.MODE === 'staging' ? ' · staging' : ''}. No account and no analytics. Educational reference, not medical advice: discuss supplements, doses and tests with a clinician.
       </p>
     </main>
+  );
+}
+
+/** Everything typed in a form (check-ins, lab panels, body, DEXA, diet, field tests, recovery logs), newest first, each undoable. */
+export function TypedEntries() {
+  const [rows, setRows] = useState<ImportBatch[] | null>(null);
+  const [confirm, setConfirm] = useState<number | null>(null);
+  useEffect(() => {
+    void personalDb().imports.orderBy('createdAt').reverse().filter((b) => b.kind === 'form' && !b.undoneAt).limit(12).toArray().then(setRows);
+  }, [dataVersion.value]);
+  if (!rows?.length) return null;
+  return (
+    <section class="card" data-testid="typed-entries">
+      <h2>Entries you typed</h2>
+      <div class="rows">
+        {rows.map((b) => (
+          <div class="row row--tall" key={b.id}>
+            <span class="label label--stack"><b>{b.fileName}</b><span class="small">{b.createdAt.slice(0, 16).replace('T', ' ')} · {b.rowsAdded + (b.sessionsAdded ?? 0)} saved</span></span>
+            <button class="btn btn--small" onClick={async () => { if (confirm !== b.id) return setConfirm(b.id!); await undoImport(personalDb(), b.id!); setConfirm(null); touch(); }}>{confirm === b.id ? 'Tap to undo' : 'Undo'}</button>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

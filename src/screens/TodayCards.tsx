@@ -90,7 +90,9 @@ export function DoseWindows() {
   const day = localDay();
   const [taken, setTaken] = useState<DoseTaken[]>([]);
   useEffect(() => {
-    void personalDb().doseLog.where('date').equals(day).toArray().then(setTaken);
+    let live = true;
+    void personalDb().doseLog.where('date').equals(day).toArray().then((r) => { if (live) setTaken(r); });
+    return () => { live = false; };
   }, [dataVersion.value, day]);
   if (!p) return null;
   const choice = stackChoice.value;
@@ -100,10 +102,13 @@ export function DoseWindows() {
   const next = WINDOWS.find((w) => (plan.get(w.id) ?? []).some((x) => !isTaken(x.item.ingredient.id, w.id)) && w.time >= now) ?? WINDOWS.find((w) => (plan.get(w.id) ?? []).some((x) => !isTaken(x.item.ingredient.id, w.id)));
 
   async function toggle(ingredientId: string, window: WindowId) {
+    // Show the tick at once; the stored row follows (a re-render before the write lands must not undo the tick).
+    const want = !isTaken(ingredientId, window);
+    setTaken((t) => [...t.filter((x) => !(x.ingredientId === ingredientId && x.window === window)), { date: day, ingredientId, window, taken: want }]);
     const db = personalDb();
     const existing = await db.doseLog.where('[date+ingredientId+window]').equals([day, ingredientId, window]).first();
-    if (existing?.id !== undefined) await db.doseLog.update(existing.id, { taken: !existing.taken });
-    else await db.doseLog.add({ date: day, ingredientId, window, taken: true });
+    if (existing?.id !== undefined) await db.doseLog.update(existing.id, { taken: want });
+    else await db.doseLog.add({ date: day, ingredientId, window, taken: want });
     touch();
   }
 

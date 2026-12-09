@@ -59,6 +59,11 @@ export function Today() {
       <ReadinessCard />
       <PlanLine />
       <DoseWindows />
+      <a class="card planline" href="#/insights" data-testid="review-link">
+        <b>Weekly review</b>
+        <span class="small">Trends, bio-age and marker coverage · cell-system network</span>
+        <span class="planline__go" aria-hidden="true">›</span>
+      </a>
 
       {!isStandalone.value && (
         <section class="card card--tint">

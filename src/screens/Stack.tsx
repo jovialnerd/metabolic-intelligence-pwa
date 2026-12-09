@@ -6,7 +6,7 @@ import { pack } from '../data/pack-state';
 import { personalDb } from '../data/personal';
 import { dataVersion, saveStackChoice, stackChoice } from '../data/settings';
 import { latestSnapshot, type LegacySnapshot } from '../legacy/snapshot';
-import { activeStack, leftOutByGate, limitFlags, passesGate, type LimitFlag } from '../stack/active';
+import { activeStack, leftOutByGate, limitFlags, missingFromPack, passesGate, type LimitFlag } from '../stack/active';
 import { auditItems, doseFlags, missingKeeps, type AuditGroup } from '../stack/audit';
 import { CYCLING, SPACING, type Rule } from '../stack/rules';
 import { StackChange } from './StackChange';
@@ -78,8 +78,15 @@ function Builder() {
   const flags = limitFlags(p, items, diet).slice(0, 5);
   const grams = items.reduce((a, i) => a + i.doseG, 0);
   const left = leftOutByGate(p, choice.mode);
+  const orphans = missingFromPack(p, rows);
   return (
     <>
+      {orphans.length > 0 && (
+        <section class="card card--amber" role="status" data-testid="orphans">
+          <b>{orphans.length} dated change{orphans.length > 1 ? 's' : ''} refer to ingredients not in data pack {p.pack}</b>
+          <p class="small">{[...new Set(orphans.map((o) => o.ingredientId))].join(', ')}. They are kept; enter the change again for the ingredient that replaced each one.</p>
+        </section>
+      )}
       <section class="card">
         <div class="segmented" role="group" aria-label="Stack mode">
           <button type="button" aria-pressed={choice.mode === 'core'} onClick={() => void saveStackChoice({ ...choice, mode: 'core' })}>

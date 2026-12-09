@@ -2,14 +2,16 @@ import { useEffect, useState } from 'preact/hooks';
 import { subparam } from '../app/router';
 import type { ImportBatch } from '../data/db';
 import { personalDb } from '../data/personal';
-import { touch } from '../data/settings';
+import { stackChoice, touch } from '../data/settings';
+import { pack } from '../data/pack-state';
+import { stackContext } from '../stack/import-context';
 import { METRICS } from '../metrics/registry';
 import { commitImport, planImport, undoImport, type HeldItem, type ImportPlan } from '../import/pipeline';
 import { parseFile, recogniseFile, type Recognised } from '../import/run';
 import { CLOUD_HINT, isUnreadable } from '../import/cloud';
 import { downloadText, TEMPLATES } from '../import/templates';
 
-type Result = { batchId: number; added: number; sessionsAdded: number; heldKept: number };
+type Result = { batchId: number; added: number; sessionsAdded: number; stackAdded: number; heldKept: number };
 
 type Step =
   | { name: 'choose'; error?: string }
@@ -61,6 +63,7 @@ function when(date: string): string {
 function heldLabel(h: HeldItem): string {
   if (h.session) return `Workout ${when(h.session.start)}`;
   if (h.checkIn) return `Note · ${h.checkIn.date}`;
+  if (h.stack) return `${h.stack.product} · from ${h.stack.effectiveDate}`;
   const o = h.obs!;
   return `${METRICS[o.metric]?.label ?? o.metric} · ${when(o.date)}`;
 }
@@ -86,7 +89,8 @@ export function Import() {
     setStep({ name: 'reading', r, done: 0, total: 0 });
     try {
       const parsed = await parseFile(r, since ? { sessionsSince: since } : {}, (done, total) => setStep({ name: 'reading', r, done, total }));
-      const plan = await planImport(personalDb(), parsed);
+      const p = pack.value;
+      const plan = await planImport(personalDb(), parsed, p ? { stack: stackContext(p, stackChoice.value) } : {});
       setStep({ name: 'check', r, plan, keep: new Set() });
     } catch (err) {
       setStep({ name: 'choose', error: isUnreadable(err) ? `The phone stopped handing over ${r.file.name} part-way. ${CLOUD_HINT}` : err instanceof Error ? err.message : String(err) });
@@ -280,6 +284,7 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
   const adding = plan.add.length + plan.held.filter((h) => h.obs && keep.has(h.key)).length;
   const addingSessions = plan.addSessions.length + plan.held.filter((h) => h.session && keep.has(h.key)).length;
   const addingCheckIns = plan.addCheckIns.length + plan.held.filter((h) => h.checkIn && keep.has(h.key)).length;
+  const addingStack = plan.addStack.length + plan.held.filter((h) => h.stack && keep.has(h.key)).length;
   const snapshots = plan.addSnapshots.length;
   return (
     <>
@@ -306,6 +311,12 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
             <div class="row">
               <span class="label">New check-ins</span>
               <span class="value" data-testid="new-checkins">{n(plan.addCheckIns.length)}</span>
+            </div>
+          )}
+          {plan.addStack.length > 0 && (
+            <div class="row">
+              <span class="label">New dose changes</span>
+              <span class="value" data-testid="new-stack">{n(plan.addStack.length)}</span>
             </div>
           )}
           {(plan.addSessions.length > 0 || plan.sessionDuplicates > 0) && (
@@ -391,8 +402,8 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
         <button class="btn" onClick={onCancel}>
           Cancel
         </button>
-        <button class="btn btn--primary" onClick={onSave} disabled={adding + addingSessions + addingCheckIns + snapshots === 0} data-testid="save">
-          {snapshots ? (adding ? `Keep the snapshot and add ${count(adding, 'value')}` : 'Keep the snapshot') : <>Add {count(adding, 'value')}{addingSessions ? ` and ${count(addingSessions, 'workout')}` : ''}</>}
+        <button class="btn btn--primary" onClick={onSave} disabled={adding + addingSessions + addingCheckIns + addingStack + snapshots === 0} data-testid="save">
+          {snapshots ? (adding ? `Keep the snapshot and add ${count(adding, 'value')}` : 'Keep the snapshot') : addingStack && !adding ? `Add ${count(addingStack, 'dose change')}` : <>Add {count(adding, 'value')}{addingSessions ? ` and ${count(addingSessions, 'workout')}` : ''}</>}
         </button>
       </div>
     </>
@@ -407,7 +418,11 @@ function Done({ step, onUndo, onAnother, dashboard }: { step: Extract<Step, { na
     <section class="card" data-testid="done">
       <h2>{undone ? 'Import undone' : 'Imported'}</h2>
       <p>
-        {undone
+        {result.stackAdded && !result.added
+          ? undone
+            ? `Removed the ${count(result.stackAdded, 'dose change')} imported from ${plan.fileName}.`
+            : `Added ${count(result.stackAdded, 'dose change')} from ${plan.fileName}. The Stack and Today use them from their dates.`
+          : undone
           ? `Removed the ${count(result.added, 'value')}${result.sessionsAdded ? ` and ${count(result.sessionsAdded, 'workout')}` : ''} imported from ${plan.fileName}.`
           : plan.addSnapshots.length
             ? `Kept a snapshot of ${plan.fileName}${result.added ? ` and added ${count(result.added, 'value')}` : ''} on this device.`

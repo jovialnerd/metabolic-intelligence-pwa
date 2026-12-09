@@ -1,4 +1,4 @@
-import type { CheckIn, ImportBatch, MarkerLog, PersonalDB, Session } from '../data/db';
+import type { CheckIn, ImportBatch, MarkerLog, PersonalDB, Session, StackItem } from '../data/db';
 import { inRange, metric, sameReading } from '../metrics/registry';
 import type { CheckInRecord, Observation, ParsedImport, SessionRecord } from './types';
 import { LEGACY_PREFIX, latestSnapshot, snapshotFingerprint, snapshotKey, type LegacySnapshot } from '../legacy/snapshot';
@@ -11,7 +11,8 @@ import { LEGACY_PREFIX, latestSnapshot, snapshotFingerprint, snapshotKey, type L
  * 4. values arrive already in the metric's canonical unit, the original kept beside it;
  * 5. out-of-range values, and readings the file itself flags, are held for Keep or Skip;
  * 6. each import is one `imports` row, and Undo removes exactly that batch.
- * Keys: markers metric + date + source; workouts source + start; check-in notes date + source.
+ * Keys: markers metric + date + source; workouts source + start; check-in notes date + source;
+ * dose changes effective date + ingredient.
  */
 
 export type HeldKind = 'changed' | 'out_of_range' | 'quality';
@@ -24,6 +25,7 @@ export interface HeldItem {
   obs?: Observation;
   session?: SessionRecord;
   checkIn?: CheckInRecord;
+  stack?: StackItem;
   /** The stored row an incoming changed value would replace. */
   existingId?: number;
   existingValue?: number;
@@ -38,6 +40,8 @@ export interface ImportPlan {
   addSessions: SessionRecord[];
   addCheckIns: CheckInRecord[];
   addSnapshots: LegacySnapshot[];
+  /** Dated dose changes (stack.csv), matched to the data pack. */
+  addStack: StackItem[];
   duplicates: number;
   sessionDuplicates: number;
   /** Same key twice in the file with different values: the first is used. */
@@ -47,6 +51,29 @@ export interface ImportPlan {
   perMetric: Record<string, number>;
   skipped: ParsedImport['skipped'];
   warnings: string[];
+}
+
+/** What planning a stack.csv needs from the data pack and the Stack builder. */
+export interface StackContext {
+  /** The data-pack ingredient named by an id (I01) or a name, case and spacing ignored. */
+  find(text: string): { id: string; name: string; nsf: StackItem['nsf']; doseG: number | null } | undefined;
+  /** The data pack's first dose window for an ingredient. */
+  defaultWindow(id: string): string;
+  /** True when the ingredient is in the stack the builder has chosen (only those take dose changes). */
+  inStack(id: string): boolean;
+  packLabel: string;
+  stackLabel: string;
+}
+
+function sameDose(a: StackItem, b: StackItem): boolean {
+  return Math.abs(a.dose - b.dose) < 1e-9 && a.window === b.window && a.status === b.status;
+}
+
+function fmtDose(s: StackItem): string {
+  if (s.status === 'stopped') return 'stopped';
+  const g = s.dose;
+  const text = g >= 1 ? `${Number(g.toFixed(2))} g` : g >= 0.001 ? `${Number((g * 1000).toFixed(1))} mg` : `${Number((g * 1e6).toFixed(0))} µg`;
+  return `${text} (${s.window})`;
 }
 
 export function markerKey(o: { metric: string; date: string; source: string }): string {
@@ -74,7 +101,7 @@ function fmt(metricId: string, v: number): string {
   return `${Number(v.toFixed(m.decimals))} ${m.unit}`;
 }
 
-export async function planImport(db: PersonalDB, parsed: ParsedImport): Promise<ImportPlan> {
+export async function planImport(db: PersonalDB, parsed: ParsedImport, ctx: { stack?: StackContext } = {}): Promise<ImportPlan> {
   const plan: ImportPlan = {
     source: parsed.source,
     sourceLabel: parsed.sourceLabel,
@@ -84,6 +111,7 @@ export async function planImport(db: PersonalDB, parsed: ParsedImport): Promise<
     addSessions: [],
     addCheckIns: [],
     addSnapshots: [],
+    addStack: [],
     duplicates: 0,
     sessionDuplicates: 0,
     inFileConflicts: 0,
@@ -174,7 +202,65 @@ export async function planImport(db: PersonalDB, parsed: ParsedImport): Promise<
     else if ((old.note ?? '') === (c.note ?? '')) plan.duplicates++;
     else plan.held.push({ key: `checkin:${c.source}|${c.date}`, kind: 'changed', reason: `Stored note: "${old.note ?? ''}". New note: "${c.note ?? ''}".`, checkIn: c, existingId: old.id });
   }
+  if (parsed.stack?.length) await planStack(db, parsed.stack, ctx.stack, plan);
   return plan;
+}
+
+async function planStack(db: PersonalDB, records: NonNullable<ParsedImport['stack']>, ctx: StackContext | undefined, plan: ImportPlan): Promise<void> {
+  if (!ctx) {
+    plan.skipped.push({ what: `${records.length} dose change${records.length > 1 ? 's' : ''}`, count: records.length, why: 'the data pack is not loaded yet; try again in a moment' });
+    return;
+  }
+  const stored = new Map<string, StackItem>();
+  for (const r of await db.stackConfig.toArray()) {
+    const k = `${r.effectiveDate}|${r.ingredientId}`;
+    const cur = stored.get(k);
+    if (!cur || (r.id ?? 0) > (cur.id ?? 0)) stored.set(k, r);
+  }
+  const seen = new Map<string, StackItem>();
+  const unknown = new Set<string>();
+  const outside = new Set<string>();
+  for (const r of records) {
+    const ing = ctx.find(r.ingredient);
+    if (!ing) {
+      unknown.add(r.ingredient);
+      continue;
+    }
+    const item: StackItem = {
+      effectiveDate: r.effectiveDate,
+      ingredientId: ing.id,
+      product: r.product ?? ing.name,
+      dose: r.doseG,
+      unit: 'g',
+      window: r.window ?? ctx.defaultWindow(ing.id),
+      nsf: ing.nsf,
+      status: r.status,
+      ...(r.reason ? { reason: r.reason } : {})
+    };
+    const k = `${item.effectiveDate}|${item.ingredientId}`;
+    const prev = seen.get(k);
+    if (prev) {
+      if (sameDose(prev, item)) plan.duplicates++;
+      else plan.inFileConflicts++;
+      continue;
+    }
+    seen.set(k, item);
+    if (!ctx.inStack(ing.id)) outside.add(ing.name);
+    const old = stored.get(k);
+    if (old) {
+      if (sameDose(old, item)) plan.duplicates++;
+      else plan.held.push({ key: `stack:${k}`, kind: 'changed', reason: `Stored ${fmtDose(old)}, file has ${fmtDose(item)}.`, stack: item, existingId: old.id });
+    } else if (item.status === 'active' && (item.dose <= 0 || (ing.doseG !== null && item.dose > 10 * ing.doseG))) {
+      plan.held.push({
+        key: `stackrange:${k}`,
+        kind: 'out_of_range',
+        reason: item.dose <= 0 ? 'A dose of 0 for an active item: write status stopped to stop it.' : `${fmtDose(item)} is more than 10 times the ${ctx.packLabel} dose of ${fmtDose({ ...item, dose: ing.doseG! })}: check the unit.`,
+        stack: item
+      });
+    } else plan.addStack.push(item);
+  }
+  if (unknown.size) plan.skipped.push({ what: `${unknown.size} ingredient${unknown.size > 1 ? 's' : ''}`, count: unknown.size, why: `not in data pack ${ctx.packLabel}: ${[...unknown].slice(0, 4).join(', ')}${unknown.size > 4 ? ', …' : ''}` });
+  if (outside.size) plan.warnings.push(`Not in your stack (${ctx.stackLabel}), so stored but with no effect until you add them in the builder: ${[...outside].slice(0, 4).join(', ')}${outside.size > 4 ? ', …' : ''}.`);
 }
 
 /**
@@ -186,8 +272,8 @@ export async function commitImport(
   plan: ImportPlan,
   keep: ReadonlySet<string> = new Set(),
   kind: 'file' | 'form' = 'file'
-): Promise<{ batchId: number; added: number; sessionsAdded: number; heldKept: number }> {
-  return db.transaction('rw', [db.markerLogs, db.sessions, db.checkIns, db.settings, db.imports], async () => {
+): Promise<{ batchId: number; added: number; sessionsAdded: number; stackAdded: number; heldKept: number }> {
+  return db.transaction('rw', [db.markerLogs, db.sessions, db.checkIns, db.stackConfig, db.settings, db.imports], async () => {
     const batch: ImportBatch = {
       createdAt: new Date().toISOString(),
       source: plan.source,
@@ -206,6 +292,7 @@ export async function commitImport(
     const rows: MarkerLog[] = plan.add.map(strip);
     const sessions: Session[] = plan.addSessions.map((s) => ({ ...s, batchId }));
     const checkIns: CheckIn[] = plan.addCheckIns.map((c) => ({ ...c, batchId }));
+    const stack: StackItem[] = plan.addStack.map((x) => ({ ...x, batchId }));
     let heldKept = 0;
     for (const h of plan.held) {
       if (!keep.has(h.key)) continue;
@@ -213,13 +300,15 @@ export async function commitImport(
       if (h.obs) rows.push({ ...strip(h.obs), ...(h.kind === 'changed' ? { supersedes: h.existingId } : { note: h.reason }) });
       else if (h.session) sessions.push({ ...h.session, batchId, supersedes: h.existingId });
       else if (h.checkIn) checkIns.push({ ...h.checkIn, batchId, supersedes: h.existingId });
+      else if (h.stack) stack.push({ ...h.stack, batchId }); // a later row with the same date wins
     }
     if (rows.length) await db.markerLogs.bulkAdd(rows);
     if (sessions.length) await db.sessions.bulkAdd(sessions);
     if (checkIns.length) await db.checkIns.bulkAdd(checkIns);
+    if (stack.length) await db.stackConfig.bulkAdd(stack);
     for (const snap of plan.addSnapshots) await db.settings.put({ key: snapshotKey(snap.kind, batchId), value: { ...snap, batchId } });
-    await db.imports.update(batchId, { rowsAdded: rows.length + plan.addSnapshots.length, sessionsAdded: sessions.length, heldKept });
-    return { batchId, added: rows.length, sessionsAdded: sessions.length, heldKept };
+    await db.imports.update(batchId, { rowsAdded: rows.length + stack.length + plan.addSnapshots.length, sessionsAdded: sessions.length, heldKept });
+    return { batchId, added: rows.length, sessionsAdded: sessions.length, stackAdded: stack.length, heldKept };
   });
 }
 

@@ -4,7 +4,7 @@ import type { MarkerLog, Session } from '../data/db';
 import { pack } from '../data/pack-state';
 import { personalDb } from '../data/personal';
 import { dataVersion, stackChoice, touch } from '../data/settings';
-import { commitImport, liveRows, planImport } from '../import/pipeline';
+import { commitImport, liveRows, planImport, undoImport } from '../import/pipeline';
 import type { JsValue } from '../legacy/js-literal';
 import { latestSnapshot, type LegacySnapshot } from '../legacy/snapshot';
 import { formatDay } from '../markers/dates';
@@ -103,6 +103,7 @@ export function FieldLog({ id, unit, label }: { id: string; unit?: string; label
   const u = unit ?? m.unit;
   const [v, setV] = useState('');
   const [msg, setMsg] = useState('');
+  const [batch, setBatch] = useState<number | null>(null);
   async function save() {
     const x = Number(v.trim().replace(',', '.'));
     if (!Number.isFinite(x) || v.trim() === '') return setMsg('Enter a number.');
@@ -113,9 +114,10 @@ export function FieldLog({ id, unit, label }: { id: string; unit?: string; label
     const at = `${localDay(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
     const plan = await planImport(db, { source: 'self', sourceLabel: 'Field test', fileName: `${m.label}, ${formatDay(localDay())}`, rowsRead: 1, observations: [{ metric: id, date: at, value, unit: m.unit, ...(u !== m.unit ? { originalValue: x, originalUnit: u } : {}), source: 'self', tier: m.tier }], sessions: [], skipped: [], warnings: [] });
     if (plan.held.length && !msg.startsWith('Unusual')) return setMsg(`Unusual value: ${plan.held[0]!.reason} Tap Save again to keep it.`);
-    await commitImport(db, plan, new Set(plan.held.map((h) => h.key)), 'form');
+    const r = await commitImport(db, plan, new Set(plan.held.map((h) => h.key)), 'form');
     touch();
     setV('');
+    setBatch(r.batchId);
     setMsg(`Saved ${x} ${u}.`);
   }
   return (
@@ -128,7 +130,14 @@ export function FieldLog({ id, unit, label }: { id: string; unit?: string; label
         </span>
       </label>
       <button class="btn btn--small btn--outline" onClick={() => void save()} data-testid={`save-${id}`}>Save</button>
-      {msg && <p class="small" role="status">{msg}</p>}
+      {msg && (
+        <p class="small" role="status">
+          {msg}{' '}
+          {batch !== null && msg.startsWith('Saved') && (
+            <button type="button" class="linkbtn" onClick={async () => { await undoImport(personalDb(), batch); touch(); setBatch(null); setMsg('Removed.'); }} data-testid={`undo-${id}`}>Undo</button>
+          )}
+        </p>
+      )}
     </div>
   );
 }
@@ -196,7 +205,7 @@ function Rfd() {
 
       <section class="card">
         <h2>RFD protocols</h2>
-        {snap === null && <p class="small">Import your June Metabolic Intelligence dashboard (Data › Import old dashboard) to see its RFD protocols here.</p>}
+        {snap === null && <p class="small"><a href="#/markers/import/dashboard">Import old dashboard</a> and choose your June Metabolic Intelligence dashboard's saved .html page to see its RFD protocols here.</p>}
         {protocols.map((p) => (
           <div class="method" key={String(p.name)}>
             <div class="method__top"><b>{String(p.name)}</b><span class="pill pill--grey">dashboard {String(p.grade ?? '')}</span></div>
@@ -273,6 +282,7 @@ function Recovery() {
   const sessions = liveRows(useSessions());
   const rows = useMarkerRows() ?? [];
   const [adding, setAdding] = useState(false);
+  const [last, setLast] = useState<{ id: string; batchId: number } | null>(null);
   if (!ready) return null;
   const today = localDay();
   const mon = mondayOf(today);
@@ -287,8 +297,9 @@ function Recovery() {
     const db = personalDb();
     const start = new Date().toISOString().slice(0, 19);
     const plan = await planImport(db, { source: 'self', sourceLabel: 'Recovery', fileName: `${p.name}, ${formatDay(today)}`, rowsRead: 1, observations: [], sessions: [{ source: 'self', start, kind: p.id, ...(minutes ? { durationMin: minutes } : {}) }], skipped: [], warnings: [] });
-    await commitImport(db, plan, new Set(), 'form');
+    const r = await commitImport(db, plan, new Set(), 'form');
     touch();
+    setLast({ id: p.id, batchId: r.batchId });
   }
 
   return (
@@ -296,7 +307,7 @@ function Recovery() {
       <section class="card" data-testid="recovery">
         <div class="card__head"><b class="eyebrow">Your recovery protocols</b><span class="small">this week</span></div>
         {recovery.length === 0 && <p class="small">Add the protocols you follow and how often a week; each Log adds a dated session.</p>}
-        {recovery.map((p) => <ProtocolRow key={p.id} p={p} done={thisWeek.filter((s) => s.kind === p.id).length} onLog={(m) => void log(p, m)} onRemove={() => void saveRecovery(recovery.filter((x) => x.id !== p.id))} />)}
+        {recovery.map((p) => <ProtocolRow key={p.id} p={p} done={thisWeek.filter((s) => s.kind === p.id).length} onLog={(m) => void log(p, m)} onRemove={() => void saveRecovery(recovery.filter((x) => x.id !== p.id))} onUndo={last?.id === p.id ? async () => { await undoImport(personalDb(), last.batchId); touch(); setLast(null); } : undefined} />)}
         {adding ? (
           <div class="chips">
             {RECOVERY_PRESETS.filter((x) => !recovery.some((r) => r.id === x.id)).map((x) => (
@@ -320,7 +331,7 @@ function Recovery() {
   );
 }
 
-function ProtocolRow({ p, done, onLog, onRemove }: { p: RecoveryProtocol; done: number; onLog: (minutes: number) => void; onRemove: () => void }) {
+function ProtocolRow({ p, done, onLog, onRemove, onUndo }: { p: RecoveryProtocol; done: number; onLog: (minutes: number) => void; onRemove: () => void; onUndo?: () => void }) {
   const [min, setMin] = useState('');
   const [per, setPer] = useState(String(p.perWeek));
   return (
@@ -335,6 +346,7 @@ function ProtocolRow({ p, done, onLog, onRemove }: { p: RecoveryProtocol; done: 
         <button class="btn btn--small btn--outline" onClick={() => { onLog(Number(min) || 0); setMin(''); }} data-testid={`log-${p.id}`}>Log</button>
         <button class="btn btn--small" aria-label={`Remove ${p.name}`} onClick={onRemove}>×</button>
       </div>
+      {onUndo && <p class="small" role="status">Logged. <button type="button" class="linkbtn" onClick={onUndo} data-testid={`undo-log-${p.id}`}>Undo</button></p>}
     </div>
   );
 }

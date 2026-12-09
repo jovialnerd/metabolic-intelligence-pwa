@@ -44,10 +44,12 @@ Localhost counts as a secure context, so install, offline mode and storage all w
 npm run typecheck
 npm test                    # unit tests
 npm run e2e                 # browser tests against the preview build
-npm run verify              # all of the above plus the build
+npm run budget              # gzip sizes of the built shell, worker, CSS, data pack and service worker
+npm run lighthouse          # Lighthouse CI on dist/ (performance, accessibility, best practices)
+npm run verify              # typecheck, unit tests, build, budget and browser tests
 ```
 
-The first browser run needs `npx playwright install chromium webkit`. If Playwright's browsers can't be downloaded, set `PW_CHANNEL=chrome` to use an installed Google Chrome (Chromium tests only).
+The browser tests include an axe-core accessibility check of every screen (WCAG 2.1 A and AA; no serious or critical issues allowed). The first browser run needs `npx playwright install chromium webkit`. If Playwright's browsers can't be downloaded, set `PW_CHANNEL=chrome` to use an installed Google Chrome (Chromium tests only).
 
 GitHub Actions runs the same checks on every push and pull request (`.github/workflows/ci.yml`). CI never deploys.
 
@@ -192,3 +194,18 @@ Flags and comparisons in this app are points to discuss with a clinician, not me
 | Week, match, recovery and caffeine settings | `src/train/store.ts` |
 | Field-test metrics | `src/metrics/labs.ts` (FIELD_DEFS) |
 | Screens | `src/screens/Train.tsx`, `src/screens/Library.tsx`, Today plan line in `src/screens/TodayCards.tsx` |
+
+## Insights and release checks (v0.6)
+
+| Piece | Where |
+|---|---|
+| Weekly review (12 pillars, KPIs, trend chart, bio-age status, marker coverage) | `src/screens/Insights.tsx`, `src/markers/coverage.ts` |
+| Network of 20 cell systems, links from the BioAge dashboard's snapshot | `src/markers/network.ts` |
+| Stack items whose ingredient left the data pack | `src/stack/active.ts` (`missingFromPack`), Stack builder |
+| Typed entries with Undo | `TypedEntries` in `src/screens/Data.tsx`; Undo beside field tests and recovery logs |
+| Bundle budget | `scripts/budget.mjs` |
+| Lighthouse CI budgets | `lighthouserc.json` |
+| Accessibility on every screen | `e2e/a11y.spec.ts` |
+
+Insights is the sixth tab on screens 1024 px wide or more (a tablet in landscape, a laptop); on a phone it stays out of the tab bar and opens from the Weekly review card on Today.
+

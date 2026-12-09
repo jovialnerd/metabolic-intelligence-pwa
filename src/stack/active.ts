@@ -120,3 +120,12 @@ export function formatDose(g: number): string {
   if (g >= 0.001) return `${Number((g * 1000).toFixed(1))} mg`;
   return `${Number((g * 1e6).toFixed(0))} µg`;
 }
+
+/**
+ * Dated stack changes whose ingredient is not in this data pack (after a pack swap).
+ * They are kept, never deleted; the Stack shows them so they can be re-entered.
+ */
+export function missingFromPack(pack: DataPack, rows: StackItem[]): StackItem[] {
+  const ids = new Set(pack.ingredients.map((i) => i.id));
+  return rows.filter((r) => !ids.has(r.ingredientId));
+}

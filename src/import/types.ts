@@ -51,6 +51,20 @@ export interface SkippedPart {
   why: string;
 }
 
+/** One dated dose from stack.csv, as written; matched to a data-pack ingredient when the import is planned. */
+export interface StackRecord {
+  effectiveDate: string;
+  /** Ingredient id (I01) or name, as written in the file. */
+  ingredient: string;
+  /** Dose in grams (0 for a stopped item). */
+  doseG: number;
+  /** Dose window id; blank means the data pack's window. */
+  window?: string;
+  status: 'active' | 'stopped';
+  product?: string;
+  reason?: string;
+}
+
 /** What an adapter read from a file, before it is compared with the database. */
 export interface ParsedImport {
   source: string;
@@ -61,6 +75,8 @@ export interface ParsedImport {
   observations: Observation[];
   sessions: SessionRecord[];
   checkIns?: CheckInRecord[];
+  /** Dated dose changes (stack.csv). */
+  stack?: StackRecord[];
   /** Old-dashboard snapshots, kept whole on this device. */
   snapshots?: import('../legacy/snapshot').LegacySnapshot[];
   skipped: SkippedPart[];

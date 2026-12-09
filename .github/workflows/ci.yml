@@ -23,6 +23,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run budget
+      - run: npm run lighthouse
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
       - if: failure()

@@ -37,3 +37,15 @@ test('opens with no network once the service worker has cached it', async ({ pag
   await expect(page.getByTestId('pack-status')).toContainText(/v\d+ · \d+ ingredients/);
   await context.setOffline(false);
 });
+
+test('installable: the manifest names the app, starts standalone and has 192, 512 and maskable icons', async ({ page }) => {
+  await page.goto('/');
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const m = await (await page.request.get(new URL(href!, page.url()).toString())).json();
+  expect(m.name).toBeTruthy();
+  expect(m.display).toBe('standalone');
+  expect(m.start_url).toBeTruthy();
+  const sizes = m.icons.map((i: { sizes: string }) => i.sizes);
+  expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
+  expect(m.icons.some((i: { purpose?: string }) => /maskable/.test(i.purpose ?? ''))).toBe(true);
+});

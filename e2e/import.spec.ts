@@ -78,5 +78,29 @@ test('the step bar shows all four steps on one row, and the picker offers ZIP, C
   expect(new Set(tops).size).toBe(1);
   const accept = (await page.getByTestId('import-file').getAttribute('accept')) ?? '';
   expect(accept.split(',')).toEqual(expect.arrayContaining(['.zip', '.csv', '.html', 'application/zip', 'text/csv', 'text/html']));
-  for (const f of ['template', 'template-labs.csv', 'template-dexa.csv', 'template-nutrition.csv']) await expect(page.getByTestId(f)).toBeVisible();
+  for (const f of ['template', 'template-labs.csv', 'template-dexa.csv', 'template-nutrition.csv', 'template-stack.csv']) await expect(page.getByTestId(f)).toBeVisible();
 });
+
+test('stack.csv: a lower magnesium dose from a past date clears the limit flag; the same file again adds nothing', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('limit-chip')).toHaveText('1 limit flag');
+  await page.goto('/#/markers/import');
+  const text = 'effective_date,ingredient,dose,unit,window,status\n2026-01-01,Magnesium Glycinate,1,g,winddown,active\n2026-01-01,Unobtainium,1,g,,\n';
+  await page.getByTestId('import-file').setInputFiles({ name: 'stack.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+  await expect(page.getByTestId('recognised')).toHaveText('Recognised: Supplement doses (stack.csv)');
+  await page.getByTestId('read').click();
+  await expect(page.getByTestId('new-stack')).toHaveText('1');
+  await expect(page.getByText('not in data pack v08: Unobtainium')).toBeVisible();
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('done')).toContainText('Added 1 dose change from stack.csv');
+  await page.goto('/');
+  await expect(page.getByTestId('readiness')).toBeVisible();
+  await expect(page.getByTestId('limit-chip')).toHaveCount(0);
+  await page.goto('/#/markers/import');
+  await page.getByTestId('import-file').setInputFiles({ name: 'stack.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+  await page.getByTestId('read').click();
+  await expect(page.getByTestId('duplicates')).toHaveText('1');
+  await expect(page.getByTestId('new-stack')).toHaveCount(0);
+  await expect(page.getByTestId('save')).toBeDisabled();
+});
+

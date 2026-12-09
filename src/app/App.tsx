@@ -1,4 +1,5 @@
-import { route, subroute, TABS, type Tab } from './router';
+import { route, subroute, TABS, type Route } from './router';
+import { Insights } from '../screens/Insights';
 import { Train } from '../screens/Train';
 import { Library } from '../screens/Library';
 import { acceptUpdate, updateWaiting } from './sw-register';
@@ -9,7 +10,8 @@ import { CheckIn } from '../screens/CheckIn';
 import { Data } from '../screens/Data';
 import { Stack } from '../screens/Stack';
 
-const LABELS: Record<Tab, string> = {
+const LABELS: Record<Route, string> = {
+  insights: 'Insights',
   today: 'Today',
   train: 'Train',
   stack: 'Stack',
@@ -17,7 +19,7 @@ const LABELS: Record<Tab, string> = {
   library: 'Library'
 };
 
-function Screen({ tab }: { tab: Tab }) {
+function Screen({ tab }: { tab: Route }) {
   switch (tab) {
     case 'today':
       return subroute.value === 'checkin' ? <CheckIn /> : subroute.value === 'data' ? <Data /> : <Today />;
@@ -29,6 +31,8 @@ function Screen({ tab }: { tab: Tab }) {
       return <Markers />;
     case 'library':
       return <Library />;
+    case 'insights':
+      return <Insights />;
   }
 }
 
@@ -55,6 +59,10 @@ export function App() {
             {LABELS[t]}
           </a>
         ))}
+        <a class="tabs__wide" href="#/insights" aria-current={tab === 'insights' ? 'page' : undefined}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+          {LABELS.insights}
+        </a>
       </nav>
     </>
   );
