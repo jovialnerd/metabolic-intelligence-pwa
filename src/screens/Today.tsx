@@ -4,10 +4,7 @@ import { persistState, requestPersistence, storageEstimate } from '../data/stora
 import { offlineReady } from '../app/sw-register';
 import { canPromptInstall, isIOS, isStandalone, promptInstall } from '../app/install';
 import { packState } from '../data/pack-state';
-import { personalDb } from '../data/personal';
-import { MORNING_FIELDS } from '../import/morning';
-import { formatMorning, loadMorning, type MorningValues } from '../import/morning-store';
-import { localDay } from './CheckIn';
+import { ReadinessCard, DoseWindows, LimitChip, BackupReminder } from './TodayCards';
 
 const PERSIST_TEXT = {
   unknown: ['Not checked', 'pill--warn'],
@@ -18,50 +15,6 @@ const PERSIST_TEXT = {
 
 function todayLabel(): string {
   return new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-}
-
-function MorningCard() {
-  const [m, setM] = useState<MorningValues | null>(null);
-  useEffect(() => {
-    void loadMorning(personalDb(), localDay()).then(setM);
-  }, []);
-  const shown = m ? MORNING_FIELDS.filter((f) => m.values[f.metric] !== undefined) : [];
-  return (
-    <section class="card" data-testid="morning-card">
-      <h2>Morning check-in</h2>
-      {m?.exists ? (
-        <>
-          <div class="rows">
-            {shown.map((f) => (
-              <div class="row" key={f.metric}>
-                <span class="label">{f.label}</span>
-                <span class="value">{formatMorning(f.metric, m.values[f.metric]!)}</span>
-              </div>
-            ))}
-            {m.note && (
-              <div class="row">
-                <span class="label">Note</span>
-                <span class="value">{m.note}</span>
-              </div>
-            )}
-          </div>
-          <a class="btn btn--block" href="#/today/checkin">
-            Edit check-in
-          </a>
-        </>
-      ) : (
-        <>
-          <p>Not done yet: Nightly Recharge, sleep and how ready you feel.</p>
-          <a class="btn btn--primary btn--block" href="#/today/checkin" data-testid="start-checkin">
-            Start morning check-in
-          </a>
-          <p class="small center">
-            or <a href="#/markers/import">import a morning CSV</a>
-          </p>
-        </>
-      )}
-    </section>
-  );
 }
 
 export function Today() {
@@ -86,12 +39,25 @@ export function Today() {
 
   return (
     <main class="screen">
-      <header class="screen-head">
-        <h1>Today</h1>
-        <p>{todayLabel()}</p>
+      <header class="screen-head screen-head--row">
+        <div>
+          <p class="eyebrow">{todayLabel()}</p>
+          <h1>Today</h1>
+        </div>
+        <div class="head-actions">
+          <LimitChip />
+          <a class="iconbtn" href="#/today/data" aria-label="Data pack and backup" data-testid="data-link">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <ellipse cx="12" cy="5" rx="8" ry="3" />
+              <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+            </svg>
+          </a>
+        </div>
       </header>
 
-      <MorningCard />
+      <BackupReminder />
+      <ReadinessCard />
+      <DoseWindows />
 
       {!isStandalone.value && (
         <section class="card card--tint">

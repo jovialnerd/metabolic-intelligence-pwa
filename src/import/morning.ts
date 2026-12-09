@@ -30,16 +30,23 @@ export const MORNING_FIELDS: MorningField[] = [
   { metric: 'nightly_recharge_status', source: 'polar', label: 'Nightly Recharge', csv: [['nightly_recharge_1to6', 'level 1–6'], ['nightly_recharge_status', 'level 1–6']] },
   { metric: 'sleep_duration', source: 'polar', label: 'Sleep time', csv: [['sleep_h', 'h'], ['sleep_min', 'min']] },
   { metric: 'sleep_score', source: 'polar', label: 'Sleep score', csv: [['sleep_score', 'score']] },
+  { metric: 'soreness', source: 'self', label: 'Muscle soreness', csv: [['soreness_1to5', 'score 1–5']] },
+  { metric: 'joints', source: 'self', label: 'Knees, shoulders, Achilles', csv: [['joints_1to5', 'score 1–5']] },
+  { metric: 'energy', source: 'self', label: 'Energy', csv: [['energy_1to5', 'score 1–5']] },
+  // Earlier template column, still read: readiness 1–5 as typed in v0.2.
   { metric: 'readiness', source: 'self', label: 'Readiness', csv: [['readiness_1to5', 'score 1–5']] }
 ];
+
+/** The fields in the template and the form (readiness stays readable from older files). */
+export const TEMPLATE_FIELDS = MORNING_FIELDS.filter((f) => f.metric !== 'readiness');
 
 /** Polar's six Nightly Recharge levels, 1 to 6. */
 export const RECHARGE_LEVELS = ['Very poor', 'Poor', 'Compromised', 'OK', 'Good', 'Very good'] as const;
 
 export const TEMPLATE_NAME = 'polar_daily.csv';
-const TEMPLATE_HEADER = ['date', ...MORNING_FIELDS.map((f) => f.csv[0]![0]), 'note'];
+const TEMPLATE_HEADER = ['date', ...TEMPLATE_FIELDS.map((f) => f.csv[0]![0]), 'note'];
 /** The example row is skipped on import if left in, because its note starts with "EXAMPLE". */
-const TEMPLATE_EXAMPLE = ['2026-01-01', '48', '56', '14.5', '2.0', '4', '7.50', '78', '4', 'EXAMPLE row: delete it and add one row per morning'];
+const TEMPLATE_EXAMPLE = ['2026-01-01', '48', '56', '14.5', '2.0', '4', '7.50', '78', '2', '1', '4', 'EXAMPLE row: delete it and add one row per morning'];
 
 export function morningTemplateCsv(): string {
   return `${TEMPLATE_HEADER.join(',')}\n${TEMPLATE_EXAMPLE.map((v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(',')}\n`;

@@ -27,6 +27,7 @@ export async function openSource(file: Blob, fileName: string): Promise<FileSour
     fileName,
     names: [fileName],
     firstLines: { [fileName]: nl < 0 ? body : body.slice(0, nl) },
+    head: body.slice(0, 8192),
     sizeOf: () => file.size,
     async readText(name) {
       if (name !== fileName) throw new Error(`${name} is not this file.`);

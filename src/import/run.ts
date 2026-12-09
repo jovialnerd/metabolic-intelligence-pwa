@@ -12,11 +12,15 @@ export interface Recognised {
   summary: SourceSummary;
 }
 
-const NOT_READ = 'Not a file this app reads. Choose the ZIP Withings or Polar emailed you, one Withings CSV, or a morning check-in CSV made from the template.';
+const NOT_READ = 'Not a file this app reads. Choose the ZIP Withings or Polar emailed you, one Withings CSV, a morning check-in CSV made from the template, or one of your old dashboard pages (.html).';
+
+/** Pages re-saved by a browser wrap the HTML in another format and may have run the page's scripts first. */
+const BROWSER_SAVED = /\.(mhtml|mht|webarchive)$/i;
 
 /** Step 2: open the picked file (an archive's index only) and say what it is. */
 export async function recogniseFile(file: File): Promise<Recognised | { error: string }> {
   if (/\.icloud$/i.test(file.name)) return { error: `${file.name} is a placeholder for a file in iCloud, not the file itself. ${CLOUD_HINT}` };
+  if (BROWSER_SAVED.test(file.name)) return { error: `${file.name} is a page re-saved by a browser, which this app can't read. Copy the dashboard's original .html file to the phone and choose that.` };
   if (file.size === 0) return { error: `${file.name} arrived empty: the phone did not hand over its content, which happens when a file is still only in the cloud. ${CLOUD_HINT}` };
   let src: FileSource;
   try {

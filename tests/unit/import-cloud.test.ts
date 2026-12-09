@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recogniseFile } from '../../src/import/run';
-import { WITHINGS_FILES, zipBlob } from './import-fixtures';
+import { BIOAGE_HTML, WITHINGS_FILES, zipBlob } from './import-fixtures';
 
 /**
  * A file picked from a cloud folder that is not on the phone can reach the browser empty,
@@ -42,5 +42,14 @@ describe('files that are still in the cloud', () => {
     const ok = await recogniseFile(new File([zipBlob(WITHINGS_FILES)], 'Withings_data.zip'));
     expect('adapter' in ok && ok.adapter.id).toBe('withings');
     expect(await err(new File(['a,b\n1,2\n'], 'notes.csv'))).toMatch(/^Not a file this app reads/);
+    expect(await err(new File(['a,b\n1,2\n'], 'notes.csv'))).toMatch(/old dashboard pages \(\.html\)/);
+  });
+  it('a dashboard page is recognised; one re-saved by a browser gets its own message', async () => {
+    const ok = await recogniseFile(new File([BIOAGE_HTML], 'Personalized_BioAge_CellHomeostasis.html', { type: 'text/html' }));
+    expect('adapter' in ok && ok.adapter.id).toBe('dashboard');
+    expect('summary' in ok && ok.summary.title).toBe('BioAge dashboard');
+    for (const name of ['dashboard.mhtml', 'dashboard.mht', 'dashboard.webarchive']) {
+      expect(await err(new File([BIOAGE_HTML], name))).toMatch(/re-saved by a browser.*original \.html file/);
+    }
   });
 });

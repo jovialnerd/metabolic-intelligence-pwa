@@ -37,7 +37,7 @@ export function formatMorning(metricId: string, v: number): string {
     return `${h} h ${m} min`;
   }
   if (metricId === 'nightly_recharge_status') return RECHARGE_LEVELS[Math.round(v) - 1] ?? String(v);
-  if (metricId === 'readiness') return `${v} of 5`;
+  if (['readiness', 'soreness', 'joints', 'energy'].includes(metricId)) return `${v} of 5`;
   if (metricId === 'ans_charge') return `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
   const m = metric(metricId);
   const step = m.step ?? 10 ** -m.decimals;

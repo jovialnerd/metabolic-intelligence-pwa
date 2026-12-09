@@ -95,6 +95,9 @@ const defs: MetricDef[] = [
 
   // How you feel (morning check-in)
   { id: 'readiness', label: 'Readiness (how ready you feel)', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 25, decimals: 0 },
+  { id: 'soreness', label: 'Muscle soreness', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 25, decimals: 0 },
+  { id: 'joints', label: 'Knees, shoulders, Achilles', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 24, decimals: 0 },
+  { id: 'energy', label: 'Energy', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 25, decimals: 0 },
 
   // Fitness and neuromuscular (Polar tests)
   { id: 'vo2max_fitness_test', label: 'VO₂max (Polar fitness test)', unit: 'mL/kg/min', range: [10, 95], tier: 'F', estimate: true, category: 23, decimals: 0 },

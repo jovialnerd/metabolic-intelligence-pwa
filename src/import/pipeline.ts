@@ -1,6 +1,7 @@
 import type { CheckIn, ImportBatch, MarkerLog, PersonalDB, Session } from '../data/db';
 import { inRange, metric, sameReading } from '../metrics/registry';
 import type { CheckInRecord, Observation, ParsedImport, SessionRecord } from './types';
+import { LEGACY_PREFIX, latestSnapshot, snapshotFingerprint, snapshotKey, type LegacySnapshot } from '../legacy/snapshot';
 
 /**
  * The shared import pipeline (Sources board, "Import rules"):
@@ -36,6 +37,7 @@ export interface ImportPlan {
   add: Observation[];
   addSessions: SessionRecord[];
   addCheckIns: CheckInRecord[];
+  addSnapshots: LegacySnapshot[];
   duplicates: number;
   sessionDuplicates: number;
   /** Same key twice in the file with different values: the first is used. */
@@ -81,6 +83,7 @@ export async function planImport(db: PersonalDB, parsed: ParsedImport): Promise<
     add: [],
     addSessions: [],
     addCheckIns: [],
+    addSnapshots: [],
     duplicates: 0,
     sessionDuplicates: 0,
     inFileConflicts: 0,
@@ -158,6 +161,12 @@ export async function planImport(db: PersonalDB, parsed: ParsedImport): Promise<
       else plan.held.push({ key: `session:${s.source}|${s.start}`, kind: 'changed', reason: 'This workout was changed in the source since the last import.', session: s, existingId: old.id });
     }
   }
+  for (const snap of parsed.snapshots ?? []) {
+    const prev = await latestSnapshot(db, snap.kind);
+    if (prev && snapshotFingerprint(prev) === snapshotFingerprint(snap)) plan.duplicates++;
+    else plan.addSnapshots.push(snap);
+  }
+
   for (const c of parsed.checkIns ?? []) {
     const stored = liveRows(await db.checkIns.where('date').equals(c.date).toArray()).filter((r) => r.source === c.source);
     const old = stored.sort((a, b) => (b.id ?? 0) - (a.id ?? 0))[0];
@@ -178,7 +187,7 @@ export async function commitImport(
   keep: ReadonlySet<string> = new Set(),
   kind: 'file' | 'form' = 'file'
 ): Promise<{ batchId: number; added: number; sessionsAdded: number; heldKept: number }> {
-  return db.transaction('rw', [db.markerLogs, db.sessions, db.checkIns, db.imports], async () => {
+  return db.transaction('rw', [db.markerLogs, db.sessions, db.checkIns, db.settings, db.imports], async () => {
     const batch: ImportBatch = {
       createdAt: new Date().toISOString(),
       source: plan.source,
@@ -208,20 +217,26 @@ export async function commitImport(
     if (rows.length) await db.markerLogs.bulkAdd(rows);
     if (sessions.length) await db.sessions.bulkAdd(sessions);
     if (checkIns.length) await db.checkIns.bulkAdd(checkIns);
-    await db.imports.update(batchId, { rowsAdded: rows.length, sessionsAdded: sessions.length, heldKept });
+    for (const snap of plan.addSnapshots) await db.settings.put({ key: snapshotKey(snap.kind, batchId), value: { ...snap, batchId } });
+    await db.imports.update(batchId, { rowsAdded: rows.length + plan.addSnapshots.length, sessionsAdded: sessions.length, heldKept });
     return { batchId, added: rows.length, sessionsAdded: sessions.length, heldKept };
   });
 }
 
 /** Remove exactly the rows of one import; values it replaced become current again. */
 export async function undoImport(db: PersonalDB, batchId: number): Promise<{ removed: number }> {
-  return db.transaction('rw', [db.markerLogs, db.sessions, db.checkIns, db.nutritionLog, db.stackConfig, db.imports], async () => {
+  return db.transaction('rw', [db.markerLogs, db.sessions, db.checkIns, db.nutritionLog, db.stackConfig, db.settings, db.imports], async () => {
     let removed = 0;
     removed += await db.markerLogs.where('batchId').equals(batchId).delete();
     removed += await db.sessions.where('batchId').equals(batchId).delete();
     removed += await db.checkIns.where('batchId').equals(batchId).delete();
     removed += await db.nutritionLog.where('batchId').equals(batchId).delete();
     removed += await db.stackConfig.where('batchId').equals(batchId).delete();
+    removed += await db.settings
+      .where('key')
+      .startsWith(LEGACY_PREFIX)
+      .filter((r) => (r.value as LegacySnapshot | undefined)?.batchId === batchId)
+      .delete();
     await db.imports.update(batchId, { undoneAt: new Date().toISOString() });
     return { removed };
   });

@@ -57,6 +57,8 @@ export interface ParsedImport {
   observations: Observation[];
   sessions: SessionRecord[];
   checkIns?: CheckInRecord[];
+  /** Old-dashboard snapshots, kept whole on this device. */
+  snapshots?: import('../legacy/snapshot').LegacySnapshot[];
   skipped: SkippedPart[];
   warnings: string[];
 }
@@ -69,6 +71,8 @@ export interface FileSource {
   names: string[];
   /** First line of a single CSV, for recognising it by its header. Empty for archives. */
   firstLines: Record<string, string>;
+  /** First 8 KB of a single text file (for recognising an HTML page by its title). Empty for archives. */
+  head?: string;
   readText(name: string): Promise<string>;
   /** Uncompressed size in bytes, when known. */
   sizeOf(name: string): number | undefined;
@@ -82,6 +86,8 @@ export interface ParseOptions {
 
 /** Shown on the Recognised step, before anything is unpacked. */
 export interface SourceSummary {
+  /** What the file is, when more specific than the adapter's label (e.g. "BioAge dashboard"). */
+  title?: string;
   lines: string[];
   /** For sources with workouts: how many, and their date range from the file names. */
   sessions?: { count: number; first: string; last: string };
@@ -91,8 +97,8 @@ export interface SourceAdapter {
   id: string;
   label: string;
   /** 0 (not this source) to 1 (certain), from entry names or a CSV header. */
-  recognise(src: Pick<FileSource, 'kind' | 'names' | 'firstLines'>): number;
-  summarise(src: Pick<FileSource, 'kind' | 'names' | 'sizeOf' | 'firstLines'>): SourceSummary;
+  recognise(src: Pick<FileSource, 'kind' | 'names' | 'firstLines' | 'head'>): number;
+  summarise(src: Pick<FileSource, 'kind' | 'names' | 'sizeOf' | 'firstLines' | 'head'>): SourceSummary;
   parse(src: FileSource, opts?: ParseOptions): Promise<ParsedImport>;
 }
 

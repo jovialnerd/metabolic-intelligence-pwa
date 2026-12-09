@@ -69,3 +69,13 @@ test('explains a file that is still only in the cloud', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('arrived empty');
   await expect(page.getByRole('alert')).toContainText('download it to the phone first');
 });
+
+test('the step bar shows all four steps on one row, and the picker offers ZIP, CSV and HTML', async ({ page }) => {
+  await page.goto('/#/markers/import');
+  const tops = await page.locator('ol.stepper li').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(tops).toHaveLength(4);
+  expect(new Set(tops).size).toBe(1);
+  const accept = (await page.getByTestId('import-file').getAttribute('accept')) ?? '';
+  expect(accept.split(',')).toEqual(expect.arrayContaining(['.zip', '.csv', '.html', 'application/zip', 'text/csv', 'text/html']));
+  await expect(page.getByText(/soreness, joints and energy from 1 to 5/)).toBeVisible();
+});

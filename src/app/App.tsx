@@ -5,6 +5,8 @@ import { Today } from '../screens/Today';
 import { Placeholder } from '../screens/Placeholder';
 import { Markers } from '../screens/Markers';
 import { CheckIn } from '../screens/CheckIn';
+import { Data } from '../screens/Data';
+import { Stack } from '../screens/Stack';
 
 const LABELS: Record<Tab, string> = {
   today: 'Today',
@@ -17,11 +19,11 @@ const LABELS: Record<Tab, string> = {
 function Screen({ tab }: { tab: Tab }) {
   switch (tab) {
     case 'today':
-      return subroute.value === 'checkin' ? <CheckIn /> : <Today />;
+      return subroute.value === 'checkin' ? <CheckIn /> : subroute.value === 'data' ? <Data /> : <Today />;
     case 'train':
       return <Placeholder title="Train" subtitle="Week, power tests, match day, recovery" sections={['Week', 'RFD', 'Match day', 'Recovery']} next="Training load from Polar, match-day plan and recovery protocols." />;
     case 'stack':
-      return <Placeholder title="Stack" subtitle="Data pack v08 · evidence-qualified items" sections={['Builder', 'Timing', 'Audit']} next="Core and full stacks with the NSF gate, live totals against upper limits, dated dose changes." />;
+      return <Stack />;
     case 'markers':
       return <Markers />;
     case 'library':

@@ -97,3 +97,24 @@ export function counting(src: FileSource): { src: FileSource; read: string[] } {
     }
   };
 }
+
+/** A tiny page with the BioAge dashboard's title, inputs and SUPP_MAP shape (made-up values). */
+export const BIOAGE_HTML = `<!doctype html><html><head><title>Personalized Cellular Homeostasis Dashboard</title></head><body>
+<input type="number" id="in_age" value="60"><input id="in_albumin" value="4.5" data-default="4.5">
+<input id="in_mag" value="400"><input id="in_zinc" value="30"><input id="in_vitd" value="5000"><input id="in_creatine" value="5000"><input id="in_egcg" value="500"><input id="in_turmeric" value="3000">
+<script>
+const SYSTEMS = [ {id:"nad",name:"NAD⁺ Metabolism",baseline33:92,avg65:40}, ];
+const SUPP_MAP = [
+  // --- Structural ---
+  {name:"Magnesium", input:"in_mag", threshold:200, cat:"Structural", targets:[{sys:"nad",boost:3}]},
+  {name:'Zinc Picolinate', input:'in_zinc', threshold:15, cat:"Adaptogens", targets:[]},
+  {name:"Vitamin D3", input:"in_vitd", threshold:2000, cat:"Anti-Inflammatory", targets:[]},
+  {name:"Creatine", input:"in_creatine", threshold:3000, cat:"Mitochondrial", targets:[]},
+  {name:"EGCG", input:"in_egcg", threshold:200, cat:"Antioxidant", targets:[]},
+  {name:"Turmeric Powder", input:"in_turmeric", threshold:1500, cat:"Superfoods", targets:[]},
+];
+const AGING_DATA = [ { id:"nad", name:"NAD⁺", decline: 55, at33: "near-peak \\"high\\"" } ];
+const PERFORMANCE_DATA = []; const TIMELINE_DATA = []; const VICIOUS_CYCLES = [];
+function run() { document.write(SUPP_MAP.length); }
+</script></body></html>`;
+

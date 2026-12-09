@@ -60,9 +60,12 @@ src/
   app/                  shell, hash router, service-worker registration, install prompt
   data/                 Dexie databases, data-pack types and loader, version.json check, storage persistence
   engine/               stack totals, PhenoAge, KDM, unit conversions
-  import/               file import: ZIP/CSV readers, Withings and Polar adapters, pipeline, worker
+  import/               file import: ZIP/CSV readers, Withings, Polar, morning CSV and old-dashboard adapters, pipeline, worker
+  legacy/               old-dashboard snapshots: literal parser (never runs scripts), v08 mapping
+  stack/                active stack, dose windows, limit flags, protocol audit, timing rules
+  today/                readiness rule
   metrics/              metric registry
-  screens/              Today, Markers, Import and the not-yet-built tabs
+  screens/              Today, check-in, Data & backup, Stack (builder, timing, audit, change a dose), Markers, Import
   ui/                   icons
 public/
   data/pack.json        pointer to the current data pack (written by the data-pack skill)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { personalDb } from '../data/personal';
-import { buildMorning, MORNING_FIELDS, MORNING_SOURCE, RECHARGE_LEVELS } from '../import/morning';
+import { buildMorning, MORNING_SOURCE, RECHARGE_LEVELS, TEMPLATE_FIELDS } from '../import/morning';
 import { hoursMinutes, loadMorning } from '../import/morning-store';
 import { commitImport, planImport, undoImport, type HeldItem, type ImportPlan } from '../import/pipeline';
 import { metric } from '../metrics/registry';
@@ -12,6 +12,12 @@ export function localDay(d = new Date()): string {
 }
 
 type Raw = Record<string, string>;
+
+const SCALES = [
+  { metric: 'soreness', label: 'Muscle soreness', low: '1 none', high: '5 severe' },
+  { metric: 'joints', label: 'Knees, shoulders, Achilles', low: '1 none', high: '5 severe' },
+  { metric: 'energy', label: 'Energy', low: '1 flat', high: '5 high' }
+];
 
 const NUMBER_FIELDS: { metric: string; label: string; unit: string; hint?: string; signed?: boolean }[] = [
   { metric: 'ans_charge', label: 'ANS charge', unit: '', hint: '−10 to +10', signed: true },
@@ -74,7 +80,7 @@ export function CheckIn() {
     const db = personalDb();
     let plan = confirmed;
     if (!plan) {
-      const values = MORNING_FIELDS.map((f) => {
+      const values = TEMPLATE_FIELDS.map((f) => {
         if (f.metric !== 'sleep_duration') return { metric: f.metric, raw: raw[f.metric] ?? '', unit: f.csv[0]![1] };
         const h = (raw.sleep_h ?? '').trim();
         const m = (raw.sleep_m ?? '').trim();
@@ -168,16 +174,19 @@ export function CheckIn() {
 
   const errors = status.name === 'editing' ? (status.errors ?? {}) : {};
   const recharge = raw.nightly_recharge_status ? Number(raw.nightly_recharge_status) : null;
-  const readiness = raw.readiness ? Number(raw.readiness) : null;
 
   return (
     <main class="screen">
       <header class="screen-head">
         <h1>Morning check-in</h1>
         <p>
-          <a href="#/today">Today</a> › {existed ? 'edit this morning' : 'new'}
+          <a href="#/today">Today</a> › {existed ? 'edit this morning' : 'new'} · about 60 seconds
         </p>
       </header>
+      <div class="linkrow">
+        <a href="#/markers/import">Paste CSV</a>
+        <a href="#/markers/import">Weigh-in (Withings)</a>
+      </div>
 
       <section class="card">
         <label class="field">
@@ -228,25 +237,34 @@ export function CheckIn() {
 
       <section class="card">
         <h2>How you feel</h2>
-        <div class="field">
-          <span>Readiness</span>
-          <div class="choice" role="group" aria-label="Readiness, 1 to 5">
-            {[1, 2, 3, 4, 5].map((v) => (
-              <button key={v} type="button" aria-pressed={readiness === v} onClick={() => set('readiness', readiness === v ? '' : String(v))}>
-                {v}
-              </button>
-            ))}
-          </div>
-          <div class="ends">
-            <span>Not ready</span>
-            <span>Fully ready</span>
-          </div>
-        </div>
+        {SCALES.map((sc) => {
+          const cur = raw[sc.metric] ? Number(raw[sc.metric]) : null;
+          return (
+            <div class="field" key={sc.metric}>
+              <span>{sc.label}</span>
+              <div class="choice" role="group" aria-label={`${sc.label}, 1 to 5`}>
+                {[1, 2, 3, 4, 5].map((v) => (
+                  <button key={v} type="button" aria-pressed={cur === v} onClick={() => set(sc.metric, cur === v ? '' : String(v))}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+              <div class="ends">
+                <span>{sc.low}</span>
+                <span>{sc.high}</span>
+              </div>
+            </div>
+          );
+        })}
         <label class="field">
           <span>Note</span>
           <textarea rows={2} value={note} onInput={(e) => setNote((e.currentTarget as HTMLTextAreaElement).value)} placeholder="Knee, travel, a late match…" data-testid="in-note" />
         </label>
       </section>
+
+      <p class="small">
+        Rule: HRV inside its 7-day band and overnight heart rate no more than 5 bpm over your baseline. Two red mornings in a row suggest a deload. Today shows the result after you save.
+      </p>
 
       {Object.keys(errors).length > 0 && (
         <section class="card card--amber" role="alert">

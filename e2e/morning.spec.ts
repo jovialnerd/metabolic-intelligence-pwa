@@ -12,14 +12,16 @@ test('types a morning check-in, sees it on Today, edits it', async ({ page }) =>
   await page.getByTestId('in-sleep-h').fill('7');
   await page.getByTestId('in-sleep-m').fill('30');
   await page.getByTestId('in-sleep_score').fill('78');
-  await page.getByRole('group', { name: 'Readiness, 1 to 5' }).getByRole('button', { name: '4', exact: true }).click();
+  await page.getByRole('group', { name: 'Muscle soreness, 1 to 5' }).getByRole('button', { name: '2', exact: true }).click();
+  await page.getByRole('group', { name: 'Knees, shoulders, Achilles, 1 to 5' }).getByRole('button', { name: '1', exact: true }).click();
+  await page.getByRole('group', { name: 'Energy, 1 to 5' }).getByRole('button', { name: '4', exact: true }).click();
   await page.getByTestId('in-note').fill('Left knee a bit stiff');
   await page.getByTestId('checkin-save').click();
-  await expect(page.getByTestId('checkin-saved')).toContainText('8 values saved');
+  await expect(page.getByTestId('checkin-saved')).toContainText('10 values saved');
   await page.getByRole('link', { name: 'Back to Today' }).click();
 
-  const card = page.getByTestId('morning-card');
-  for (const text of ['Good', '-1.5', '48 ms', '56 bpm', '14.5 /min', '7 h 30 min', '4 of 5', 'Left knee a bit stiff']) await expect(card).toContainText(text);
+  const card = page.getByTestId('readiness');
+  for (const text of ['48', '56', '78', '7 h 30 min', 'Soreness 2 · joints 1 · energy 4', 'Left knee a bit stiff', 'NO VERDICT']) await expect(card).toContainText(text);
 
   await card.getByRole('link', { name: 'Edit check-in' }).click();
   await expect(page.getByTestId('in-hrv_rmssd_night')).toHaveValue('48');
@@ -27,7 +29,7 @@ test('types a morning check-in, sees it on Today, edits it', async ({ page }) =>
   await page.getByTestId('checkin-save').click();
   await expect(page.getByTestId('checkin-saved')).toContainText('1 value saved');
   await page.getByRole('link', { name: 'Back to Today' }).click();
-  await expect(page.getByTestId('morning-card')).toContainText('52 ms');
+  await expect(page.getByTestId('readiness')).toContainText('52');
 });
 
 test('asks before saving an unusual value, and reads nothing it cannot parse', async ({ page }) => {
@@ -48,14 +50,14 @@ test('downloads the morning template and imports a filled-in CSV', async ({ page
   expect(download.suggestedFilename()).toBe('polar_daily.csv');
   const template = await (await download.createReadStream()).toArray();
   const text = Buffer.concat(template).toString('utf8');
-  const filled = `${text}2026-12-07,51,55,14.1,1.2,4,7.25,80,4,\n2026-12-08,47,57,,,3,6.90,71,3,"Late match"\n`;
+  const filled = `${text}2026-12-07,51,55,14.1,1.2,4,7.25,80,2,1,4,\n2026-12-08,47,57,,,3,6.90,71,3,2,3,"Late match"\n`;
   await page.getByTestId('import-file').setInputFiles({ name: 'polar_daily.csv', mimeType: 'text/csv', buffer: Buffer.from(filled) });
   await expect(page.getByTestId('recognised')).toHaveText('Recognised: Morning check-in CSV');
   await page.getByTestId('read').click();
-  await expect(page.getByTestId('new-values')).toHaveText('14');
+  await expect(page.getByTestId('new-values')).toHaveText('18');
   await expect(page.getByTestId('new-checkins')).toHaveText('2');
   await expect(page.getByTestId('check')).toBeVisible();
   await expect(page.getByText('1 example row: the template’s example, not a real morning')).toBeVisible();
   await page.getByTestId('save').click();
-  await expect(page.getByTestId('done')).toContainText('Added 14 values');
+  await expect(page.getByTestId('done')).toContainText('Added 18 values');
 });

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { subparam } from '../app/router';
 import type { ImportBatch } from '../data/db';
 import { personalDb } from '../data/personal';
 import { METRICS } from '../metrics/registry';
@@ -19,6 +20,12 @@ type Step =
   | { name: 'done'; plan: ImportPlan; result: Result; undone: boolean };
 
 const STEPS = ['Choose', 'Recognised', 'Check', 'Done'];
+
+/**
+ * What the picker offers. A phone greys out anything not listed, so every kind of file
+ * the adapters read is here: device exports (ZIP, CSV) and old dashboard pages (HTML).
+ */
+export const ACCEPT = '.zip,.csv,.html,.htm,application/zip,text/csv,text/html';
 
 function stepIndex(s: Step['name']): number {
   return { choose: 0, opening: 0, recognised: 1, reading: 1, check: 2, saving: 2, done: 3 }[s];
@@ -60,6 +67,8 @@ function heldLabel(h: HeldItem): string {
 export function Import() {
   const [step, setStep] = useState<Step>({ name: 'choose' });
   const idx = stepIndex(step.name);
+  /** #/markers/import/dashboard: reached from Import old dashboard (Stack › Audit, Data). */
+  const dashboard = subparam.value === 'dashboard';
 
   async function pick(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
@@ -93,9 +102,15 @@ export function Import() {
     <main class="screen">
       <header class="screen-head">
         <h1>Import</h1>
-        <p>
-          <a href="#/markers">Markers</a> › Inputs › Import a file
-        </p>
+        {dashboard ? (
+          <p>
+            <a href="#/stack/audit">Stack › Audit</a> › Import old dashboard
+          </p>
+        ) : (
+          <p>
+            <a href="#/markers">Markers</a> › Inputs › Import a file
+          </p>
+        )}
       </header>
 
       <ol class="stepper" aria-label="Import steps">
@@ -106,7 +121,7 @@ export function Import() {
         ))}
       </ol>
 
-      {step.name === 'choose' && <Choose error={step.error} onPick={pick} />}
+      {step.name === 'choose' && <Choose dashboard={dashboard} error={step.error} onPick={pick} />}
       {step.name === 'opening' && (
         <section class="card">
           <p>Opening {step.fileName}…</p>
@@ -137,33 +152,60 @@ export function Import() {
             setStep({ ...step, undone: true });
           }}
           onAnother={() => setStep({ name: 'choose' })}
+          dashboard={dashboard}
         />
       )}
     </main>
   );
 }
 
-function Choose({ error, onPick }: { error?: string; onPick: (e: Event) => void }) {
+function Choose({ dashboard, error, onPick }: { dashboard: boolean; error?: string; onPick: (e: Event) => void }) {
+  const picker = (label: string) => (
+    <label class="btn btn--primary btn--block file-pick">
+      {label}
+      <input type="file" accept={ACCEPT} onChange={onPick} data-testid="import-file" />
+    </label>
+  );
+  const shown = error && (
+    <p class="error" role="alert">
+      {error}
+    </p>
+  );
+  if (dashboard)
+    return (
+      <>
+        <section class="card">
+          <h2>Choose the dashboard page</h2>
+          <p>
+            The .html file of your BioAge dashboard or of the June Metabolic Intelligence dashboard. It is read on this device: nothing is uploaded, and none of the page’s code runs.
+          </p>
+          <p class="small">
+            Copy the original .html file to the phone (by cable, email or a cloud drive, then download it). A page re-saved from a browser (.mhtml, .webarchive or PDF) can’t be read.
+          </p>
+          {picker('Choose the page')}
+          {shown}
+        </section>
+        <p class="small linkrow">
+          <a href="#/markers/import">Importing Withings, Polar or a check-in CSV instead ›</a>
+        </p>
+        <PastImports />
+      </>
+    );
   return (
     <>
       <section class="card">
         <h2>Choose a file</h2>
-        <p>The export ZIP that Withings or Polar emailed you, one Withings CSV, or a morning check-in CSV. It is read on this device; nothing is uploaded.</p>
+        <p>
+          The export ZIP that Withings or Polar emailed you, one Withings CSV, a morning check-in CSV, or one of your old dashboard pages (.html). It is read on this device; nothing is uploaded.
+        </p>
         <p class="small">Choose a copy saved on this phone. A file still only in iCloud Drive or Google Drive has to be downloaded first.</p>
-        <label class="btn btn--primary btn--block file-pick">
-          Choose file
-          <input type="file" accept=".zip,.csv,application/zip,text/csv" onChange={onPick} data-testid="import-file" />
-        </label>
-        {error && (
-          <p class="error" role="alert">
-            {error}
-          </p>
-        )}
+        {picker('Choose file')}
+        {shown}
       </section>
       <section class="card">
         <h2>Morning check-ins as a CSV</h2>
         <p>
-          One row per morning: date (YYYY-MM-DD), Polar’s Nightly Recharge and sleep numbers, readiness 1–5 and a note. Any columns can be left empty.
+          One row per morning: date (YYYY-MM-DD), Polar’s Nightly Recharge and sleep numbers, soreness, joints and energy from 1 to 5, and a note. Any column can be left empty.
         </p>
         <button class="btn btn--block" onClick={downloadTemplate} data-testid="template">
           Download the template ({TEMPLATE_NAME})
@@ -190,9 +232,9 @@ function RecognisedCard({ step, onSince, onRead, onCancel }: { step: Extract<Ste
   const range = r.summary.sessions;
   return (
     <section class="card">
-      <h2 data-testid="recognised">Recognised: {r.adapter.id === 'morning' ? r.adapter.label : `${r.adapter.label} export`}</h2>
+      <h2 data-testid="recognised">Recognised: {r.summary.title ?? (r.adapter.id === 'morning' ? r.adapter.label : `${r.adapter.label} export`)}</h2>
       <p class="small">
-        {r.file.name} · {r.src.kind === 'zip' ? `${n(r.src.names.length)} files inside` : 'CSV'}
+        {r.file.name} · {r.src.kind === 'zip' ? `${n(r.src.names.length)} files inside` : /\.html?$/i.test(r.file.name) ? 'web page' : 'CSV'}
       </p>
       {r.summary.lines.map((l) => (
         <p key={l}>{l}</p>
@@ -230,6 +272,7 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
   const adding = plan.add.length + plan.held.filter((h) => h.obs && keep.has(h.key)).length;
   const addingSessions = plan.addSessions.length + plan.held.filter((h) => h.session && keep.has(h.key)).length;
   const addingCheckIns = plan.addCheckIns.length + plan.held.filter((h) => h.checkIn && keep.has(h.key)).length;
+  const snapshots = plan.addSnapshots.length;
   return (
     <>
       <section class="card" data-testid="check">
@@ -243,6 +286,14 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
             <span class="label">New values</span>
             <span class="value" data-testid="new-values">{n(plan.add.length)}</span>
           </div>
+          {plan.addSnapshots.length > 0 && (
+            <div class="row">
+              <span class="label">Dashboard snapshot</span>
+              <span class="value" data-testid="new-snapshot">
+                new
+              </span>
+            </div>
+          )}
           {plan.addCheckIns.length > 0 && (
             <div class="row">
               <span class="label">New check-ins</span>
@@ -332,24 +383,27 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
         <button class="btn" onClick={onCancel}>
           Cancel
         </button>
-        <button class="btn btn--primary" onClick={onSave} disabled={adding + addingSessions + addingCheckIns === 0} data-testid="save">
-          Add {count(adding, 'value')}{addingSessions ? ` and ${count(addingSessions, 'workout')}` : ''}
+        <button class="btn btn--primary" onClick={onSave} disabled={adding + addingSessions + addingCheckIns + snapshots === 0} data-testid="save">
+          {snapshots && !adding ? 'Keep the snapshot' : <>Add {count(adding, 'value')}{addingSessions ? ` and ${count(addingSessions, 'workout')}` : ''}</>}
         </button>
       </div>
     </>
   );
 }
 
-function Done({ step, onUndo, onAnother }: { step: Extract<Step, { name: 'done' }>; onUndo: () => Promise<void>; onAnother: () => void }) {
+function Done({ step, onUndo, onAnother, dashboard }: { step: Extract<Step, { name: 'done' }>; onUndo: () => Promise<void>; onAnother: () => void; dashboard: boolean }) {
   const { result, plan, undone } = step;
   const [confirm, setConfirm] = useState(false);
+  const audit = !undone && plan.addSnapshots.some((s) => s.kind === 'bioage');
   return (
     <section class="card" data-testid="done">
       <h2>{undone ? 'Import undone' : 'Imported'}</h2>
       <p>
         {undone
           ? `Removed the ${count(result.added, 'value')}${result.sessionsAdded ? ` and ${count(result.sessionsAdded, 'workout')}` : ''} imported from ${plan.fileName}.`
-          : `Added ${count(result.added, 'value')}${result.sessionsAdded ? ` and ${count(result.sessionsAdded, 'workout')}` : ''} from ${plan.fileName}.`}
+          : plan.addSnapshots.length && !plan.add.length
+            ? `Kept a snapshot of ${plan.fileName} on this device.`
+            : `Added ${count(result.added, 'value')}${result.sessionsAdded ? ` and ${count(result.sessionsAdded, 'workout')}` : ''} from ${plan.fileName}.`}
       </p>
       <div class="actions">
         {!undone && (
@@ -370,9 +424,15 @@ function Done({ step, onUndo, onAnother }: { step: Extract<Step, { name: 'done' 
         <button class="btn" onClick={onAnother}>
           Import another
         </button>
-        <a class="btn btn--primary" href="#/markers">
-          Done
-        </a>
+        {audit ? (
+          <a class="btn btn--primary" href="#/stack/audit" data-testid="see-audit">
+            See the audit
+          </a>
+        ) : (
+          <a class="btn btn--primary" href={dashboard ? '#/stack/audit' : '#/markers'}>
+            Done
+          </a>
+        )}
       </div>
     </section>
   );
