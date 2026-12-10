@@ -29,3 +29,18 @@ export const dataVersion = signal(0);
 export const touch = () => {
   dataVersion.value++;
 };
+
+const reads = new Map<string, { v: number; p: Promise<unknown> }>();
+/**
+ * One read per key and data version: screens that show the same rows (Today has several) share one
+ * IndexedDB query instead of each running its own after every save.
+ */
+export function shared<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const v = dataVersion.peek();
+  const hit = reads.get(key);
+  if (hit && hit.v === v) return hit.p as Promise<T>;
+  const p = load();
+  reads.set(key, { v, p });
+  return p;
+}
+

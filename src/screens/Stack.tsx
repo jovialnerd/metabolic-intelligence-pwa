@@ -4,7 +4,7 @@ import { subparam, subroute } from '../app/router';
 import type { StackItem } from '../data/db';
 import { pack } from '../data/pack-state';
 import { personalDb } from '../data/personal';
-import { dataVersion, saveStackChoice, stackChoice } from '../data/settings';
+import { dataVersion, saveStackChoice, stackChoice, shared } from '../data/settings';
 import { latestSnapshot, type LegacySnapshot } from '../legacy/snapshot';
 import { activeStack, leftOutByGate, limitFlags, missingFromPack, passesGate, type LimitFlag } from '../stack/active';
 import { auditItems, doseFlags, missingKeeps, type AuditGroup } from '../stack/audit';
@@ -45,7 +45,7 @@ export function Stack() {
 export function useStackRows(): StackItem[] {
   const [rows, setRows] = useState<StackItem[]>([]);
   useEffect(() => {
-    void personalDb().stackConfig.toArray().then(setRows);
+    void shared('stackConfig', () => personalDb().stackConfig.toArray()).then(setRows);
   }, [dataVersion.value]);
   return rows;
 }

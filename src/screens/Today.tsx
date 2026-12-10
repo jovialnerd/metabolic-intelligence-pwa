@@ -4,7 +4,7 @@ import { persistState, requestPersistence, storageEstimate } from '../data/stora
 import { offlineReady } from '../app/sw-register';
 import { canPromptInstall, isIOS, isStandalone, promptInstall } from '../app/install';
 import { packState } from '../data/pack-state';
-import { ReadinessCard, DoseWindows, LimitChip, BackupReminder, PlanLine } from './TodayCards';
+import { ReadinessCard, ReadinessTiles, BodyCard, DailyLine, DoseWindows, LimitChip, BackupReminder, WeekCard, Greeting, DayPill, useTodayData } from './TodayCards';
 
 const PERSIST_TEXT = {
   unknown: ['Not checked', 'pill--warn'],
@@ -13,12 +13,9 @@ const PERSIST_TEXT = {
   unsupported: ['Not supported', 'pill--alert']
 } as const;
 
-function todayLabel(): string {
-  return new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-}
-
 export function Today() {
   const [version, setVersion] = useState<VersionInfo | null | 'loading'>('loading');
+  const today = useTodayData();
 
   useEffect(() => {
     void fetchVersion().then(setVersion);
@@ -39,31 +36,28 @@ export function Today() {
 
   return (
     <main class="screen">
-      <header class="screen-head screen-head--row">
-        <div>
-          <p class="eyebrow">{todayLabel()}</p>
-          <h1>Today</h1>
+      <header class="today-head">
+        <div class="today-head__bar">
+          <DayPill />
+          <div class="head-actions">
+            <LimitChip />
+            <a class="iconbtn" href="#/today/data" aria-label="Data pack and backup" data-testid="data-link">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <ellipse cx="12" cy="5" rx="8" ry="3" />
+                <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+              </svg>
+            </a>
+          </div>
         </div>
-        <div class="head-actions">
-          <LimitChip />
-          <a class="iconbtn" href="#/today/data" aria-label="Data pack and backup" data-testid="data-link">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <ellipse cx="12" cy="5" rx="8" ry="3" />
-              <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
-            </svg>
-          </a>
-        </div>
+        <Greeting status={today.r.status} />
       </header>
 
-      <BackupReminder />
-      <ReadinessCard />
-      <PlanLine />
+      <ReadinessCard data={today} />
+      <ReadinessTiles data={today} />
+      <BodyCard data={today} />
+      <DailyLine status={today.r.status} />
+      <WeekCard />
       <DoseWindows />
-      <a class="card planline" href="#/insights" data-testid="review-link">
-        <b>Weekly review</b>
-        <span class="small">Trends, bio-age and marker coverage · cell-system network</span>
-        <span class="planline__go" aria-hidden="true">›</span>
-      </a>
 
       {!isStandalone.value && (
         <section class="card card--tint">
@@ -102,7 +96,7 @@ export function Today() {
           )}
           <div class="row">
             <span class="label">Data pack</span>
-            <span class="value" data-testid="pack-status">{packText}</span>
+            <span class="value value--wrap" data-testid="pack-status">{packText}</span>
           </div>
           {newerPack && (
             <div class="row">
@@ -119,6 +113,7 @@ export function Today() {
           </div>
         </div>
       </section>
+      <BackupReminder />
     </main>
   );
 }

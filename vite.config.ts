@@ -94,8 +94,8 @@ export default defineConfig(({ mode }) => ({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#F4F1EA',
-        theme_color: '#0F5E6E',
+        background_color: '#F5EEE2',
+        theme_color: '#1B5FA6',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

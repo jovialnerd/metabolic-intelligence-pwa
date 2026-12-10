@@ -209,3 +209,27 @@ Flags and comparisons in this app are points to discuss with a clinician, not me
 
 Insights is the sixth tab on screens 1024 px wide or more (a tablet in landscape, a laptop); on a phone it stays out of the tab bar and opens from the Weekly review card on Today.
 
+## Look and Today (v0.7)
+
+| Piece | Where |
+|---|---|
+| Palette B "Coastal" (design board 29) as CSS tokens; text pairs pass 4.5:1 | `src/styles.css` (`:root`) |
+| Greeting, welcome line, readiness hero, feeling, this week's momentum, dose windows | `src/screens/TodayCards.tsx`, `src/screens/Today.tsx` |
+| Greeting and welcome wording (follows the readiness rule, nothing more) | `src/today/greeting.ts` |
+| This week's counts and the one win the data supports | `src/today/week.ts` |
+| "What should I call you?" | Markers › Profile, stored with the profile on the phone |
+| Shared reads for screens that show the same rows | `shared()` in `src/data/settings.ts` |
+
+Today paints with this morning's result remembered on the phone (localStorage, this app only) and then reads the stored rows, which always win. The feeling you pick is kept for the day on the phone and is not part of the readiness rule.
+
+## Warm look across the app (v0.8)
+
+| Piece | Where |
+|---|---|
+| Warm white ground, cards with a soft shadow, gold pills, an orange-to-coral gradient for main actions, tinted active tab | `src/styles.css` (`:root` and the v0.8 block at the end) |
+| Today: date pill, photo or initial, "Welcome back", readiness gauge, check-in button, baseline progress, tiles with coloured icons, body card, daily line | `src/screens/TodayCards.tsx` |
+| Words (greeting, welcome line by verdict and day type, daily line, check-in scales in words) | `src/today/greeting.ts` |
+| Profile photo (centre crop, 160 px JPEG, kept on the phone) | `src/markers/photo.ts`, Markers › Profile |
+
+Main buttons use dark text on the gradient: white on that orange measures about 2.3:1, below the 4.5:1 the app keeps for text. Icons are drawn, not emoji, so they follow the palette and look the same on iPhone and Android.
+

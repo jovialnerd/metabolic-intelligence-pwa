@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { MarkerLog, Session } from '../data/db';
 import { personalDb } from '../data/personal';
-import { dataVersion } from '../data/settings';
+import { dataVersion, shared } from '../data/settings';
 import { latestSnapshot } from '../legacy/snapshot';
 import { snapshotAge } from '../legacy/values';
 import { dietNutrients, usualDiet } from './diet';
@@ -11,7 +11,7 @@ import { loadProfile, type Profile } from './profile';
 export function useMarkerRows(): MarkerLog[] | null {
   const [rows, setRows] = useState<MarkerLog[] | null>(null);
   useEffect(() => {
-    void personalDb().markerLogs.toArray().then(setRows);
+    void shared('markerLogs', () => personalDb().markerLogs.toArray()).then(setRows);
   }, [dataVersion.value]);
   return rows;
 }
@@ -19,7 +19,7 @@ export function useMarkerRows(): MarkerLog[] | null {
 export function useSessions(): Session[] {
   const [rows, setRows] = useState<Session[]>([]);
   useEffect(() => {
-    void personalDb().sessions.toArray().then(setRows);
+    void shared('sessions', () => personalDb().sessions.toArray()).then(setRows);
   }, [dataVersion.value]);
   return rows;
 }

@@ -11,6 +11,7 @@ import { registerServiceWorker } from './app/sw-register';
 import { startInstallWatch } from './app/install';
 import { startPack } from './data/pack-state';
 import { loadStackChoice } from './data/settings';
+import { loadProfile } from './markers/profile';
 
 startRouter();
 startInstallWatch();
@@ -18,3 +19,4 @@ render(<App />, document.getElementById('app')!);
 registerServiceWorker();
 void startPack();
 void loadStackChoice();
+void loadProfile();

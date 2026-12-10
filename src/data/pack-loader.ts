@@ -1,4 +1,4 @@
-import { Dexie } from 'dexie';
+import { Dexie, type Table } from 'dexie';
 import { openPackDb, packDbName, type PackDB } from './db';
 import type { DataPack, PackPointer } from './pack-types';
 
@@ -10,23 +10,30 @@ export async function sha256Hex(text: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const CHUNK = 120;
+
 /** Writes a parsed pack into its own database (DB 1), replacing anything there. */
 export async function writePack(db: PackDB, pack: DataPack): Promise<void> {
   const composition = Object.entries(pack.composition).flatMap(([ingredientId, row]) =>
     Object.entries(row).map(([nutrientId, perGram]) => ({ ingredientId, nutrientId, perGram }))
   );
+  // Rows go in a few hundred at a time: each chunk is its own short task, so a first-visit import never
+  // freezes the screen for long. The transaction stays open because only IndexedDB work is awaited.
+  const add = async <T,>(table: Table<T>, rows: readonly T[]) => {
+    for (let i = 0; i < rows.length; i += CHUNK) await table.bulkAdd(rows.slice(i, i + CHUNK) as T[]);
+  };
   await db.transaction('rw', db.tables, async () => {
     await Promise.all(db.tables.map((t) => t.clear()));
-    await db.ingredients.bulkAdd(pack.ingredients);
-    await db.nutrients.bulkAdd(pack.nutrients);
-    await db.composition.bulkAdd(composition);
-    await db.categories.bulkAdd(pack.categories);
-    await db.rows.bulkAdd(pack.rows);
-    await db.ledger.bulkAdd(pack.ledger);
-    await db.limits.bulkAdd(pack.limits);
-    await db.watchlist.bulkAdd(pack.watchlist);
-    await db.sources.bulkAdd(pack.sources as (Record<string, unknown> & { id: string })[]);
-    await db.notes.bulkAdd(pack.notes);
+    await add(db.ingredients, pack.ingredients);
+    await add(db.nutrients, pack.nutrients);
+    await add(db.composition, composition);
+    await add(db.categories, pack.categories);
+    await add(db.rows, pack.rows);
+    await add(db.ledger, pack.ledger);
+    await add(db.limits, pack.limits);
+    await add(db.watchlist, pack.watchlist);
+    await add(db.sources, pack.sources as (Record<string, unknown> & { id: string })[]);
+    await add(db.notes, pack.notes);
     await db.meta.bulkPut([
       { key: 'pack', value: pack.pack },
       { key: 'schema', value: pack.schema },

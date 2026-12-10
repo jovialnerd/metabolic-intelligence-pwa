@@ -1,14 +1,17 @@
 import { expect, test } from '@playwright/test';
 
 const TABS = ['Today', 'Train', 'Stack', 'Markers', 'Library'];
+/** Today's first heading is the greeting; the other tabs are headed by their name. */
+const GREETING = /^(Good (morning|afternoon|evening)|Welcome back)/;
+const h1 = (name: string) => (name === 'Today' ? GREETING : name);
 
 test('shows the five tabs and moves between them', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: GREETING, level: 1 })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Main' });
   for (const name of TABS) {
     await nav.getByRole('link', { name }).click();
-    await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: h1(name), level: 1 })).toBeVisible();
   }
 });
 
@@ -30,7 +33,7 @@ test('opens with no network once the service worker has cached it', async ({ pag
   });
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: GREETING, level: 1 })).toBeVisible();
   await page.goto('/#/stack');
   await expect(page.getByRole('heading', { name: 'Stack', level: 1 })).toBeVisible();
   await page.goto('/#/today');

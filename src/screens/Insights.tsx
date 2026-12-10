@@ -135,17 +135,17 @@ function TrendChart({ rows, sessions, today }: { rows: MarkerLog[]; sessions: { 
   const maxMin = Math.max(60, ...mins.values());
   return (
     <svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`HRV over 28 days: ${[...hrv.values()].map((v) => Math.round(v)).join(', ')} ms`}>
-      {days.map((d, i) => mins.get(d) ? <rect key={d} x={x(i) - 6} y={H - 10 - (mins.get(d)! / maxMin) * 50} width="12" height={(mins.get(d)! / maxMin) * 50} fill="#E9E4D8" /> : null)}
-      <polyline points={line(hr)} fill="none" stroke="#B3400F" stroke-width="2" />
-      <polyline points={line(hrv)} fill="none" stroke="#0F5E6E" stroke-width="3" />
-      <text x="10" y="16" font-size="12" fill="#0F5E6E">HRV (ms)</text>
-      <text x="90" y="16" font-size="12" fill="#B3400F">overnight HR</text>
-      <text x="200" y="16" font-size="12" fill="#56626C">training min (bars)</text>
+      {days.map((d, i) => mins.get(d) ? <rect key={d} x={x(i) - 6} y={H - 10 - (mins.get(d)! / maxMin) * 50} width="12" height={(mins.get(d)! / maxMin) * 50} fill="#E8DFD0" /> : null)}
+      <polyline points={line(hr)} fill="none" stroke="#A8321E" stroke-width="2" />
+      <polyline points={line(hrv)} fill="none" stroke="#1B5FA6" stroke-width="3" />
+      <text x="10" y="16" font-size="12" fill="#1B5FA6">HRV (ms)</text>
+      <text x="90" y="16" font-size="12" fill="#A8321E">overnight HR</text>
+      <text x="200" y="16" font-size="12" fill="#4A5868">training min (bars)</text>
     </svg>
   );
 }
 
-const GROUP: Record<Group, [string, string, string]> = { M: ['Lab or home marker', '#0F5E6E', 'pill--ok'], S: ['Specialty test only', '#C88A1C', 'pill--warn'], X: ['No human marker yet', '#9AA3AA', 'pill--grey'] };
+const GROUP: Record<Group, [string, string, string]> = { M: ['Lab or home marker', '#1B5FA6', 'pill--ok'], S: ['Specialty test only', '#B86E12', 'pill--warn'], X: ['No human marker yet', '#7D8790', 'pill--grey'] };
 
 function Network() {
   const rows = useMarkerRows() ?? [];
@@ -168,15 +168,15 @@ function Network() {
       <div class="wide__main">
         {snap === null && <p class="small note">Every system has the same size until this browser has your BioAge dashboard. <a href="#/markers/import/dashboard" data-testid="network-import">Import old dashboard</a> and choose its saved .html page to draw its cascade links.</p>}
         <svg class="network" viewBox={`0 ${C - R - 50} ${W} ${2 * R + 100}`} role="img" aria-label={`Network of 20 cell systems with ${links.edges.length} cascade links`} data-testid="network">
-          {links.edges.map(([a, b], k) => { const s = pos.get(a)!, t = pos.get(b)!; const hot = b === most || a === most; return <line key={k} x1={s.x} y1={s.y} x2={t.x} y2={t.y} stroke={hot ? '#C2410C' : '#C9C3B6'} stroke-width={hot ? 1.6 : 1} stroke-opacity={0.8} />; })}
+          {links.edges.map(([a, b], k) => { const s = pos.get(a)!, t = pos.get(b)!; const hot = b === most || a === most; return <line key={k} x1={s.x} y1={s.y} x2={t.x} y2={t.y} stroke={hot ? '#A8321E' : '#CFC2AB'} stroke-width={hot ? 1.6 : 1} stroke-opacity={0.8} />; })}
           {NODES.map((n) => {
             const q = pos.get(n.id)!;
             const r = 10 + 2 * (links.inbound.get(n.id) ?? 0);
             const right = q.x >= C;
             return (
               <g key={n.id} class="network__node" onClick={() => setSel(n.id)}>
-                <circle cx={q.x} cy={q.y} r={r} fill={GROUP[n.group][1]} stroke={n.id === sel ? '#14212B' : '#fff'} stroke-width={n.id === sel ? 3 : 2} />
-                <text x={q.x + (right ? r + 6 : -r - 6)} y={q.y + 4} text-anchor={right ? 'start' : 'end'} font-size="13" font-weight="600" fill="#14212B">{n.name.split(' ')[0]}</text>
+                <circle cx={q.x} cy={q.y} r={r} fill={GROUP[n.group][1]} stroke={n.id === sel ? '#102437' : '#FFFDF9'} stroke-width={n.id === sel ? 3 : 2} />
+                <text x={q.x + (right ? r + 6 : -r - 6)} y={q.y + 4} text-anchor={right ? 'start' : 'end'} font-size="13" font-weight="600" fill="#102437">{n.name.split(' ')[0]}</text>
               </g>
             );
           })}

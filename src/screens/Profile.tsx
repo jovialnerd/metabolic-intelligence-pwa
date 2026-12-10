@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
+import { displayName } from '../today/greeting';
+import { squarePhoto } from '../markers/photo';
 import { pack } from '../data/pack-state';
 import { stackChoice } from '../data/settings';
 import { formatDay, isUndated } from '../markers/dates';
@@ -44,6 +46,7 @@ function ProfileHome() {
   const stackRows = useStackRows();
   const [draft, setDraft] = useState<ProfileT | null>(null);
   const [saved, setSaved] = useState(false);
+  const [photoError, setPhotoError] = useState('');
   useEffect(() => {
     if (profile && draft === null) setDraft(profile);
   }, [profile]);
@@ -65,7 +68,8 @@ function ProfileHome() {
 
   async function savePersonal() {
     if (!draft) return;
-    const next: ProfileT = { ...(draft.birthDate ? { birthDate: draft.birthDate } : {}), ...(draft.sex ? { sex: draft.sex } : {}), ...(!draft.birthDate && profile?.ageAt ? { ageAt: profile.ageAt } : {}) };
+    const name = displayName(draft.name);
+    const next: ProfileT = { ...(name ? { name } : {}), ...(draft.photo ? { photo: draft.photo } : {}), ...(draft.birthDate ? { birthDate: draft.birthDate } : {}), ...(draft.sex ? { sex: draft.sex } : {}), ...(!draft.birthDate && profile?.ageAt ? { ageAt: profile.ageAt } : {}) };
     await saveProfile(next);
     setSaved(true);
   }
@@ -79,9 +83,26 @@ function ProfileHome() {
       </header>
 
       <section class="card" data-testid="personal">
-        <div class="card__head"><b class="eyebrow">You</b><span class="small">needed for bio-age</span></div>
+        <div class="card__head"><b class="eyebrow">You</b></div>
         <label class="field">
-          <span>Birth date</span>
+          <span>What should I call you?</span>
+          <input type="text" value={draft.name ?? ''} maxLength={30} autocomplete="given-name" placeholder="First name or nickname" onInput={(e) => { setSaved(false); setDraft({ ...draft, name: (e.currentTarget as HTMLInputElement).value }); }} data-testid="name" />
+        </label>
+        <p class="small">Optional. Used only for the greeting on Today.</p>
+        <div class="field">
+          <span>Photo (optional)</span>
+          <div class="photo-row">
+            <span class="avatar avatar--small" aria-hidden="true">{draft.photo ? <img src={draft.photo} alt="" /> : (draft.name?.trim().charAt(0).toUpperCase() || '·')}</span>
+            <label class="btn btn--small btn--soft">
+              {draft.photo ? 'Change photo' : 'Choose a photo'}
+              <input type="file" accept="image/*" class="sr-only" data-testid="photo" onChange={async (e) => { const f = (e.currentTarget as HTMLInputElement).files?.[0]; if (!f) return; try { const photo = await squarePhoto(f); setSaved(false); setPhotoError(''); setDraft({ ...draft, photo }); } catch (err) { setPhotoError(err instanceof Error ? err.message : String(err)); } }} />
+            </label>
+            {draft.photo && <button type="button" class="linkbtn" onClick={() => { setSaved(false); setDraft({ ...draft, photo: undefined }); }} data-testid="photo-remove">Remove</button>}
+          </div>
+          {photoError ? <p class="small" role="alert">{photoError}</p> : <p class="small">Shrunk to a small square and kept on this phone only.</p>}
+        </div>
+        <label class="field">
+          <span>Birth date (needed for bio-age)</span>
           <input type="date" value={draft.birthDate ?? ''} max={localDay()} onInput={(e) => { setSaved(false); setDraft({ ...draft, birthDate: (e.currentTarget as HTMLInputElement).value || undefined }); }} data-testid="birth-date" />
         </label>
         {!draft.birthDate && profile.ageAt && <p class="small">Until then: age {profile.ageAt.age} from your BioAge dashboard ({formatDay(profile.ageAt.on)}).</p>}

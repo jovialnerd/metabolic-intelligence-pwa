@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('types a morning check-in, sees it on Today, edits it', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('start-checkin').click();
+  await page.getByTestId('checkin-cta').click(); // no check-in yet: the big button on the readiness card
   await expect(page.getByRole('heading', { name: 'Morning check-in', level: 1 })).toBeVisible();
   await page.getByRole('group', { name: 'Nightly Recharge' }).getByRole('button', { name: 'Good', exact: true }).click();
   await page.getByTestId('in-ans_charge').fill('-1.5');
@@ -21,7 +21,12 @@ test('types a morning check-in, sees it on Today, edits it', async ({ page }) =>
   await page.getByRole('link', { name: 'Back to Today' }).click();
 
   const card = page.getByTestId('readiness');
-  for (const text of ['48', '56', '78', '7 h 30 min', 'Soreness 2 · joints 1 · energy 4', 'Left knee a bit stiff', 'NO VERDICT']) await expect(card).toContainText(text);
+  await expect(card).toContainText('NO VERDICT');
+  const tiles = page.getByTestId('tiles');
+  for (const text of ['48', '56', '78', '7 h 30 min']) await expect(tiles).toContainText(text);
+  const body = page.getByTestId('body');
+  for (const text of ['Soreness: 2/5', 'Light', 'Joints: 1/5', 'None', 'Energy: 4/5', 'Good', 'Left knee a bit stiff']) await expect(body).toContainText(text);
+  await expect(page.getByTestId('checkin-cta')).toHaveCount(0); // logged: no check-in button
 
   await card.getByRole('link', { name: 'Edit check-in' }).click();
   await expect(page.getByTestId('in-hrv_rmssd_night')).toHaveValue('48');
@@ -29,7 +34,7 @@ test('types a morning check-in, sees it on Today, edits it', async ({ page }) =>
   await page.getByTestId('checkin-save').click();
   await expect(page.getByTestId('checkin-saved')).toContainText('1 value saved');
   await page.getByRole('link', { name: 'Back to Today' }).click();
-  await expect(page.getByTestId('readiness')).toContainText('52');
+  await expect(page.getByTestId('tiles')).toContainText('52');
 });
 
 test('asks before saving an unusual value, and reads nothing it cannot parse', async ({ page }) => {

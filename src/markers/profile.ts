@@ -4,6 +4,10 @@ import { daysBetween } from './dates';
 
 /** What bio-age methods need about the person. Stored on this device only. */
 export interface Profile {
+  /** What to call the person in the Today greeting (optional, first name or nickname). */
+  name?: string;
+  /** A small square photo for the Today greeting (JPEG data URL, about 160 px), kept on this phone only. */
+  photo?: string;
   /** YYYY-MM-DD; a day of 01 is fine when only the month is known. */
   birthDate?: string;
   sex?: 'male' | 'female';

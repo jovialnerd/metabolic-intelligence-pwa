@@ -3,7 +3,7 @@ import { subroute } from '../app/router';
 import type { MarkerLog, Session } from '../data/db';
 import { pack } from '../data/pack-state';
 import { personalDb } from '../data/personal';
-import { dataVersion, stackChoice, touch } from '../data/settings';
+import { dataVersion, stackChoice, touch, shared } from '../data/settings';
 import { commitImport, liveRows, planImport, undoImport } from '../import/pipeline';
 import type { JsValue } from '../legacy/js-literal';
 import { latestSnapshot, type LegacySnapshot } from '../legacy/snapshot';
@@ -44,7 +44,7 @@ export function Train() {
 export function useTrainSettings(): { week: WeekPattern; match: MatchDay | null; recovery: RecoveryProtocol[]; ready: boolean } {
   const [s, setS] = useState({ week: {} as WeekPattern, match: null as MatchDay | null, recovery: [] as RecoveryProtocol[], ready: false });
   useEffect(() => {
-    void Promise.all([loadWeek(), loadMatch(), loadRecovery()]).then(([week, match, recovery]) => setS({ week, match, recovery, ready: true }));
+    void shared('train', () => Promise.all([loadWeek(), loadMatch(), loadRecovery()])).then(([week, match, recovery]) => setS({ week, match, recovery, ready: true }));
   }, [dataVersion.value]);
   return s;
 }
