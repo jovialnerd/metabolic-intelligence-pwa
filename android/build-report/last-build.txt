@@ -1,75 +1,88 @@
-run: 3 https://github.com/jovialnerd/metabolic-intelligence-pwa/actions/runs/48821870427
-commit: 65b4726c475f4cb9bce5274e30a743b06e7a8591
+workflow: Android app
+run: 1 https://github.com/jovialnerd/metabolic-intelligence-pwa/actions/runs/48846001051
+commit: 00d015d822e7f0ec3ece900dbb41506185628aea
 result: success
-signing: spike key from the repository secrets
+signing: app key from the repository secrets
 
-V2 Signer: certificate DN: CN=Metabolic Intelligence Health Connect spike, O=Intelisoft
-V2 Signer: certificate SHA-256 digest: 4aa07d1a4ad90b981c3eb96426b1697d9892077e4273ca0f8269c7cc363befef
-V2 Signer: certificate SHA-1 digest: 87a639da0fa9726b1318555b56289fc00c4a4b22
-V2 Signer: certificate MD5 digest: 302f134e12bccf61d40dc7ce636f17bb
+== prod
+V2 Signer: certificate DN: CN=Metabolic Intelligence, O=Intelisoft
+V2 Signer: certificate SHA-256 digest: 43644e02a8bc3cb4bb47c4da8f6f79a30ddd6e538e0343bf0b45b494455bb1f4
+V2 Signer: certificate SHA-1 digest: 4d7e53d1eee6c06c7008d05acc9dcc2a9666e670
+V2 Signer: certificate MD5 digest: 859314c77862f20e27a9f5a80fa7ec39
+== staging
+V2 Signer: certificate DN: CN=Metabolic Intelligence, O=Intelisoft
+V2 Signer: certificate SHA-256 digest: 43644e02a8bc3cb4bb47c4da8f6f79a30ddd6e538e0343bf0b45b494455bb1f4
+V2 Signer: certificate SHA-1 digest: 4d7e53d1eee6c06c7008d05acc9dcc2a9666e670
+V2 Signer: certificate MD5 digest: 859314c77862f20e27a9f5a80fa7ec39
+
+--- unit tests ---
+<testsuite name="com.intelisoftconsulting.mi.BatchesTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.intelisoftconsulting.mi.JsonTest" tests="4" skipped="0" failures="0" errors="0"
 
 --- compiler errors and warnings ---
+w: app/src/main/java/com/intelisoftconsulting/mi/Bridge.kt:235:22 Condition is always 'true'.
+w: app/src/main/java/com/intelisoftconsulting/mi/Bridge.kt:235:22 Condition is always 'true'.
 
 --- what went wrong ---
 
 --- last 60 lines of the build log ---
-Here are the highlights of this release:
- - Java 24 support
- - GraalVM Native Image toolchain selection
- - Enhancements to test reporting
- - Build Authoring improvements
+> Task :app:stripStagingReleaseDebugSymbols NO-SOURCE
+> Task :app:extractStagingReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeStagingReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:generateStagingReleaseBuildConfig
+> Task :app:checkStagingReleaseDuplicateClasses
+> Task :app:compileProdReleaseArtProfile
+> Task :app:checkStagingReleaseAarMetadata
+> Task :app:processStagingReleaseNavigationResources
+> Task :app:compileStagingReleaseNavigationResources
+> Task :app:generateStagingReleaseResValues
+> Task :app:mapStagingReleaseSourceSetPaths
+> Task :app:generateStagingReleaseResources
+> Task :app:packageStagingReleaseResources
+> Task :app:createStagingReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksStagingRelease
+> Task :app:processStagingReleaseMainManifest
+> Task :app:processStagingReleaseManifest
+> Task :app:processStagingReleaseManifestForPackage
+> Task :app:mergeProdReleaseJavaResource
+> Task :app:parseStagingReleaseLocalResources
+> Task :app:javaPreCompileStagingRelease
+> Task :app:desugarStagingReleaseFileDependencies
+> Task :app:mergeStagingReleaseStartupProfile
+> Task :app:mergeStagingReleaseArtProfile
+> Task :app:mergeStagingReleaseShaders
+> Task :app:compileStagingReleaseShaders NO-SOURCE
+> Task :app:generateStagingReleaseAssets UP-TO-DATE
+> Task :app:mergeStagingReleaseAssets
+> Task :app:compressStagingReleaseAssets
+> Task :app:extractStagingReleaseVersionControlInfo
+> Task :app:mergeStagingReleaseResources
+> Task :app:collectStagingReleaseDependencies
+> Task :app:sdkStagingReleaseDependencyData
+> Task :app:validateSigningStagingRelease
+> Task :app:writeStagingReleaseAppMetadata
+> Task :app:writeStagingReleaseSigningConfigVersions
+> Task :app:packageProdRelease
+> Task :app:createProdReleaseApkListingFileRedirect
+> Task :app:assembleProdRelease
+> Task :app:processStagingReleaseResources
+> Task :app:optimizeStagingReleaseResources
+> Task :app:mergeExtDexStagingRelease
 
-For more details see https://docs.gradle.org/8.14.3/release-notes.html
+> Task :app:compileStagingReleaseKotlin
+w: file:///home/runner/work/metabolic-intelligence-pwa/metabolic-intelligence-pwa/android/app/src/main/java/com/intelisoftconsulting/mi/Bridge.kt:235:22 Condition is always 'true'.
 
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-> Task :app:preBuild UP-TO-DATE
-> Task :app:preDebugBuild UP-TO-DATE
-> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :app:generateDebugBuildConfig
-> Task :app:checkDebugAarMetadata
-> Task :app:processDebugNavigationResources
-> Task :app:compileDebugNavigationResources
-> Task :app:generateDebugResValues
-> Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources
-> Task :app:packageDebugResources
-> Task :app:mergeDebugResources
-> Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :app:parseDebugLocalResources
-> Task :app:processDebugMainManifest
-> Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
-> Task :app:javaPreCompileDebug
-> Task :app:mergeDebugShaders
-> Task :app:compileDebugShaders NO-SOURCE
-> Task :app:generateDebugAssets UP-TO-DATE
-> Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
-> Task :app:desugarDebugFileDependencies
-> Task :app:processDebugResources
-> Task :app:checkDebugDuplicateClasses
-> Task :app:compileDebugKotlin
-> Task :app:mergeExtDexDebug
-> Task :app:compileDebugJavaWithJavac
-> Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
-> Task :app:processDebugJavaRes
-> Task :app:mergeDebugJniLibFolders
-> Task :app:mergeLibDexDebug
-> Task :app:mergeProjectDexDebug
-> Task :app:mergeDebugNativeLibs NO-SOURCE
-> Task :app:stripDebugDebugSymbols NO-SOURCE
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
-> Task :app:mergeDebugJavaResource
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797005437239.json
+> Task :app:compileStagingReleaseJavaWithJavac
+> Task :app:dexBuilderStagingRelease
+> Task :app:mergeStagingReleaseGlobalSynthetics
+> Task :app:processStagingReleaseJavaRes
+> Task :app:mergeStagingReleaseJavaResource
+> Task :app:mergeDexStagingRelease
+> Task :app:compileStagingReleaseArtProfile
+> Task :app:packageStagingRelease
+> Task :app:createStagingReleaseApkListingFileRedirect
+> Task :app:assembleStagingRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797013195352.json
 
-BUILD SUCCESSFUL in 1m 57s
-37 actionable tasks: 37 executed
+BUILD SUCCESSFUL in 1m 51s
+93 actionable tasks: 93 executed
