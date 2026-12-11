@@ -1,6 +1,6 @@
 workflow: Android app
-run: 1 https://github.com/jovialnerd/metabolic-intelligence-pwa/actions/runs/48846001051
-commit: 00d015d822e7f0ec3ece900dbb41506185628aea
+run: 2 https://github.com/jovialnerd/metabolic-intelligence-pwa/actions/runs/48850410841
+commit: 173985a14ab91e3753e8486490834ef3f9f505b3
 result: success
 signing: app key from the repository secrets
 
@@ -16,22 +16,21 @@ V2 Signer: certificate SHA-1 digest: 4d7e53d1eee6c06c7008d05acc9dcc2a9666e670
 V2 Signer: certificate MD5 digest: 859314c77862f20e27a9f5a80fa7ec39
 
 --- unit tests ---
-<testsuite name="com.intelisoftconsulting.mi.BatchesTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="com.intelisoftconsulting.mi.BatchesTest" tests="5" skipped="0" failures="0" errors="0"
 <testsuite name="com.intelisoftconsulting.mi.JsonTest" tests="4" skipped="0" failures="0" errors="0"
 
 --- compiler errors and warnings ---
-w: app/src/main/java/com/intelisoftconsulting/mi/Bridge.kt:235:22 Condition is always 'true'.
-w: app/src/main/java/com/intelisoftconsulting/mi/Bridge.kt:235:22 Condition is always 'true'.
 
 --- what went wrong ---
 
 --- last 60 lines of the build log ---
+> Task :app:mergeStagingReleaseJniLibFolders
+> Task :app:mergeStagingReleaseNativeLibs NO-SOURCE
 > Task :app:stripStagingReleaseDebugSymbols NO-SOURCE
 > Task :app:extractStagingReleaseNativeSymbolTables NO-SOURCE
 > Task :app:mergeStagingReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:generateStagingReleaseBuildConfig
 > Task :app:checkStagingReleaseDuplicateClasses
-> Task :app:compileProdReleaseArtProfile
 > Task :app:checkStagingReleaseAarMetadata
 > Task :app:processStagingReleaseNavigationResources
 > Task :app:compileStagingReleaseNavigationResources
@@ -39,39 +38,38 @@ w: app/src/main/java/com/intelisoftconsulting/mi/Bridge.kt:235:22 Condition is a
 > Task :app:mapStagingReleaseSourceSetPaths
 > Task :app:generateStagingReleaseResources
 > Task :app:packageStagingReleaseResources
+> Task :app:mergeProdReleaseJavaResource
 > Task :app:createStagingReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksStagingRelease
 > Task :app:processStagingReleaseMainManifest
 > Task :app:processStagingReleaseManifest
-> Task :app:processStagingReleaseManifestForPackage
-> Task :app:mergeProdReleaseJavaResource
 > Task :app:parseStagingReleaseLocalResources
+> Task :app:processStagingReleaseManifestForPackage
 > Task :app:javaPreCompileStagingRelease
 > Task :app:desugarStagingReleaseFileDependencies
 > Task :app:mergeStagingReleaseStartupProfile
+> Task :app:mergeStagingReleaseResources
 > Task :app:mergeStagingReleaseArtProfile
+> Task :app:mergeDexProdRelease
 > Task :app:mergeStagingReleaseShaders
 > Task :app:compileStagingReleaseShaders NO-SOURCE
 > Task :app:generateStagingReleaseAssets UP-TO-DATE
 > Task :app:mergeStagingReleaseAssets
 > Task :app:compressStagingReleaseAssets
 > Task :app:extractStagingReleaseVersionControlInfo
-> Task :app:mergeStagingReleaseResources
 > Task :app:collectStagingReleaseDependencies
 > Task :app:sdkStagingReleaseDependencyData
 > Task :app:validateSigningStagingRelease
 > Task :app:writeStagingReleaseAppMetadata
 > Task :app:writeStagingReleaseSigningConfigVersions
+> Task :app:processStagingReleaseResources
+> Task :app:compileProdReleaseArtProfile
+> Task :app:optimizeStagingReleaseResources
 > Task :app:packageProdRelease
 > Task :app:createProdReleaseApkListingFileRedirect
 > Task :app:assembleProdRelease
-> Task :app:processStagingReleaseResources
-> Task :app:optimizeStagingReleaseResources
 > Task :app:mergeExtDexStagingRelease
-
 > Task :app:compileStagingReleaseKotlin
-w: file:///home/runner/work/metabolic-intelligence-pwa/metabolic-intelligence-pwa/android/app/src/main/java/com/intelisoftconsulting/mi/Bridge.kt:235:22 Condition is always 'true'.
-
 > Task :app:compileStagingReleaseJavaWithJavac
 > Task :app:dexBuilderStagingRelease
 > Task :app:mergeStagingReleaseGlobalSynthetics
@@ -82,7 +80,7 @@ w: file:///home/runner/work/metabolic-intelligence-pwa/metabolic-intelligence-pw
 > Task :app:packageStagingRelease
 > Task :app:createStagingReleaseApkListingFileRedirect
 > Task :app:assembleStagingRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797013195352.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797014626040.json
 
-BUILD SUCCESSFUL in 1m 51s
+BUILD SUCCESSFUL in 1m 49s
 93 actionable tasks: 93 executed
