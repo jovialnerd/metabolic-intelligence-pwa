@@ -48,6 +48,16 @@ class BatchesTest {
     }
 
     @Test
+    fun defaultGroupsStayNear32000Characters() {
+        // shaped like the phone on 2026-12-11: 30 workouts, 26 staged nights, 9 body readings
+        val records = List(30) { "w".repeat(600) } + List(26) { "n".repeat(9_000) } + List(9) { "b".repeat(300) }
+        val groups = Batches.split(records)
+        assertEquals(65, groups.sumOf { it.size })
+        assertTrue(groups.all { g -> g.sumOf { it.length + 1 } <= 32_000 })
+        assertTrue(groups.size >= 8)
+    }
+
+    @Test
     fun noRecordsNoMessages() {
         assertTrue(Batches.split(emptyList()).isEmpty())
     }

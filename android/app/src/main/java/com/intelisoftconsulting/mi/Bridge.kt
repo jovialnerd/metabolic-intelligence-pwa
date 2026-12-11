@@ -133,11 +133,7 @@ object Bridge {
             log("Message channel ready.")
             scope.launch {
                 // A first message can fail while Chrome finishes setting up: try a few times.
-                val hello = statusJson("hello", null).toString()
-                for (attempt in 1..5) {
-                    if (sendRaw(hello) == CustomTabsService.RESULT_SUCCESS) break
-                    delay(400L * attempt)
-                }
+                sendWithRetry(statusJson("hello", null).toString(), attempts = 5)
             }
         }
 
@@ -154,6 +150,15 @@ object Bridge {
     }
 
     private fun send(o: JsonObj): Int = sendRaw(o.toString())
+
+    /** Sends a message, trying again after a pause when Chrome refuses it; false if it never goes. */
+    private suspend fun sendWithRetry(text: String, attempts: Int = 4): Boolean {
+        for (attempt in 1..attempts) {
+            if (sendRaw(text) == CustomTabsService.RESULT_SUCCESS) return true
+            delay(300L * attempt)
+        }
+        return false
+    }
 
     private suspend fun statusJson(op: String, id: String?): JsonObj {
         val context = appContext ?: return JsonObj().put("v", PROTOCOL).put("op", "error").put("code", "noContext")
@@ -213,10 +218,19 @@ object Bridge {
             try {
                 val c = HcSync.collect(context, full)
                 val encoded = c.records.map { it.toString() }
+                val groups = Batches.split(encoded)
+                for ((seq, group) in groups.withIndex()) {
+                    // Every batch must arrive, or the web app could not trust the sync: stop and say so.
+                    if (!sendWithRetry(Batches.message(id, seq, group))) {
+                        log("Sync $id: batch ${seq + 1} of ${groups.size} could not be passed to the web app.")
+                        reply(msg, "error", JsonObj().put("code", "sendFailed").put("message", "Batch ${seq + 1} of ${groups.size} could not be passed on."))
+                        return@launch
+                    }
+                    delay(20L) // lets Binder's shared buffer drain between batches
+                }
                 awaitingAck[id] = c
-                Batches.split(encoded).forEachIndexed { seq, group -> sendRaw(Batches.message(id, seq, group)) }
-                send(JsonObj().put("v", PROTOCOL).put("op", "syncDone").put("id", id).put("count", encoded.size).put("deletedIds", c.deletedIds))
-                log("Sync $id${if (full) " (full)" else ""}: ${encoded.size} records, ${c.deletedIds.size} deletions.")
+                sendWithRetry(JsonObj().put("v", PROTOCOL).put("op", "syncDone").put("id", id).put("count", encoded.size).put("deletedIds", c.deletedIds).toString())
+                log("Sync $id${if (full) " (full)" else ""}: ${encoded.size} records in ${groups.size} batches, ${c.deletedIds.size} deletions.")
             } catch (e: HcSync.Failure) {
                 reply(msg, "error", JsonObj().put("code", e.code).put("message", e.message))
             } catch (e: SecurityException) {
@@ -231,8 +245,11 @@ object Bridge {
     private fun ack(msg: JSONObject) {
         val context = appContext ?: return
         val c = awaitingAck.remove(msg.optString("sync"))
-        val saved = msg.optBoolean("ok", false) && c != null
-        if (saved && c != null) SyncStore(context).save(c)
+        var saved = false
+        if (c != null && msg.optBoolean("ok", false)) {
+            SyncStore(context).save(c)
+            saved = true
+        }
         log(if (saved) "Sync stored by the web app; the change token moves on." else "Sync not stored; the token stays, so the next sync sends it again.")
         reply(msg, "acked", JsonObj().put("saved", saved))
     }

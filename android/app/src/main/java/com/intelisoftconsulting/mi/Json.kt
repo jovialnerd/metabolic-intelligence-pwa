@@ -100,11 +100,13 @@ object Json {
 }
 
 /**
- * Splits encoded records into message-sized groups. A postMessage crosses Binder, whose buffer is
- * about 1 MB and shared, so a group stays well under it as well as under a record count.
+ * Splits encoded records into message-sized groups. A postMessage crosses Binder to Chrome as UTF-16,
+ * two bytes a character, through a buffer of about 1 MB shared by the whole app. On the phone a
+ * 200,000-character message was refused (2026-12-11, 55 of 65 records lost), so a group now stays
+ * near 32,000 characters, about 64 KB.
  */
 object Batches {
-    fun split(encoded: List<String>, maxRecords: Int = 500, maxChars: Int = 200_000): List<List<String>> {
+    fun split(encoded: List<String>, maxRecords: Int = 200, maxChars: Int = 32_000): List<List<String>> {
         val out = ArrayList<List<String>>()
         var group = ArrayList<String>()
         var chars = 0
