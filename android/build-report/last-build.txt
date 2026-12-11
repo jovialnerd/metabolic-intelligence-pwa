@@ -1,6 +1,6 @@
 workflow: Android app
-run: 2 https://github.com/jovialnerd/metabolic-intelligence-pwa/actions/runs/48850410841
-commit: 173985a14ab91e3753e8486490834ef3f9f505b3
+run: 3 https://github.com/jovialnerd/metabolic-intelligence-pwa/actions/runs/48857610543
+commit: d2f4ffbb479fcad89e343454851f441a7a1bdd57
 result: success
 signing: app key from the repository secrets
 
@@ -24,6 +24,8 @@ V2 Signer: certificate MD5 digest: 859314c77862f20e27a9f5a80fa7ec39
 --- what went wrong ---
 
 --- last 60 lines of the build log ---
+> Task :app:writeProdReleaseSigningConfigVersions
+> Task :app:preStagingReleaseBuild UP-TO-DATE
 > Task :app:mergeStagingReleaseJniLibFolders
 > Task :app:mergeStagingReleaseNativeLibs NO-SOURCE
 > Task :app:stripStagingReleaseDebugSymbols NO-SOURCE
@@ -31,43 +33,41 @@ V2 Signer: certificate MD5 digest: 859314c77862f20e27a9f5a80fa7ec39
 > Task :app:mergeStagingReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:generateStagingReleaseBuildConfig
 > Task :app:checkStagingReleaseDuplicateClasses
-> Task :app:checkStagingReleaseAarMetadata
 > Task :app:processStagingReleaseNavigationResources
+> Task :app:checkStagingReleaseAarMetadata
 > Task :app:compileStagingReleaseNavigationResources
 > Task :app:generateStagingReleaseResValues
 > Task :app:mapStagingReleaseSourceSetPaths
 > Task :app:generateStagingReleaseResources
 > Task :app:packageStagingReleaseResources
 > Task :app:mergeProdReleaseJavaResource
+> Task :app:parseStagingReleaseLocalResources
 > Task :app:createStagingReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksStagingRelease
 > Task :app:processStagingReleaseMainManifest
 > Task :app:processStagingReleaseManifest
-> Task :app:parseStagingReleaseLocalResources
-> Task :app:processStagingReleaseManifestForPackage
 > Task :app:javaPreCompileStagingRelease
+> Task :app:processStagingReleaseManifestForPackage
 > Task :app:desugarStagingReleaseFileDependencies
 > Task :app:mergeStagingReleaseStartupProfile
-> Task :app:mergeStagingReleaseResources
 > Task :app:mergeStagingReleaseArtProfile
-> Task :app:mergeDexProdRelease
 > Task :app:mergeStagingReleaseShaders
 > Task :app:compileStagingReleaseShaders NO-SOURCE
 > Task :app:generateStagingReleaseAssets UP-TO-DATE
 > Task :app:mergeStagingReleaseAssets
 > Task :app:compressStagingReleaseAssets
 > Task :app:extractStagingReleaseVersionControlInfo
+> Task :app:mergeStagingReleaseResources
 > Task :app:collectStagingReleaseDependencies
 > Task :app:sdkStagingReleaseDependencyData
 > Task :app:validateSigningStagingRelease
 > Task :app:writeStagingReleaseAppMetadata
 > Task :app:writeStagingReleaseSigningConfigVersions
 > Task :app:processStagingReleaseResources
-> Task :app:compileProdReleaseArtProfile
-> Task :app:optimizeStagingReleaseResources
 > Task :app:packageProdRelease
 > Task :app:createProdReleaseApkListingFileRedirect
 > Task :app:assembleProdRelease
+> Task :app:optimizeStagingReleaseResources
 > Task :app:mergeExtDexStagingRelease
 > Task :app:compileStagingReleaseKotlin
 > Task :app:compileStagingReleaseJavaWithJavac
@@ -80,7 +80,7 @@ V2 Signer: certificate MD5 digest: 859314c77862f20e27a9f5a80fa7ec39
 > Task :app:packageStagingRelease
 > Task :app:createStagingReleaseApkListingFileRedirect
 > Task :app:assembleStagingRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797014626040.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797017011921.json
 
-BUILD SUCCESSFUL in 1m 49s
+BUILD SUCCESSFUL in 1m 39s
 93 actionable tasks: 93 executed
