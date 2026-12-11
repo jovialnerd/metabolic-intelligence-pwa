@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mi-health-connect-spike"
+rootProject.name = "mi-android"
 include(":app")

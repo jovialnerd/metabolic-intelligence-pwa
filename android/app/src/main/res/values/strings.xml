@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MI spike</string>
-    <string name="rationale">This test app belongs to the Metabolic Intelligence web app. It reads the Health Connect data types you allow, only to check what the web app can import. The data stays on this phone: the app has no internet permission, keeps nothing after it closes, and never writes to Health Connect. You can remove its access at any time in Health Connect.</string>
+    <string name="app_name">Metabolic Intelligence</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="diagnostics_long">Health Connect diagnostics</string>
+    <string name="no_browser">Metabolic Intelligence opens in Chrome. Install or turn on Chrome, then open the app again.</string>
+    <string name="rationale">Metabolic Intelligence for Android opens the Metabolic Intelligence web app and reads Health Connect for it: workouts and sleep from Polar Flow, body scans and blood pressure from Withings, and the heart rate, calories and distance of each workout.\n\nThe records go only to the web app\'s own database on this phone. This app has no internet permission, never writes to Health Connect, and keeps nothing of yours but a marker of where the last sync ended. You can remove its access at any time in Health Connect.</string>
+    <string name="privacy_line">Privacy policy: %1$s</string>
 </resources>

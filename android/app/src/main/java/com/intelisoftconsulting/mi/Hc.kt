@@ -1,4 +1,4 @@
-package com.intelisoftconsulting.mi.spike
+package com.intelisoftconsulting.mi
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
@@ -13,15 +13,9 @@ import androidx.health.connect.client.records.BoneMassRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
-import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
-import androidx.health.connect.client.records.HeightRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
-import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
-import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
-import androidx.health.connect.client.records.SpeedRecord
-import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
@@ -32,35 +26,31 @@ import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.reflect.KClass
 
-/** Health Connect calls for the spike. No business logic: it reports what is there. */
+/** Health Connect calls: access, status, reads, and the diagnostics probe. */
 object Hc {
-    /** The record types the data dictionary has in scope, with data on the phone or not. */
+    /** The 14 record types of the Phase 1 mapping (Health Connect data dictionary, decided 2026-12-11). */
     val TYPES: List<KClass<out Record>> = listOf(
         ExerciseSessionRecord::class,
-        SleepSessionRecord::class,
         HeartRateRecord::class,
         ActiveCaloriesBurnedRecord::class,
         TotalCaloriesBurnedRecord::class,
         DistanceRecord::class,
-        SpeedRecord::class,
-        StepsRecord::class,
-        Vo2MaxRecord::class,
+        SleepSessionRecord::class,
         WeightRecord::class,
-        HeightRecord::class,
         BodyFatRecord::class,
         BoneMassRecord::class,
         BodyWaterMassRecord::class,
         LeanBodyMassRecord::class,
         BasalMetabolicRateRecord::class,
         BloodPressureRecord::class,
-        RestingHeartRateRecord::class,
-        HeartRateVariabilityRmssdRecord::class,
-        OxygenSaturationRecord::class,
+        Vo2MaxRecord::class,
     )
 
-    val PERMISSIONS: Set<String> =
-        TYPES.map { HealthPermission.getReadPermission(it) }.toSet() +
-            HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY
+    /** Types whose records go to the web app. Calories and distance travel only as each workout's totals. */
+    val SEND_TYPES: List<KClass<out Record>> = TYPES - setOf<KClass<out Record>>(ActiveCaloriesBurnedRecord::class, TotalCaloriesBurnedRecord::class, DistanceRecord::class)
+
+    /** Read access only, and no history permission: the sync starts 30 days before the first one (no backfill). */
+    val PERMISSIONS: Set<String> = TYPES.map { HealthPermission.getReadPermission(it) }.toSet()
 
     /** "android.permission.health.READ_SLEEP" → "SLEEP". */
     fun shortName(permission: String): String = permission.substringAfterLast("READ_")
@@ -102,14 +92,14 @@ object Hc {
     fun describe(s: Status): String = buildString {
         append("Health Connect: ").append(s.hc).append('\n')
         if (s.hc == "available") {
-            append("Reads older than 30 days possible: ").append(if (s.history) "yes" else "no").append('\n')
+            append("Reads older than 30 days possible on this phone: ").append(if (s.history) "yes (not asked for)" else "no").append('\n')
             append("Background reads possible: ").append(if (s.background) "yes" else "no").append('\n')
             append("Access granted: ").append(s.granted.size).append(" of ").append(PERMISSIONS.size).append('\n')
             if (s.granted.isNotEmpty()) append(s.granted.map(::shortName).sorted().joinToString(", ")).append('\n')
         }
     }
 
-    private suspend fun readAll(client: HealthConnectClient, type: KClass<out Record>, since: Instant): List<Record> {
+    suspend fun readAll(client: HealthConnectClient, type: KClass<out Record>, since: Instant): List<Record> {
         @Suppress("UNCHECKED_CAST")
         val recordType = type as KClass<Record>
         val out = mutableListOf<Record>()
@@ -135,20 +125,14 @@ object Hc {
         is ActiveCaloriesBurnedRecord -> r.startTime to r.startZoneOffset
         is TotalCaloriesBurnedRecord -> r.startTime to r.startZoneOffset
         is DistanceRecord -> r.startTime to r.startZoneOffset
-        is SpeedRecord -> r.startTime to r.startZoneOffset
-        is StepsRecord -> r.startTime to r.startZoneOffset
         is Vo2MaxRecord -> r.time to r.zoneOffset
         is WeightRecord -> r.time to r.zoneOffset
-        is HeightRecord -> r.time to r.zoneOffset
         is BodyFatRecord -> r.time to r.zoneOffset
         is BoneMassRecord -> r.time to r.zoneOffset
         is BodyWaterMassRecord -> r.time to r.zoneOffset
         is LeanBodyMassRecord -> r.time to r.zoneOffset
         is BasalMetabolicRateRecord -> r.time to r.zoneOffset
         is BloodPressureRecord -> r.time to r.zoneOffset
-        is RestingHeartRateRecord -> r.time to r.zoneOffset
-        is HeartRateVariabilityRmssdRecord -> r.time to r.zoneOffset
-        is OxygenSaturationRecord -> r.time to r.zoneOffset
         else -> null to null
     }
 

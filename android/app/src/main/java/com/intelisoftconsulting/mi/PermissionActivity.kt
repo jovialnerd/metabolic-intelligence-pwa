@@ -1,4 +1,4 @@
-package com.intelisoftconsulting.mi.spike
+package com.intelisoftconsulting.mi
 
 import android.content.Context
 import android.content.Intent
@@ -8,8 +8,7 @@ import androidx.health.connect.client.PermissionController
 
 /**
  * Shows Health Connect's permission screen for a request that came from the web app, then
- * reports what was granted. Started from the background while Chrome is in front, which Android
- * may block: finding that out is part of the spike.
+ * reports what was granted. It opens over Chrome: on the Pixel this worked on 2026-12-11.
  */
 class PermissionActivity : ComponentActivity() {
     private val ask = registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->

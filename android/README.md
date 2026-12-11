@@ -1,53 +1,38 @@
-# Health Connect spike (Phase 1)
+# Metabolic Intelligence for Android
 
-A throwaway Android app that answers the Phase 1 questions of the Health Connect plan before any
-production code is written:
+A small Android app that opens the Metabolic Intelligence web app full screen (a Trusted Web
+Activity in Chrome) and reads Health Connect for it. Phase 1 of the Health Connect plan; the spike
+it grew out of answered on 2026-12-11 that the route works.
 
-1. Does Health Connect's permission screen open for an app installed outside Google Play?
-2. What do Polar Flow and Withings actually write (codes, metadata, time zones)? This fills the
-   remaining gaps in the data dictionary.
-3. Does the web app, opened as a Trusted Web Activity (TWA), see the data already stored in
-   Chrome?
-4. Can the web app and this app talk over Chrome's postMessage channel?
-
-The app has no internet permission and never writes to Health Connect. The probe shows record
-counts, codes and metadata, never measured values.
+- **Two builds.** `prod` (`com.intelisoftconsulting.mi`, "Metabolic Intelligence") opens the site
+  root; `staging` (`com.intelisoftconsulting.mi.staging`, "MI staging") opens `/staging/`. Both
+  can be installed together. The site is set in `gradle.properties` (`miSiteOrigin`).
+- **Reads 14 Health Connect types**, read access only, no history permission (no backfill: the
+  first sync reads the 30 days before it). See `Hc.TYPES`.
+- **Sends nothing anywhere.** No INTERNET permission. Records go over Chrome's postMessage channel
+  to the web app, which stores them in its own database on the phone. The app keeps only the
+  change token and when the last sync ran (`SyncStore`).
+- **Bridge protocol v2** (`Bridge.kt`), written out at the top of the web app's
+  `src/app/shell.ts`: `sync` → `records` batches → `syncDone`, then `ack` → `acked`. The token
+  moves on only after an ack with ok.
+- **Record shape** (`RecordJson.kt`) matches `HcRecord` in the web app's
+  `src/import/sources/healthconnect.ts`, which holds the import rules.
+- **Diagnostics**: long-press the app icon › Diagnostics. Health Connect status, access, a probe
+  of the last 30 days (counts and structure, no values), the sync state, and a log.
 
 ## Build
 
-GitHub Actions builds it on every push to the `android-spike` branch
-(`.github/workflows/android-spike.yml`). The APK is an artifact of the run, and
-`android/build-report/last-build.txt` records the result and the signing certificate.
+GitHub Actions builds both on every push to `android-spike` that touches `android/`
+(`.github/workflows/android-app.yml`), signs them with the app key from the `MI_APP_*` repository
+secrets, runs the unit tests, and writes `android/build-report/last-build.txt` back to the branch.
+The APKs are the run's artifact `mi-android-<run>`.
 
-The signing key comes from four repository secrets (`MI_KEYSTORE_B64`, `MI_KEYSTORE_PASSWORD`,
-`MI_KEY_ALIAS`, `MI_KEY_PASSWORD`). The key itself is kept outside git, in `private/`. Without the
-secrets the build still works, with a one-off key that cannot pass the TWA check (test 3).
-
-The site the app opens is `miSiteOrigin` in `gradle.properties`, and the path is `miLaunchPath`
-(`/staging/`).
-
-Local build, with Android Studio or the Android SDK installed:
-
-```
-cd android
-gradle assembleDebug -PmiSiteOrigin=https://your-site
-```
+The key was made on your computer on 2026-12-11 and lives in `private/` (never committed):
+`mi-app.jks`, `mi-app-keystore.properties`, `mi-app-fingerprint-sha256.txt`, and
+`mi-app-github-secrets.txt` with the four secrets to paste into GitHub.
 
 ## The site file
 
-Chrome only trusts the app once the site names it. Upload `.well-known/assetlinks.json`
-(prepared in `release/site-root/`) to the **root** of the site, so that it is served at
-`https://your-site/.well-known/assetlinks.json` as JSON, with no redirect.
-
-## On the phone
-
-1. Install the APK (allow installs from your browser or file manager when Android asks).
-2. Open **MI spike** and tap the four buttons in order:
-   1. **Check Health Connect**: version and features.
-   2. **Grant read access**: Health Connect's own permission screen should open. Allow all.
-   3. **Probe the data**: per type, which app wrote how many records, with their codes and
-      metadata.
-   4. **Open the web app**: opens the site's `/staging/` full screen. Your staging data should be
-      there, with no address bar. Settings › This device shows **Android app: connected** once
-      the channel works.
-3. Screenshot the log after each step and send the screenshots.
+Chrome lets the app speak as the site only when the site's
+`/.well-known/assetlinks.json` lists the app and its key's SHA-256 fingerprint
+(`release/site-root/.well-known/assetlinks.json`, uploaded to the site root).

@@ -1,4 +1,4 @@
-package com.intelisoftconsulting.mi.spike
+package com.intelisoftconsulting.mi
 
 import android.content.Intent
 import android.graphics.Typeface
@@ -15,8 +15,8 @@ import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
-/** The spike's own screen: four tests and a log you can screenshot. */
-class ConsoleActivity : ComponentActivity() {
+/** Long-press the app icon › Diagnostics: the spike's checks, the sync state, and a log to screenshot. */
+class DiagnosticsActivity : ComponentActivity() {
     private lateinit var log: TextView
 
     private val contract: ActivityResultContract<Set<String>, Set<String>> =
@@ -42,13 +42,18 @@ class ConsoleActivity : ComponentActivity() {
             })
         }
         column.addView(TextView(this).apply {
-            text = "MI Health Connect spike ${BuildConfig.VERSION_NAME}\nOpens ${BuildConfig.SITE_ORIGIN}${BuildConfig.LAUNCH_PATH}"
+            text = "${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME} (protocol ${Bridge.PROTOCOL})\nOpens ${BuildConfig.SITE_ORIGIN}${BuildConfig.LAUNCH_PATH}"
             textSize = 16f
         })
-        button("1. Check Health Connect") { showStatus() }
-        button("2. Grant read access") { grant() }
-        button("3. Probe the data (last 30 days)") { probe() }
-        button("4. Open the web app") { Bridge.launch(this) }
+        button("Check Health Connect") { showStatus() }
+        button("Grant read access") { grant() }
+        button("Probe the data (last 30 days)") { probe() }
+        button("Sync state") { append(SyncStore(this).describe()) }
+        button("Forget the sync state (next sync reads 30 days again)") {
+            SyncStore(this).reset()
+            append("Sync state forgotten.")
+        }
+        button("Open the web app") { Bridge.launch(this) }
         button("Clear the log") { log.text = "" }
         log = TextView(this).apply {
             setTextIsSelectable(true)
@@ -64,6 +69,11 @@ class ConsoleActivity : ComponentActivity() {
         showStatus()
     }
 
+    override fun onDestroy() {
+        Bridge.listener = null
+        super.onDestroy()
+    }
+
     private fun append(line: String) {
         log.append(line.trimEnd() + "\n")
     }
@@ -71,7 +81,7 @@ class ConsoleActivity : ComponentActivity() {
     private fun showStatus() {
         lifecycleScope.launch {
             try {
-                append(Hc.describe(Hc.status(this@ConsoleActivity)))
+                append(Hc.describe(Hc.status(this@DiagnosticsActivity)))
             } catch (e: Exception) {
                 append("Status failed: ${e.javaClass.simpleName}: ${e.message}")
             }
@@ -103,7 +113,7 @@ class ConsoleActivity : ComponentActivity() {
         lifecycleScope.launch {
             append("Probing…")
             try {
-                append(Hc.probe(this@ConsoleActivity, 30))
+                append(Hc.probe(this@DiagnosticsActivity, 30))
             } catch (e: Exception) {
                 append("Probe failed: ${e.javaClass.simpleName}: ${e.message}")
             }
