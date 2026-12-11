@@ -78,8 +78,8 @@ object Bridge {
     private var appContext: Context? = null
     private var session: CustomTabsSession? = null
     private var connection: CustomTabsServiceConnection? = null
-    private var verified = false
-    private var pageLoaded = false
+    private val gate = ChannelGate()
+    private var channels = 0
 
     /** Syncs whose records were sent, waiting for the web app's ack, by request id. */
     private val awaitingAck = ConcurrentHashMap<String, HcSync.Collected>()
@@ -127,8 +127,7 @@ object Bridge {
                     return
                 }
                 session = s
-                verified = false
-                pageLoaded = false
+                gate.reset()
                 val asked = s.validateRelationship(CustomTabsService.RELATION_USE_AS_ORIGIN, origin, null)
                 log("Asked Chrome to check use_as_origin for $origin: $asked")
                 open(activity, s)
@@ -151,25 +150,30 @@ object Bridge {
     }
 
     /** Asks for a message channel once the page has loaded and Chrome has confirmed the site link. */
+    /** Called only when the gate says so: once per page load. */
     private fun requestChannel() {
-        if (!verified || !pageLoaded) return
+        channels += 1
         val ok = session?.requestPostMessageChannel(origin, origin, Bundle()) ?: false
-        log("Asked for a message channel: $ok")
+        log("Asked for a message channel (#$channels since the app started): $ok")
     }
 
     private val callback = object : CustomTabsCallback() {
         override fun onNavigationEvent(navigationEvent: Int, extras: Bundle?) {
+            if (navigationEvent == CustomTabsCallback.NAVIGATION_STARTED) {
+                gate.pageStarted()
+                log("Page loading.")
+            }
             if (navigationEvent == CustomTabsCallback.NAVIGATION_FINISHED) {
-                pageLoaded = true
+                val ask = gate.pageFinished()
                 log("Page loaded.")
-                requestChannel()
+                if (ask) requestChannel()
             }
         }
 
         override fun onRelationshipValidationResult(relation: Int, requestedOrigin: Uri, result: Boolean, extras: Bundle?) {
-            log("use_as_origin for $requestedOrigin verified: $result")
-            verified = result
-            if (result) requestChannel()
+            val ask = gate.linkChecked(result)
+            log("use_as_origin for $requestedOrigin verified: $result${if (ask) "" else " (no new channel: one per page)"}")
+            if (ask) requestChannel()
         }
 
         override fun onMessageChannelReady(extras: Bundle?) {

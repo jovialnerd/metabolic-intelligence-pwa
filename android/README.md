@@ -17,6 +17,9 @@ it grew out of answered on 2026-12-11 that the route works.
   moves on only after an ack with ok.
 - **Record shape** (`RecordJson.kt`) matches `HcRecord` in the web app's
   `src/import/sources/healthconnect.ts`, which holds the import rules.
+- **Message channel** (`ChannelGate.kt`): asked for once per page load, after the page loads and
+  Chrome confirms the site link. Chrome confirms the link again on every channel request, so asking
+  on each confirmation looped (1.0.1 and earlier) and replaced the page's port mid-sync.
 - **Diagnostics**: long-press the app icon › Diagnostics. Health Connect status, access, a probe
   of the last 30 days (counts and structure, no values), the sync state, and a log. The log is
   also saved in the app's private storage (`bridge-log.txt`, about 256 KB at most), so it survives

@@ -22,7 +22,7 @@ android {
         minSdk = 28
         targetSdk = 35
         versionCode = runNumber
-        versionName = "1.0.1"
+        versionName = "1.0.2"
 
         buildConfigField("String", "SITE_ORIGIN", "\"$siteOrigin\"")
         val q = "\\\""
