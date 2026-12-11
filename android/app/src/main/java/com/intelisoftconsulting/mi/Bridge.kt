@@ -11,6 +11,7 @@ import androidx.browser.customtabs.CustomTabsService
 import androidx.browser.customtabs.CustomTabsServiceConnection
 import androidx.browser.customtabs.CustomTabsSession
 import androidx.browser.trusted.TrustedWebActivityIntentBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +20,9 @@ import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import java.time.Instant
+import java.io.File
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -37,8 +41,38 @@ object Bridge {
     const val PROTOCOL = 2
     private val OPS = listOf("ping", "status", "requestPermissions", "sync", "ack")
 
-    /** Lines for the diagnostics screen. */
+    /** Lines for the diagnostics screen while it is open. */
     var listener: ((String) -> Unit)? = null
+
+    /**
+     * The log is also saved in the app's private storage, so Diagnostics shows what happened even after
+     * Android ended the app. It holds message types, ids and counts, never the readings themselves.
+     */
+    private const val LOG_FILE = "bridge-log.txt"
+    private const val LOG_MAX_BYTES = 256 * 1024L
+    private const val LOG_KEEP_LINES = 1500
+    private val clock = DateTimeFormatter.ofPattern("MM-dd HH:mm:ss")
+
+    /** The last saved lines, oldest first. */
+    fun savedLog(context: Context, lines: Int = 300): List<String> = try {
+        File(context.filesDir, LOG_FILE).takeIf { it.exists() }?.readLines()?.takeLast(lines) ?: emptyList()
+    } catch (e: Exception) {
+        listOf("The saved log could not be read: ${e.javaClass.simpleName}")
+    }
+
+    fun clearSavedLog(context: Context) {
+        File(context.filesDir, LOG_FILE).writeText("")
+    }
+
+    private fun saveLine(context: Context, line: String) {
+        try {
+            val f = File(context.filesDir, LOG_FILE)
+            if (f.length() > LOG_MAX_BYTES) f.writeText(f.readLines().takeLast(LOG_KEEP_LINES).joinToString("\n", postfix = "\n"))
+            f.appendText(line + "\n")
+        } catch (_: Exception) {
+            // Losing a log line must never break a sync.
+        }
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var appContext: Context? = null
@@ -53,9 +87,15 @@ object Bridge {
     private val origin: Uri get() = Uri.parse(BuildConfig.SITE_ORIGIN)
     private val launchUri: Uri get() = Uri.parse(BuildConfig.SITE_ORIGIN + BuildConfig.LAUNCH_PATH)
 
-    private fun log(line: String) {
-        listener?.invoke("[bridge] $line")
+    fun log(line: String) {
+        val stamped = "${LocalDateTime.now().format(clock)} $line"
+        appContext?.let { synchronized(this) { saveLine(it, stamped) } }
+        listener?.invoke(stamped)
     }
+
+    /** A record batch is logged by its size, so no reading ends up in the log. */
+    private fun forLog(text: String): String =
+        if (text.contains("\"op\":\"records\"")) "records batch, ${text.length} characters" else text.take(160)
 
     private fun browserPackage(context: Context): String? {
         val chrome = "com.android.chrome"
@@ -65,7 +105,10 @@ object Bridge {
 
     /** Opens the web app; false when no browser on the phone can host it. */
     fun launch(activity: Activity): Boolean {
-        appContext = activity.applicationContext
+        if (appContext == null) {
+            appContext = activity.applicationContext
+            log("App started (${BuildConfig.APPLICATION_ID} ${BuildConfig.VERSION_NAME}, process ${android.os.Process.myPid()}).")
+        }
         session?.let {
             open(activity, it)
             return true
@@ -145,11 +188,9 @@ object Bridge {
 
     private fun sendRaw(text: String): Int {
         val result = session?.postMessage(text, null) ?: CustomTabsService.RESULT_FAILURE_MESSAGING_ERROR
-        log("app → web (${if (result == CustomTabsService.RESULT_SUCCESS) "sent" else "result $result"}): ${text.take(160)}")
+        log("app → web (${if (result == CustomTabsService.RESULT_SUCCESS) "sent" else "result $result"}): ${forLog(text)}")
         return result
     }
-
-    private fun send(o: JsonObj): Int = sendRaw(o.toString())
 
     /** Sends a message, trying again after a pause when Chrome refuses it; false if it never goes. */
     private suspend fun sendWithRetry(text: String, attempts: Int = 4): Boolean {
@@ -176,10 +217,13 @@ object Bridge {
             .put("ops", OPS)
     }
 
-    private fun reply(request: JSONObject, op: String, body: JsonObj = JsonObj()): Int {
+    /** Answers a request, retrying like the batches do; a reply that never goes is logged. */
+    private suspend fun reply(request: JSONObject, op: String, body: JsonObj = JsonObj()): Boolean {
         body.put("v", request.optInt("v", 1)).put("op", op)
         if (request.has("id")) body.put("id", request.optString("id"))
-        return send(body)
+        val sent = sendWithRetry(body.toString())
+        if (!sent) log("Could not answer ${request.optString("op")} ${request.optString("id")}: Chrome refused every try.")
+        return sent
     }
 
     private suspend fun handle(message: String) {
@@ -196,9 +240,9 @@ object Bridge {
         }
         when (msg.optString("op")) {
             "ping" -> reply(msg, "pong", JsonObj().put("at", Instant.now().toString()))
-            "status" -> send(statusJson("status", if (msg.has("id")) msg.optString("id") else null))
+            "status" -> sendWithRetry(statusJson("status", if (msg.has("id")) msg.optString("id") else null).toString())
             "requestPermissions" -> {
-                val context = appContext ?: return
+                val context = appContext ?: return notReady(msg)
                 log("Opening Health Connect's permission screen.")
                 PermissionActivity.start(context) { granted ->
                     scope.launch { reply(msg, "permissions", JsonObj().put("granted", granted.map(Hc::shortName).sorted())) }
@@ -210,13 +254,22 @@ object Bridge {
         }
     }
 
-    private fun sync(msg: JSONObject) {
-        val context = appContext ?: return
+    /** The app was started without its context (should not happen); the web app still gets an answer. */
+    private suspend fun notReady(msg: JSONObject) {
+        log("Got ${msg.optString("op")} before the app was ready.")
+        reply(msg, "error", JsonObj().put("code", "notReady").put("message", "The Android app was not ready. Close it and open it again."))
+    }
+
+    private suspend fun sync(msg: JSONObject) {
+        val context = appContext ?: return notReady(msg)
         val id = msg.optString("id")
         val full = msg.optBoolean("full", false)
         scope.launch(Dispatchers.IO) {
+            val t0 = System.currentTimeMillis()
             try {
+                log("Sync $id${if (full) " (full)" else ""}: reading Health Connect…")
                 val c = HcSync.collect(context, full)
+                log("Sync $id: read ${c.records.size} records, ${c.deletedIds.size} deletions in ${System.currentTimeMillis() - t0} ms.")
                 val encoded = c.records.map { it.toString() }
                 val groups = Batches.split(encoded)
                 for ((seq, group) in groups.withIndex()) {
@@ -232,18 +285,25 @@ object Bridge {
                 sendWithRetry(JsonObj().put("v", PROTOCOL).put("op", "syncDone").put("id", id).put("count", encoded.size).put("deletedIds", c.deletedIds).toString())
                 log("Sync $id${if (full) " (full)" else ""}: ${encoded.size} records in ${groups.size} batches, ${c.deletedIds.size} deletions.")
             } catch (e: HcSync.Failure) {
+                log("Sync $id: ${e.code}: ${e.message}")
                 reply(msg, "error", JsonObj().put("code", e.code).put("message", e.message))
             } catch (e: SecurityException) {
-                reply(msg, "error", JsonObj().put("code", "noAccess").put("message", e.message))
-            } catch (e: Exception) {
-                log("Sync failed: ${e.javaClass.simpleName}: ${e.message}")
+                // Also what Health Connect says when the app reads while it is not in front.
+                log("Sync $id: refused by Health Connect: ${e.message}")
+                val code = if (e.message?.contains("background", ignoreCase = true) == true) "background" else "noAccess"
+                reply(msg, "error", JsonObj().put("code", code).put("message", e.message))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // Whatever went wrong, the web app gets an answer rather than waiting.
+                log("Sync $id failed after ${System.currentTimeMillis() - t0} ms: ${e.javaClass.simpleName}: ${e.message}")
                 reply(msg, "error", JsonObj().put("code", "readFailed").put("message", "${e.javaClass.simpleName}: ${e.message}"))
             }
         }
     }
 
-    private fun ack(msg: JSONObject) {
-        val context = appContext ?: return
+    private suspend fun ack(msg: JSONObject) {
+        val context = appContext ?: return notReady(msg)
         val c = awaitingAck.remove(msg.optString("sync"))
         var saved = false
         if (c != null && msg.optBoolean("ok", false)) {

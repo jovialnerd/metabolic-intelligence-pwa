@@ -18,7 +18,9 @@ it grew out of answered on 2026-12-11 that the route works.
 - **Record shape** (`RecordJson.kt`) matches `HcRecord` in the web app's
   `src/import/sources/healthconnect.ts`, which holds the import rules.
 - **Diagnostics**: long-press the app icon › Diagnostics. Health Connect status, access, a probe
-  of the last 30 days (counts and structure, no values), the sync state, and a log.
+  of the last 30 days (counts and structure, no values), the sync state, and a log. The log is
+  also saved in the app's private storage (`bridge-log.txt`, about 256 KB at most), so it survives
+  Android ending the app; it holds message types, ids, counts and timings, never readings.
 
 ## Build
 

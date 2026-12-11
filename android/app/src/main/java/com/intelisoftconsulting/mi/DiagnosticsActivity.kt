@@ -53,8 +53,17 @@ class DiagnosticsActivity : ComponentActivity() {
             SyncStore(this).reset()
             append("Sync state forgotten.")
         }
+        button("Show the saved log (last 300 lines)") {
+            append("— saved log —")
+            Bridge.savedLog(this).forEach(::append)
+            append("— end of saved log —")
+        }
+        button("Delete the saved log") {
+            Bridge.clearSavedLog(this)
+            append("Saved log deleted.")
+        }
         button("Open the web app") { Bridge.launch(this) }
-        button("Clear the log") { log.text = "" }
+        button("Clear this screen") { log.text = "" }
         log = TextView(this).apply {
             setTextIsSelectable(true)
             typeface = Typeface.MONOSPACE
@@ -66,6 +75,9 @@ class DiagnosticsActivity : ComponentActivity() {
             addView(column)
         })
         Bridge.listener = { line -> runOnUiThread { append(line) } }
+        append("— last 40 lines of the saved log —")
+        Bridge.savedLog(this, 40).forEach(::append)
+        append("—")
         showStatus()
     }
 
