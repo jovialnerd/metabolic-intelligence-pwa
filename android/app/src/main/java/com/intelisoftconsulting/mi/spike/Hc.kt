@@ -15,8 +15,6 @@ import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.HeightRecord
-import androidx.health.connect.client.records.InstantaneousRecord
-import androidx.health.connect.client.records.IntervalRecord
 import androidx.health.connect.client.records.LeanBodyMassRecord
 import androidx.health.connect.client.records.OxygenSaturationRecord
 import androidx.health.connect.client.records.Record
@@ -31,6 +29,7 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.reflect.KClass
 
 /** Health Connect calls for the spike. No business logic: it reports what is there. */
@@ -125,6 +124,34 @@ object Hc {
         return out
     }
 
+    /**
+     * Start (or measurement) time and its UTC offset. The library's InstantaneousRecord and
+     * IntervalRecord interfaces are internal in 1.1.0, so each type is named.
+     */
+    private fun whenOf(r: Record): Pair<Instant?, ZoneOffset?> = when (r) {
+        is ExerciseSessionRecord -> r.startTime to r.startZoneOffset
+        is SleepSessionRecord -> r.startTime to r.startZoneOffset
+        is HeartRateRecord -> r.startTime to r.startZoneOffset
+        is ActiveCaloriesBurnedRecord -> r.startTime to r.startZoneOffset
+        is TotalCaloriesBurnedRecord -> r.startTime to r.startZoneOffset
+        is DistanceRecord -> r.startTime to r.startZoneOffset
+        is SpeedRecord -> r.startTime to r.startZoneOffset
+        is StepsRecord -> r.startTime to r.startZoneOffset
+        is Vo2MaxRecord -> r.time to r.zoneOffset
+        is WeightRecord -> r.time to r.zoneOffset
+        is HeightRecord -> r.time to r.zoneOffset
+        is BodyFatRecord -> r.time to r.zoneOffset
+        is BoneMassRecord -> r.time to r.zoneOffset
+        is BodyWaterMassRecord -> r.time to r.zoneOffset
+        is LeanBodyMassRecord -> r.time to r.zoneOffset
+        is BasalMetabolicRateRecord -> r.time to r.zoneOffset
+        is BloodPressureRecord -> r.time to r.zoneOffset
+        is RestingHeartRateRecord -> r.time to r.zoneOffset
+        is HeartRateVariabilityRmssdRecord -> r.time to r.zoneOffset
+        is OxygenSaturationRecord -> r.time to r.zoneOffset
+        else -> null to null
+    }
+
     private fun histogram(values: List<Any?>): String =
         values.groupingBy { it?.toString() ?: "none" }.eachCount().entries
             .sortedByDescending { it.value }
@@ -163,12 +190,8 @@ object Hc {
                     append("    device: ").append(
                         histogram(list.map { r -> r.metadata.device?.let { "type ${it.type} ${it.manufacturer ?: "-"} ${it.model ?: "-"}" } }),
                     ).append('\n')
-                    append("    zone offset: ").append(
-                        histogram(list.map { r -> (r as? InstantaneousRecord)?.zoneOffset ?: (r as? IntervalRecord)?.startZoneOffset }),
-                    ).append('\n')
-                    append("    newest: ").append(
-                        list.maxOfOrNull { r -> (r as? InstantaneousRecord)?.time ?: (r as? IntervalRecord)?.startTime ?: Instant.EPOCH },
-                    ).append('\n')
+                    append("    zone offset: ").append(histogram(list.map { whenOf(it).second })).append('\n')
+                    append("    newest: ").append(list.maxOfOrNull { whenOf(it).first ?: Instant.EPOCH }).append('\n')
                     when (type) {
                         ExerciseSessionRecord::class -> {
                             val ex = list.filterIsInstance<ExerciseSessionRecord>()

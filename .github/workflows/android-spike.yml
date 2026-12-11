@@ -59,7 +59,7 @@ jobs:
         working-directory: android
         run: |
           set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log
+          gradle assembleDebug --no-daemon 2>&1 | tee ../build.log
 
       - name: Certificate fingerprint
         run: |
@@ -87,8 +87,16 @@ jobs:
             echo
             if [ -f fingerprint.txt ]; then cat fingerprint.txt; fi
             echo
-            echo "--- last 200 lines of the build log ---"
-            if [ -f build.log ]; then tail -n 200 build.log | sed -e 's/\x1b\[[0-9;]*m//g'; fi
+            if [ -f build.log ]; then
+              echo "--- compiler errors and warnings ---"
+              grep -E '^(e|w): ' build.log | sed -e 's#file:///home/runner/work/[^ ]*/android/##' | head -n 80 || true
+              echo
+              echo "--- what went wrong ---"
+              sed -n '/What went wrong/,/Try:/p' build.log | head -n 40
+              echo
+              echo "--- last 60 lines of the build log ---"
+              tail -n 60 build.log | sed -e 's/\x1b\[[0-9;]*m//g'
+            fi
           } > android/build-report/last-build.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
