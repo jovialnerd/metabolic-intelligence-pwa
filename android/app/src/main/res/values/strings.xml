@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MI spike</string>
+    <string name="rationale">This test app belongs to the Metabolic Intelligence web app. It reads the Health Connect data types you allow, only to check what the web app can import. The data stays on this phone: the app has no internet permission, keeps nothing after it closes, and never writes to Health Connect. You can remove its access at any time in Health Connect.</string>
+</resources>
