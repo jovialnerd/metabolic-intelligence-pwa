@@ -1,12 +1,12 @@
-run: 2 https://github.com/jovialnerd/metabolic-intelligence-pwa/actions/runs/48804964314
-commit: 33b9d29bd0f72122942f769a2a56503c66dbba4a
+run: 3 https://github.com/jovialnerd/metabolic-intelligence-pwa/actions/runs/48821870427
+commit: 65b4726c475f4cb9bce5274e30a743b06e7a8591
 result: success
-signing: one-off debug key (no secrets set): the TWA check cannot pass with this APK
+signing: spike key from the repository secrets
 
-V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
-V2 Signer: certificate SHA-256 digest: 91f17a48785fa2f7db802aa5b077c02a6e7ec929ab9e61cfc0ef4b6f4118a92c
-V2 Signer: certificate SHA-1 digest: 34010021ca569675e0c8f2cd9a189d31ee616cc0
-V2 Signer: certificate MD5 digest: c5afab654e2ca5c4d2b94b69cb410632
+V2 Signer: certificate DN: CN=Metabolic Intelligence Health Connect spike, O=Intelisoft
+V2 Signer: certificate SHA-256 digest: 4aa07d1a4ad90b981c3eb96426b1697d9892077e4273ca0f8269c7cc363befef
+V2 Signer: certificate SHA-1 digest: 87a639da0fa9726b1318555b56289fc00c4a4b22
+V2 Signer: certificate MD5 digest: 302f134e12bccf61d40dc7ce636f17bb
 
 --- compiler errors and warnings ---
 
@@ -57,19 +57,19 @@ Daemon will be stopped at the end of the build
 > Task :app:dexBuilderDebug
 > Task :app:mergeDebugGlobalSynthetics
 > Task :app:processDebugJavaRes
-> Task :app:mergeLibDexDebug
 > Task :app:mergeDebugJniLibFolders
+> Task :app:mergeLibDexDebug
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugNativeLibs NO-SOURCE
 > Task :app:stripDebugDebugSymbols NO-SOURCE
-> Task :app:mergeDebugJavaResource
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
+> Task :app:mergeDebugJavaResource
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797000074614.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797005437239.json
 
-BUILD SUCCESSFUL in 1m 40s
+BUILD SUCCESSFUL in 1m 57s
 37 actionable tasks: 37 executed
