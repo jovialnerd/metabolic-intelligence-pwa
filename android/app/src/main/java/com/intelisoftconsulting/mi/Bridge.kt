@@ -41,6 +41,9 @@ object Bridge {
     const val PROTOCOL = 2
     private val OPS = listOf("ping", "status", "requestPermissions", "sync", "ack")
 
+    /** What this app adds to records: from 1.0.3 each workout carries its heart-rate curve (HrCurve). */
+    private val FEATURES = listOf("hrCurve")
+
     /** Lines for the diagnostics screen while it is open. */
     var listener: ((String) -> Unit)? = null
 
@@ -219,6 +222,7 @@ object Bridge {
             .put("granted", s.granted.map(Hc::shortName).sorted())
             .put("asked", Hc.PERMISSIONS.size)
             .put("ops", OPS)
+            .put("features", FEATURES)
     }
 
     /** Answers a request, retrying like the batches do; a reply that never goes is logged. */

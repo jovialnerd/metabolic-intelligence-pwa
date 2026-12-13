@@ -14,6 +14,7 @@ import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ChangesTokenRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Duration
 import java.time.Instant
@@ -88,7 +89,8 @@ object HcSync {
         val out = ArrayList<JsonObj>()
         for (r in upserts) {
             val totals = if (r is ExerciseSessionRecord) totalsFor(client, r, types) else null
-            RecordJson.from(r, totals)?.let { out += it }
+            val curve = if (r is ExerciseSessionRecord) curveFor(client, r, types) else null
+            RecordJson.from(r, totals, curve)?.let { out += it }
         }
         return Collected(out, deleted, token, typesKey, startedAt, windowStart)
     }
@@ -96,6 +98,36 @@ object HcSync {
     private suspend fun readSince(client: HealthConnectClient, types: List<KClass<out Record>>, since: Instant, into: MutableList<Record>) {
         for (t in types) {
             if (t in Hc.SEND_TYPES) into += Hc.readAll(client, t, since)
+        }
+    }
+
+    /**
+     * The workout's heart-rate curve (HrCurve), from the heart-rate series that the app which wrote
+     * the workout wrote over its window. Null without heart-rate access, without samples, or when
+     * the read fails; the workout still goes.
+     */
+    private suspend fun curveFor(client: HealthConnectClient, s: ExerciseSessionRecord, types: List<KClass<out Record>>): List<Int>? {
+        if (HeartRateRecord::class !in types) return null
+        return try {
+            val samples = ArrayList<Pair<Long, Long>>()
+            var page: String? = null
+            var pages = 0
+            do {
+                val res = client.readRecords(
+                    ReadRecordsRequest(
+                        HeartRateRecord::class,
+                        timeRangeFilter = TimeRangeFilter.between(s.startTime, s.endTime),
+                        dataOriginFilter = setOf(s.metadata.dataOrigin),
+                        pageSize = 1000,
+                        pageToken = page,
+                    ),
+                )
+                for (r in res.records) for (x in r.samples) samples += x.time.toEpochMilli() to x.beatsPerMinute
+                page = res.pageToken
+            } while (page != null && ++pages < 50)
+            HrCurve.of(s.startTime.toEpochMilli(), s.endTime.toEpochMilli(), samples)
+        } catch (e: Exception) {
+            null
         }
     }
 

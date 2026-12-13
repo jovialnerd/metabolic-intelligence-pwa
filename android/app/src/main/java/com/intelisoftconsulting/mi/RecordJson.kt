@@ -34,8 +34,8 @@ object RecordJson {
     /** A heart-rate record with more samples than this is a workout's series, sent as its totals instead. */
     private const val SPOT_SAMPLES = 10
 
-    /** The record to send, or null when it does not go to the web app. */
-    fun from(r: Record, totals: Totals?): JsonObj? {
+    /** The record to send, or null when it does not go to the web app. [curve]: a workout's HrCurve. */
+    fun from(r: Record, totals: Totals?, curve: List<Int>? = null): JsonObj? {
         val o = base(r)
         when (r) {
             is ExerciseSessionRecord -> {
@@ -52,6 +52,7 @@ object RecordJson {
                         .put("totalKcal", totals.totalKcal)
                         .put("distanceM", totals.distanceM)
                 }
+                if (curve != null) o.put("hrCurve", HrCurve.json(curve))
             }
             is SleepSessionRecord -> {
                 o.put("type", "SleepSession")
