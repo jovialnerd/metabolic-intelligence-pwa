@@ -7,25 +7,27 @@ import { formatDay, isUndated } from '../markers/dates';
 import { useMarkerRows, useProfile } from '../markers/data';
 import { kcalCheck, usualDiet } from '../markers/diet';
 import { latestByMetric } from '../markers/latest';
-import { saveProfile, type Profile as ProfileT } from '../markers/profile';
+import { readingParts } from '../markers/reading';
+import { ageOn, saveProfile, type Profile as ProfileT } from '../markers/profile';
+import { BODY_HIDDEN_TEXT, bodyHidden } from '../today/weight-energy';
 import { DEXA_DEFS, DIET_DEFS } from '../metrics/labs';
 import { metric } from '../metrics/registry';
 import { activeStack } from '../stack/active';
-import { localDay } from './CheckIn';
+import { localDay } from '../ui/day';
 import { EntryForm } from './EntryForm';
 import { useStackRows } from './Stack';
 
-const BODY = ['weight', 'fat_pct', 'visceral_fat', 'muscle_mass', 'bone_mass', 'pwv', 'bp_systolic', 'bp_diastolic'];
+const BODY = ['weight', 'fat_pct', 'visceral_fat', 'muscle_mass', 'fat_free_mass', 'bone_mass', 'pwv', 'bp_systolic', 'bp_diastolic'];
 
 export function Profile({ part }: { part: string }) {
   const rows = useMarkerRows();
   const latest = latestByMetric(rows ?? []);
   if (part === 'body')
-    return <EntryForm title="New body reading" intro="Type the latest reading from the Withings app. A later export of the same day is matched to it." back={['Profile', '#/markers/profile']} source="withings" sourceLabel="Withings (typed)" dateLabel="Date" sections={[{ id: 'body', label: 'Body', fields: BODY }]} csv={['Withings export', '#/markers/import']} latest={latest} />;
+    return <EntryForm key="body" title="New body reading" intro="Type the latest reading from the Withings app. A later export of the same day is matched to it." back={['Profile', '#/markers/profile']} source="withings" sourceLabel="Withings (typed)" dateLabel="Date" sections={[{ id: 'body', label: 'Body', fields: BODY }]} csv={['Withings export', '#/markers/import']} latest={latest} />;
   if (part === 'dexa')
-    return <EntryForm title="New DEXA scan" intro="Copy from the clinic report. A real scan replaces the dashboard’s estimates as current." back={['Profile', '#/markers/profile']} source="dexa" sourceLabel="DEXA (typed)" dateLabel="Scan date" sections={[{ id: 'dexa', label: 'DEXA', fields: DEXA_DEFS.map((d) => d.id) }]} csv={['dexa.csv', '#/markers/import']} latest={latest} />;
+    return <EntryForm key="dexa" title="New DEXA scan" intro="Copy from the clinic report, height included (ALMI is lean mass ÷ height²). A real scan replaces the dashboard’s estimates as current." back={['Profile', '#/markers/profile']} source="dexa" sourceLabel="DEXA (typed)" dateLabel="Scan date" sections={[{ id: 'dexa', label: 'DEXA', fields: [...DEXA_DEFS.map((d) => d.id), 'height'] }]} csv={['dexa.csv', '#/markers/import']} latest={latest} />;
   if (part === 'diet')
-    return <EntryForm title="Usual diet" intro="Daily averages of food only, for example from a 7-day food log. Supplements are counted from the Stack." back={['Profile', '#/markers/profile']} source="diet" sourceLabel="Usual diet (typed)" dateLabel="Averages up to" sections={[{ id: 'diet', label: 'Diet', fields: DIET_DEFS.map((d) => d.id) }]} csv={['nutrition.csv', '#/markers/import']} latest={latest} />;
+    return <EntryForm key="diet" title="Usual diet" intro="Daily averages of food only, for example from a 7-day food log. Supplements are counted from the Stack." back={['Profile', '#/markers/profile']} source="diet" sourceLabel="Usual diet (typed)" dateLabel="Averages up to" sections={[{ id: 'diet', label: 'Diet', fields: DIET_DEFS.map((d) => d.id) }]} csv={['nutrition.csv', '#/markers/import']} latest={latest} />;
   return <ProfileHome />;
 }
 
@@ -34,7 +36,7 @@ function Stat({ id, latest, label }: { id: string; latest: ReturnType<typeof lat
   const m = metric(id);
   return (
     <div class={r?.estimate ? 'stat--est' : ''}>
-      <b>{r ? Number(r.value.toFixed(Math.min(m.decimals, 1))) : '—'}</b>
+      <b>{r ? readingParts(id, r.value).value : '—'}</b>
       <span>{label ?? `${m.label}${m.unit !== 'index' ? ` ${m.unit}` : ''}`}</span>
     </div>
   );
@@ -63,6 +65,8 @@ function ProfileHome() {
   const almi = alm && height ? alm.value / (height.value * height.value) : null;
   const dexaEstimates = [...latest.values()].some((r) => r.metric.startsWith('dexa_') && r.estimate);
   const bodyDate = weight ? formatDay(weight.date) : null;
+  // 1.10.0-alpha.40: under 18, or while weight and energy drop together, weight, body composition and calories stay off.
+  const hidden = bodyHidden(rows, localDay(), ageOn(profile, localDay()));
   const basis =
     diet.basis === 'days' ? `average of ${diet.days} day${diet.days === 1 ? '' : 's'} to ${formatDay(diet.last!)}` : diet.basis === 'entered' ? (diet.source === 'dashboard' ? 'from your BioAge dashboard, undated' : `entered ${formatDay(diet.last!)}`) : 'nothing entered yet';
 
@@ -118,30 +122,30 @@ function ProfileHome() {
       </section>
 
       <section class="card">
-        <div class="card__head"><b class="eyebrow">Body · Withings, Polar</b><span class="tier-label tier-label--F">F home</span></div>
+        <div class="card__head"><b class="eyebrow">Body</b><span class="tier-label tier-label--F">F home</span></div>
         <div class="stats">
-          <Stat id="weight" latest={latest} label="weight kg" />
-          <Stat id="fat_pct" latest={latest} label="% body fat" />
-          <Stat id="visceral_fat" latest={latest} label="visceral" />
-          <Stat id="muscle_mass" latest={latest} label="muscle kg" />
+          {!hidden && <Stat id="weight" latest={latest} label="weight kg" />}
+          {!hidden && <Stat id="fat_pct" latest={latest} label="% body fat" />}
+          {!hidden && <Stat id="visceral_fat" latest={latest} label="visceral" />}
+          {!hidden && <Stat id="muscle_mass" latest={latest} label="muscle kg" />}
           <Stat id="pwv" latest={latest} label="PWV m/s" />
           <div><b>{latest.get('bp_systolic') ? `${Math.round(latest.get('bp_systolic')!.value)}/${Math.round(latest.get('bp_diastolic')?.value ?? NaN) || '—'}` : '—'}</b><span>BP</span></div>
           <Stat id="hr_night" latest={latest} label="night HR" />
           <Stat id="vo2max_fitness_test" latest={latest} label="VO₂max" />
         </div>
-        <p class="small">{bodyDate ? `Weight ${bodyDate}.` : 'No weigh-in yet.'} <a href="#/markers/profile/body">New reading</a></p>
+        <p class="small">{hidden ? <span data-testid="profile-body-hidden">{BODY_HIDDEN_TEXT[hidden]}</span> : bodyDate ? `Weight ${bodyDate}.` : 'No weigh-in yet.'} <a href="#/markers/profile/body">New reading</a></p>
       </section>
 
       <section class="card" data-testid="diet">
-        <div class="card__head"><b class="eyebrow">Usual diet · daily average</b><span class="small">feeds Stack totals</span></div>
+        <div class="card__head"><b class="eyebrow">Usual Diet · Daily Average</b><span class="small">feeds Stack totals</span></div>
         <div class="stats">
           {(['diet_protein', 'diet_carbs', 'diet_fat', 'diet_fibre'] as const).map((id) => (
             <div key={id}><b>{diet.values[id] !== undefined ? `${Math.round(diet.values[id]!)} g` : '—'}</b><span>{metric(id).label.toLowerCase()}</span></div>
           ))}
         </div>
-        <p class="small">{basis}{diet.values.diet_kcal !== undefined ? ` · ${Math.round(diet.values.diet_kcal)} kcal entered` : ''}</p>
-        {protein !== undefined && weight && <p class="small ink">Protein {(protein / weight.value).toFixed(2)} g per kg body weight ({Number(weight.value.toFixed(1))} kg).</p>}
-        {check && (
+        <p class="small">{basis}{!hidden && diet.values.diet_kcal !== undefined ? ` · ${Math.round(diet.values.diet_kcal)} kcal entered` : ''}</p>
+        {!hidden && protein !== undefined && weight && <p class="small ink">Protein {(protein / weight.value).toFixed(2)} g per kg body weight ({Number(weight.value.toFixed(1))} kg).</p>}
+        {!hidden && check && (
           <p class="alertbox" data-testid="kcal-check">
             <b>Check:</b> these macros make about {Math.round(check.fromMacros).toLocaleString()} kcal (4 per g of protein and carbohydrate, 9 per g of fat), not the {Math.round(check.entered).toLocaleString()} entered.
           </p>
@@ -158,8 +162,8 @@ function ProfileHome() {
         <div class="stats">
           <Stat id="dexa_bmd_spine" latest={latest} label="spine BMD g/cm²" />
           <Stat id="dexa_t_score" latest={latest} label="T-score" />
-          <div class={alm?.estimate ? 'stat--est' : ''}><b>{almi !== null ? almi.toFixed(2) : '—'}</b><span>ALMI kg/m²</span></div>
-          <Stat id="dexa_vat" latest={latest} label="VAT kg" />
+          {!hidden && <div class={alm?.estimate ? 'stat--est' : ''}><b>{almi !== null ? almi.toFixed(2) : '—'}</b><span>ALMI kg/m²</span></div>}
+          {!hidden && <Stat id="dexa_vat" latest={latest} label="VAT kg" />}
         </div>
         <p class="small">{dexaEstimates ? 'Grey values were estimated from the body scan. Enter a real scan to replace them.' : latest.get('dexa_t_score') ? `Scan ${formatDay(latest.get('dexa_t_score')!.date)}.` : 'No scan yet.'} <a href="#/markers/profile/dexa">New scan</a></p>
       </section>
@@ -167,7 +171,7 @@ function ProfileHome() {
       <section class="card">
         <div class="rows">
           <a class="row link" href="#/stack/audit">Supplement doses → Protocol audit ›</a>
-          <a class="row link" href="#/markers">Lab values → Markers ›</a>
+          <a class="row link" href="#/markers/values">Lab values → Map › Your Values ›</a>
           {[...latest.values()].some((r) => isUndated(r.date)) && <span class="row small">Values marked undated came from your BioAge dashboard; a dated value replaces each as current.</span>}
         </div>
       </section>

@@ -1,0 +1,33 @@
+/*
+ * The first days (design boards 72–78, 1.10.0-alpha.31): the blueprint, My Focus's first-week cards, a capacity's
+ * map and the check-in's quick test. Loaded with those screens, not at start. The profile accent and the hero card
+ * live in hero.css (1.10.0-alpha.46), which every screen that shows them loads itself.
+ */
+
+/* the blueprint (board 75) */
+.uxbp { display: flex; flex-direction: column; gap: 14px; }
+.uxbp > .eyebrow { margin: 0; }
+.uxbp__h { margin: 0; font-family: var(--font-head); font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.01em; outline: none; }
+.uxbp__lead { margin: 0; font-size: 16px; line-height: 23px; color: var(--muted); }
+.uxbp .card.fcard { gap: 0; }
+.uxbp__row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+.uxbp__row:first-child { border-top: 0; padding-top: 2px; }
+.uxbp__row b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.uxbp__row .small { display: block; }
+.uxbp__ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--icon-bg); }
+.uxbridge { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--pa-tint); color: var(--pa-ink); font-size: 16px; line-height: 22px; font-weight: 700; text-align: center; }
+.uxbp .linkbtn { align-self: center; min-height: 44px; }
+
+/* the first week's cards (board 76) */
+.uxdots { display: flex; flex-direction: column; gap: 6px; }
+.uxdots .track { margin: 0 7px; }
+
+/* the check-in's quick test and yesterday (board 78) */
+.card.uxnew { border: 1.5px solid var(--gold); }
+.uxgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; }
+.uxgrid--1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.uxgrid input { width: 100%; font-weight: 700; }
+.card .uxbest { margin-top: 10px; }
+.card .uxbest b { color: var(--ink); }
+.chip.uxlink { text-decoration: none; }
+.dayone { display: contents; }

@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kitchen.schema.json",
+  "title": "Kitchen pack: cooking and buying (workbook v05 on)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pack",
+    "source",
+    "counts",
+    "chosen",
+    "cooking",
+    "preparations",
+    "sourcing",
+    "organic"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "pack": {
+      "type": "string",
+      "pattern": "^v\\d+$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "workbook",
+        "sha256"
+      ]
+    },
+    "counts": {
+      "type": "object"
+    },
+    "chosen": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "cooking": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "preparation",
+          "choosable",
+          "times"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^I\\d+$"
+          },
+          "preparation": {
+            "type": "string"
+          },
+          "choosable": {
+            "type": "boolean"
+          },
+          "times": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "acrylamide": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "acrylTested": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "grill": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heat": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nutrients": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "how": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "preparations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "preparation",
+            "values"
+          ],
+          "properties": {
+            "preparation": {
+              "type": "string"
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "sourcing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "risk",
+          "priority",
+          "organic"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^I\\d+$"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "found": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "buy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cut": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "test": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low",
+              "—"
+            ]
+          },
+          "organic": {
+            "enum": [
+              "High",
+              "Medium",
+              "Low",
+              "Not relevant",
+              "—"
+            ]
+          },
+          "why": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "organic": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "text"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

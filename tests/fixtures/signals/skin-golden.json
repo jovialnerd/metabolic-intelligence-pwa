@@ -1,0 +1,97 @@
+{
+ "workbook": "MetabolicMarkers_Nutrients_SuperFoods_Supplements_v05.xlsx",
+ "example": "Example C: age 52, raised blood sugar and blood pressure",
+ "cases": [
+  {
+   "age": 52,
+   "value": 2.4,
+   "word": "Above usual",
+   "usual": "1.64 to 2.36 AU (average 2.00)",
+   "stage4": "Watch"
+  },
+  {
+   "age": 52,
+   "value": 2.1,
+   "word": "Usual for age",
+   "usual": "1.64 to 2.36 AU (average 2.00)",
+   "stage4": "Good"
+  },
+  {
+   "age": 52,
+   "value": 3.2,
+   "word": "Well above usual",
+   "usual": "1.64 to 2.36 AU (average 2.00)",
+   "stage4": "Watch"
+  },
+  {
+   "age": 52,
+   "value": 1.5,
+   "word": "Below usual",
+   "usual": "1.64 to 2.36 AU (average 2.00)",
+   "stage4": "Good"
+  },
+  {
+   "age": 52,
+   "value": 2.36,
+   "word": "Usual for age",
+   "usual": "1.64 to 2.36 AU (average 2.00)",
+   "stage4": "Good"
+  },
+  {
+   "age": 18,
+   "value": 1.2,
+   "word": "Usual for age",
+   "usual": "1.09 to 1.63 AU (average 1.36)",
+   "stage4": "Good"
+  },
+  {
+   "age": 30,
+   "value": 2.2,
+   "word": "Well above usual",
+   "usual": "1.31 to 1.85 AU (average 1.58)",
+   "stage4": "Watch"
+  },
+  {
+   "age": 41,
+   "value": 1.0,
+   "word": "Below usual",
+   "usual": "1.48 to 2.10 AU (average 1.79)",
+   "stage4": "Good"
+  },
+  {
+   "age": 61,
+   "value": 2.9,
+   "word": "Above usual",
+   "usual": "1.77 to 2.57 AU (average 2.17)",
+   "stage4": "Watch"
+  },
+  {
+   "age": 70,
+   "value": 3.5,
+   "word": "Well above usual",
+   "usual": "1.94 to 2.74 AU (average 2.34)",
+   "stage4": "Watch"
+  },
+  {
+   "age": 17,
+   "value": 1.3,
+   "word": "Track only",
+   "usual": "No rating at this age. For orientation: the study for this age found 1.14 AU on average (spread 0.14)",
+   "stage4": "Track only"
+  },
+  {
+   "age": 71,
+   "value": 2.5,
+   "word": "Track only",
+   "usual": "No rating at this age. For orientation: the study for this age found 2.40 AU on average (spread 0.49)",
+   "stage4": "Track only"
+  },
+  {
+   "age": 85,
+   "value": 3.0,
+   "word": "Track only",
+   "usual": "No rating at this age. For orientation: the study for this age found 2.81 AU on average (spread 0.73)",
+   "stage4": "Track only"
+  }
+ ]
+}

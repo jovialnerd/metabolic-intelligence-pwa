@@ -1,0 +1,1368 @@
+{
+  "_about": "How tools/build-foods.mjs reads each row of MetabolicMarkers_and_Nutrients_vNN.xlsx. Keyed by the row's reason (column G, 'Category'); an override keyed 'categoryId:food' (column H) wins. kind: nutrient = graded by the amount per serving against the FDA Daily Value (21 CFR 101.54: 20% or more is high, 10-19% a source) or, with no Daily Value, against the daily amount of an EU claim (ref); low = graded against the FDA 'low sodium' line; amount = shown with no grade; claim = an authorised EU health claim on the food itself; trial = a human trial or meta-analysis of the food; lab = the reason rests on laboratory studies; notindata = the reason names a nutrient the workbook does not give; unsupported = the workbook gives no source and the app grades nothing. show: the nutrients printed (pack nutrient ids; epa_dha is EPA + DHA). pack: data-pack ingredients graded for the same category, whose grade the app shows. why: the plain reason the app prints.",
+  "sources": {
+    "fda-dv": {
+      "cite": "FDA 21 CFR 101.9",
+      "label": "FDA Daily Values, 21 CFR 101.9",
+      "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9"
+    },
+    "fda-claims": {
+      "cite": "FDA 21 CFR 101.54",
+      "label": "FDA nutrient content claims (high, good source), 21 CFR 101.54",
+      "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.54"
+    },
+    "fda-sodium": {
+      "cite": "FDA 21 CFR 101.61",
+      "label": "FDA 'low sodium': 140 mg or less per serving, 21 CFR 101.61",
+      "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-D/section-101.61"
+    },
+    "eu432": {
+      "cite": "EU 432/2012",
+      "label": "EU list of permitted health claims, Regulation (EU) No 432/2012 (consolidated)",
+      "url": "https://eur-lex.europa.eu/eli/reg/2012/432"
+    },
+    "efsa-cocoa": {
+      "cite": "EFSA 2012",
+      "label": "EFSA 2012: 200 mg cocoa flavanols a day maintain endothelium-dependent vasodilation",
+      "url": "https://doi.org/10.2903/j.efsa.2012.2809"
+    },
+    "wastyk2021": {
+      "cite": "Wastyk 2021",
+      "label": "Wastyk 2021, Cell: fermented-food diet, 17 weeks, 18 adults per arm",
+      "url": "https://doi.org/10.1016/j.cell.2021.06.019"
+    },
+    "walnut2018": {
+      "cite": "Guasch-Ferré 2018",
+      "label": "Guasch-Ferré 2018, AJCN: 26 walnut trials, 1,059 people",
+      "url": "https://doi.org/10.1093/ajcn/nqy091"
+    },
+    "siervo2013": {
+      "cite": "Siervo 2013",
+      "label": "Siervo 2013, J Nutr: 16 nitrate and beetroot-juice trials, 254 adults",
+      "url": "https://doi.org/10.3945/jn.112.170233"
+    }
+  },
+  "refs": {
+    "epa_dha": {
+      "amount": 0.25,
+      "unit": "g",
+      "source": "eu432",
+      "text": "250 mg a day in the EU heart-function claim"
+    },
+    "epa_dha_tg": {
+      "amount": 2,
+      "unit": "g",
+      "source": "eu432",
+      "text": "2 g a day in the EU triglyceride claim"
+    },
+    "dha": {
+      "amount": 0.25,
+      "unit": "g",
+      "source": "eu432",
+      "text": "250 mg a day in the EU brain and vision claims"
+    },
+    "ala": {
+      "amount": 2,
+      "unit": "g",
+      "source": "eu432",
+      "text": "2 g a day in the EU cholesterol claim"
+    }
+  },
+  "labels": {
+    "Goat's milk": {
+      "kind": "nutrient",
+      "show": [
+        "calcium",
+        "protein"
+      ],
+      "why": "Milk protein and calcium; the workbook gives no energy-metabolism reason."
+    },
+    "Zinc-rich": {
+      "kind": "nutrient",
+      "show": [
+        "zinc"
+      ],
+      "why": "Zinc contributes to normal macronutrient metabolism (EU claim).",
+      "source": "eu432"
+    },
+    "Whole grains": {
+      "kind": "nutrient",
+      "show": [
+        "fibre",
+        "magnesium"
+      ],
+      "why": "Fibre, and magnesium, which contributes to normal energy-yielding metabolism (EU claim).",
+      "source": "eu432"
+    },
+    "Quick carbs": {
+      "kind": "amount",
+      "show": [
+        "carbohydrate"
+      ],
+      "why": "Fast carbohydrate for training fuel."
+    },
+    "Omega-3s": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "why": "EPA and DHA contribute to normal heart function (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "GLP-1 support": {
+      "kind": "nutrient",
+      "show": [
+        "fibre"
+      ],
+      "why": "Fibre. The workbook lists it for GLP-1; the app grades the fibre only."
+    },
+    "Anti-inflammatory": {
+      "kind": "lab",
+      "why": "Listed for plant compounds studied in the laboratory; the app grades no effect on inflammation markers."
+    },
+    "Yogurt": {
+      "kind": "trial",
+      "evidence": [
+        "wastyk2021"
+      ],
+      "why": "Fermented foods: in a 17-week trial a high-fermented-food diet raised gut-microbe diversity and lowered inflammatory markers."
+    },
+    "Kefir": {
+      "kind": "trial",
+      "evidence": [
+        "wastyk2021"
+      ],
+      "why": "Fermented foods: in a 17-week trial a high-fermented-food diet raised gut-microbe diversity and lowered inflammatory markers."
+    },
+    "Sauerkraut": {
+      "kind": "trial",
+      "evidence": [
+        "wastyk2021"
+      ],
+      "show": [
+        "sodium"
+      ],
+      "why": "Fermented foods: in a 17-week trial a high-fermented-food diet raised gut-microbe diversity and lowered inflammatory markers."
+    },
+    "Kimchi": {
+      "kind": "trial",
+      "evidence": [
+        "wastyk2021"
+      ],
+      "show": [
+        "sodium"
+      ],
+      "why": "Fermented foods: in a 17-week trial a high-fermented-food diet raised gut-microbe diversity and lowered inflammatory markers."
+    },
+    "Veggies": {
+      "kind": "nutrient",
+      "show": [
+        "fibre"
+      ],
+      "why": "Fibre for the gut microbes; the app grades the fibre amount."
+    },
+    "Nuts": {
+      "kind": "lab",
+      "why": "Listed for plant compounds studied in the laboratory."
+    },
+    "Calcium": {
+      "kind": "nutrient",
+      "show": [
+        "calcium"
+      ],
+      "why": "Calcium is needed for the maintenance of normal bones (EU claim).",
+      "source": "eu432"
+    },
+    "Lean proteins": {
+      "kind": "nutrient",
+      "show": [
+        "protein"
+      ],
+      "why": "Protein contributes to the maintenance of muscle mass and normal bones (EU claim).",
+      "source": "eu432"
+    },
+    "Magnesium/Potassium": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium",
+        "potassium"
+      ],
+      "why": "Magnesium and potassium contribute to normal muscle function (EU claim).",
+      "source": "eu432"
+    },
+    "Drainage": {
+      "kind": "unsupported",
+      "show": [
+        "vitamin_c"
+      ],
+      "why": "Listed for lymph drainage; the workbook gives no source, so the app does not grade it."
+    },
+    "Fish": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "why": "EPA and DHA contribute to normal heart function (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Low-salt": {
+      "kind": "low",
+      "show": [
+        "sodium"
+      ],
+      "why": "Very little sodium per serving."
+    },
+    "B-vitamin-rich": {
+      "kind": "notindata",
+      "notInData": [
+        "folate"
+      ],
+      "why": "Listed for folate, which the workbook does not give."
+    },
+    "Fatty fish": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "why": "EPA and DHA contribute to normal heart function (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Berries": {
+      "kind": "lab",
+      "why": "Listed for berry polyphenols studied in the laboratory."
+    },
+    "Nuts/seeds": {
+      "kind": "amount",
+      "show": [
+        "ala"
+      ],
+      "why": "Plant omega-3 (ALA)."
+    },
+    "Greens": {
+      "kind": "lab",
+      "why": "Listed for plant compounds studied in the laboratory."
+    },
+    "Inulin/prebiotics": {
+      "kind": "nutrient",
+      "show": [
+        "fibre"
+      ],
+      "notInData": [
+        "inulin"
+      ],
+      "why": "Inulin-type fibre; the workbook gives total fibre only."
+    },
+    "Low-carb options": {
+      "kind": "amount",
+      "show": [
+        "carbohydrate"
+      ],
+      "why": "Listed as low in carbohydrate; the workbook gives no reason tied to this category."
+    },
+    "Amino/fatty acids": {
+      "kind": "nutrient",
+      "show": [
+        "protein"
+      ],
+      "why": "Protein and fats feed the amino-acid and fatty-acid profile this category measures."
+    },
+    "Iron/Folate-rich": {
+      "kind": "nutrient",
+      "show": [
+        "iron"
+      ],
+      "notInData": [
+        "folate"
+      ],
+      "why": "Iron contributes to normal formation of red blood cells (EU claim); folate is not in the workbook.",
+      "source": "eu432"
+    },
+    "Iron/Zinc-rich": {
+      "kind": "nutrient",
+      "show": [
+        "iron",
+        "zinc"
+      ],
+      "why": "Iron contributes to normal formation of red blood cells (EU claim).",
+      "source": "eu432"
+    },
+    "Magnesium/Zinc-rich": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium",
+        "zinc"
+      ],
+      "why": "Magnesium and zinc, two of the minerals this category measures."
+    },
+    "B12/Iron-rich": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_b12",
+        "iron"
+      ],
+      "why": "Vitamin B12 and iron contribute to normal red blood cell formation (EU claims).",
+      "source": "eu432"
+    },
+    "B12/Zinc-rich": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_b12",
+        "zinc"
+      ],
+      "why": "Vitamin B12 and zinc, two of the nutrients this category measures."
+    },
+    "Omega-3/Triglyceride": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha_tg",
+      "why": "EPA and DHA contribute to the maintenance of normal blood triglycerides (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "LDL-lowering": {
+      "kind": "claim",
+      "show": [
+        "fibre"
+      ],
+      "notInData": [
+        "beta_glucan"
+      ],
+      "evidence": [
+        "eu432"
+      ],
+      "why": "Oat beta-glucan contributes to normal blood cholesterol at 3 g a day (EU claim); the workbook gives total fibre, not beta-glucan."
+    },
+    "HDL-supportive": {
+      "kind": "amount",
+      "show": [
+        "monounsaturated_fat"
+      ],
+      "why": "Monounsaturated fat; replacing saturated fat with unsaturated fat maintains normal blood cholesterol (EU claim).",
+      "source": "eu432"
+    },
+    "Lipid-improving": {
+      "kind": "trial",
+      "show": [
+        "ala"
+      ],
+      "evidence": [
+        "walnut2018"
+      ],
+      "why": "In 26 controlled trials (1,059 people), diets with walnuts lowered LDL and total cholesterol more than control diets."
+    },
+    "Kidney-supportive": {
+      "kind": "low",
+      "show": [
+        "sodium"
+      ],
+      "why": "Low in sodium per serving."
+    },
+    "Moderate protein": {
+      "kind": "nutrient",
+      "show": [
+        "protein"
+      ],
+      "why": "Protein from egg whites."
+    },
+    "Kidney-friendly": {
+      "kind": "amount",
+      "show": [
+        "potassium"
+      ],
+      "why": "Lower in potassium per serving."
+    },
+    "Detox/Sulforaphane": {
+      "kind": "lab",
+      "pack": [
+        "I09"
+      ],
+      "notInData": [
+        "sulforaphane"
+      ],
+      "why": "Listed for sulforaphane, which the workbook does not give."
+    },
+    "Hepatoprotective": {
+      "kind": "lab",
+      "why": "Listed for liver protection in laboratory studies."
+    },
+    "Folate/Detox": {
+      "kind": "notindata",
+      "notInData": [
+        "folate"
+      ],
+      "why": "Listed for folate, which the workbook does not give."
+    },
+    "Vitamin K1": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_k"
+      ],
+      "why": "Vitamin K contributes to normal blood clotting (EU claim). With a blood thinner, keep vitamin K intake steady and ask your clinician.",
+      "source": "eu432"
+    },
+    "Omega-3/Platelet": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "why": "EPA and DHA contribute to normal heart function (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Vitamin K2": {
+      "kind": "notindata",
+      "notInData": [
+        "vitamin_k2"
+      ],
+      "pack": [
+        "I11"
+      ],
+      "why": "Listed for vitamin K2, which the workbook does not give; its vitamin K column is K1."
+    },
+    "ALA/Anti-inflammatory": {
+      "kind": "nutrient",
+      "show": [
+        "ala"
+      ],
+      "ref": "ala",
+      "why": "Plant omega-3 (ALA) contributes to normal blood cholesterol (EU claim).",
+      "source": "eu432"
+    },
+    "Alkalizing/pH buffer": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium",
+        "potassium"
+      ],
+      "why": "Magnesium and potassium. The workbook's pH-buffering reason has no source, and the app does not grade it."
+    },
+    "Omega-3/Respiratory": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "why": "EPA and DHA contribute to normal heart function (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "pH regulation": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium"
+      ],
+      "why": "Magnesium contributes to electrolyte balance (EU claim); the pH reason has no source.",
+      "source": "eu432"
+    },
+    "Electrolyte balance": {
+      "kind": "nutrient",
+      "show": [
+        "potassium"
+      ],
+      "why": "Potassium contributes to normal muscle function and blood pressure (EU claim).",
+      "source": "eu432"
+    },
+    "Sodium/Mineral": {
+      "kind": "amount",
+      "show": [
+        "sodium",
+        "potassium"
+      ],
+      "why": "A little sodium and potassium with a lot of water."
+    },
+    "Water-rich": {
+      "kind": "amount",
+      "show": [
+        "water"
+      ],
+      "why": "Mostly water."
+    },
+    "Electrolyte support": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium"
+      ],
+      "why": "Magnesium contributes to electrolyte balance (EU claim).",
+      "source": "eu432"
+    },
+    "DNA methylation": {
+      "kind": "notindata",
+      "notInData": [
+        "folate"
+      ],
+      "why": "Listed for folate, which the workbook does not give."
+    },
+    "Choline/Betaine": {
+      "kind": "nutrient",
+      "show": [
+        "choline"
+      ],
+      "why": "Choline contributes to normal homocysteine metabolism (EU claim).",
+      "source": "eu432"
+    },
+    "Folate/B6": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_b6"
+      ],
+      "notInData": [
+        "folate"
+      ],
+      "why": "Vitamin B6 contributes to normal homocysteine metabolism (EU claim); folate is not in the workbook.",
+      "source": "eu432"
+    },
+    "Epigenetic modulation": {
+      "kind": "lab",
+      "why": "Listed for sulforaphane's effects in laboratory studies."
+    },
+    "Anti-proliferative": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies."
+    },
+    "Anti-angiogenic": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies."
+    },
+    "BDNF-Enhancing": {
+      "kind": "lab",
+      "why": "Listed for BDNF effects in laboratory and early studies."
+    },
+    "Neurotrophic Support": {
+      "kind": "nutrient",
+      "show": [
+        "dha"
+      ],
+      "ref": "dha",
+      "why": "DHA contributes to normal brain function (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Neuroprotective": {
+      "kind": "amount",
+      "show": [
+        "ala"
+      ],
+      "why": "Plant omega-3 (ALA)."
+    },
+    "BDNF-Upregulating": {
+      "kind": "lab",
+      "pack": [
+        "I17",
+        "I61"
+      ],
+      "why": "Listed for curcumin's effects in laboratory studies."
+    },
+    "Neuroplasticity Support": {
+      "kind": "nutrient",
+      "show": [
+        "choline"
+      ],
+      "why": "Choline; its EU claims cover lipid metabolism, liver function and homocysteine.",
+      "source": "eu432"
+    },
+    "Motor Neuron Protective": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "why": "EPA and DHA; the motor-neuron reason comes from laboratory studies.",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Neuromuscular Support": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium"
+      ],
+      "notInData": [
+        "nitrate"
+      ],
+      "why": "Magnesium contributes to normal muscle function (EU claim).",
+      "source": "eu432"
+    },
+    "Muscle Protein Synthesis": {
+      "kind": "nutrient",
+      "show": [
+        "protein"
+      ],
+      "why": "Protein contributes to growth and maintenance of muscle mass (EU claim).",
+      "source": "eu432"
+    },
+    "Neural Efficiency Support": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium",
+        "copper",
+        "zinc"
+      ],
+      "why": "Magnesium and copper contribute to normal functioning of the nervous system (EU claims).",
+      "source": "eu432"
+    },
+    "Creatine Kinase Support": {
+      "kind": "nutrient",
+      "show": [
+        "protein",
+        "vitamin_b12"
+      ],
+      "notInData": [
+        "creatine"
+      ],
+      "why": "Protein and vitamin B12; creatine is not in the workbook."
+    },
+    "Neuromuscular Antioxidant": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_a",
+        "potassium"
+      ],
+      "why": "Vitamin A from beta-carotene, and potassium, which contributes to normal muscle function (EU claim).",
+      "source": "eu432"
+    },
+    "CoQ10-Rich": {
+      "kind": "notindata",
+      "show": [
+        "epa_dha"
+      ],
+      "notInData": [
+        "coq10"
+      ],
+      "why": "Listed for CoQ10, which the workbook does not give; it does give EPA and DHA.",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Omega-3/CoQ10": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "notInData": [
+        "coq10"
+      ],
+      "why": "EPA and DHA contribute to normal heart function (EU claim); CoQ10 is not in the workbook.",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Mitochondrial NO": {
+      "kind": "notindata",
+      "notInData": [
+        "nitrate"
+      ],
+      "evidence": [
+        "siervo2013"
+      ],
+      "why": "Listed for nitrate, which the workbook does not give."
+    },
+    "PGC-1α Activator": {
+      "kind": "lab",
+      "pack": [
+        "I41",
+        "I43"
+      ],
+      "why": "Listed for cocoa flavanols' effects in laboratory studies."
+    },
+    "Iron/Copper Source": {
+      "kind": "nutrient",
+      "show": [
+        "iron",
+        "copper"
+      ],
+      "why": "Iron and copper contribute to normal energy-yielding metabolism (EU claims).",
+      "source": "eu432"
+    },
+    "Complex IV Cofactor": {
+      "kind": "nutrient",
+      "show": [
+        "copper",
+        "zinc"
+      ],
+      "why": "Copper contributes to normal energy-yielding metabolism (EU claim).",
+      "source": "eu432"
+    },
+    "Prolyl Hydroxylase": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_c"
+      ],
+      "why": "Vitamin C contributes to normal collagen formation for cartilage and bones (EU claim).",
+      "source": "eu432"
+    },
+    "Vitamin C/Sulfur": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_c"
+      ],
+      "why": "Vitamin C contributes to normal collagen formation for cartilage and bones (EU claim).",
+      "source": "eu432"
+    },
+    "Lysyl Oxidase Cu": {
+      "kind": "nutrient",
+      "show": [
+        "copper"
+      ],
+      "why": "Copper contributes to the maintenance of normal connective tissues (EU claim).",
+      "source": "eu432"
+    },
+    "Glycine/Proline": {
+      "kind": "nutrient",
+      "show": [
+        "protein"
+      ],
+      "pack": [
+        "I15",
+        "I71"
+      ],
+      "notInData": [
+        "glycine"
+      ],
+      "why": "Gelatin protein; the workbook gives no glycine value."
+    },
+    "Lysine Substrate": {
+      "kind": "nutrient",
+      "show": [
+        "protein"
+      ],
+      "notInData": [
+        "lysine"
+      ],
+      "why": "Plant protein; lysine is not in the workbook."
+    },
+    "Sulfur Cross-linking": {
+      "kind": "lab",
+      "why": "Listed for sulfur compounds; laboratory reasoning only."
+    },
+    "Vagal Membrane": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "pack": [
+        "I06"
+      ],
+      "why": "EPA and DHA contribute to normal heart function (EU claim).",
+      "source": "eu432"
+    },
+    "Parasympathetic Mg": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium"
+      ],
+      "why": "Magnesium contributes to normal functioning of the nervous system (EU claim).",
+      "source": "eu432"
+    },
+    "Magnesium Source": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium"
+      ],
+      "why": "Magnesium contributes to normal functioning of the nervous system (EU claim).",
+      "source": "eu432"
+    },
+    "ANS Polyphenols": {
+      "kind": "lab",
+      "why": "Listed for berry polyphenols studied in the laboratory."
+    },
+    "Vagal Activator": {
+      "kind": "lab",
+      "why": "Listed for gut-to-vagus signalling, studied mainly in animals."
+    },
+    "Potassium/Cardiac": {
+      "kind": "nutrient",
+      "show": [
+        "potassium"
+      ],
+      "why": "Potassium contributes to the maintenance of normal blood pressure (EU claim).",
+      "source": "eu432"
+    },
+    "Leucine-Rich": {
+      "kind": "nutrient",
+      "show": [
+        "protein"
+      ],
+      "notInData": [
+        "leucine"
+      ],
+      "why": "Protein contributes to growth in muscle mass (EU claim); leucine is not in the workbook.",
+      "source": "eu432"
+    },
+    "Creatine/Leucine": {
+      "kind": "nutrient",
+      "show": [
+        "protein"
+      ],
+      "notInData": [
+        "creatine",
+        "leucine"
+      ],
+      "why": "Protein contributes to growth in muscle mass (EU claim); creatine and leucine are not in the workbook.",
+      "source": "eu432"
+    },
+    "MPS Sensitizer": {
+      "kind": "nutrient",
+      "show": [
+        "protein",
+        "epa_dha"
+      ],
+      "pack": [
+        "I06"
+      ],
+      "why": "Protein, with EPA and DHA."
+    },
+    "Insulin-mTOR": {
+      "kind": "amount",
+      "show": [
+        "carbohydrate"
+      ],
+      "why": "Carbohydrate for the meal around training."
+    },
+    "Slow-Release AA": {
+      "kind": "nutrient",
+      "show": [
+        "protein",
+        "fibre"
+      ],
+      "why": "Plant protein with fibre."
+    },
+    "Mg/Vitamin K": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_k",
+        "magnesium"
+      ],
+      "why": "Vitamin K and magnesium; both contribute to normal bones (EU claims).",
+      "source": "eu432"
+    },
+    "AGE Inhibitor": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies of glycation."
+    },
+    "Nrf2/Phase II": {
+      "kind": "lab",
+      "pack": [
+        "I09"
+      ],
+      "why": "Listed for sulforaphane's effects in laboratory studies."
+    },
+    "Catalase Support": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies."
+    },
+    "Aldose Reductase↓": {
+      "kind": "lab",
+      "pack": [
+        "I32"
+      ],
+      "why": "Listed for laboratory studies."
+    },
+    "MGO Scavenger": {
+      "kind": "lab",
+      "pack": [
+        "I17",
+        "I61"
+      ],
+      "why": "Listed for laboratory studies."
+    },
+    "Low-GI/Polyphenol": {
+      "kind": "nutrient",
+      "show": [
+        "fibre"
+      ],
+      "why": "Fibre; the glycaemic index is not in the workbook."
+    },
+    "Nitrate→NO": {
+      "kind": "trial",
+      "evidence": [
+        "siervo2013"
+      ],
+      "pack": [
+        "I10"
+      ],
+      "notInData": [
+        "nitrate"
+      ],
+      "why": "In 16 short trials (254 adults), nitrate and beetroot juice lowered systolic blood pressure; the workbook gives no nitrate value."
+    },
+    "Nitrate-Rich": {
+      "kind": "notindata",
+      "evidence": [
+        "siervo2013"
+      ],
+      "notInData": [
+        "nitrate"
+      ],
+      "why": "Listed for nitrate, which the workbook does not give."
+    },
+    "EPC/Arginase↓": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies."
+    },
+    "eNOS Membrane": {
+      "kind": "nutrient",
+      "show": [
+        "epa_dha"
+      ],
+      "ref": "epa_dha",
+      "why": "EPA and DHA contribute to normal heart function (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "H2S/eNOS↑": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies of garlic sulfur compounds."
+    },
+    "SIRT1/FMD↑": {
+      "kind": "claim",
+      "evidence": [
+        "efsa-cocoa",
+        "eu432"
+      ],
+      "pack": [
+        "I41",
+        "I43"
+      ],
+      "notInData": [
+        "cocoa_flavanols"
+      ],
+      "why": "Cocoa flavanols help keep blood vessels elastic at 200 mg a day (EU claim); flavanols vary by bar and are not in the workbook."
+    },
+    "Selenium/GPx": {
+      "kind": "nutrient",
+      "show": [
+        "selenium"
+      ],
+      "pack": [
+        "I72"
+      ],
+      "why": "Selenium contributes to the protection of cells from oxidative stress (EU claim).",
+      "source": "eu432"
+    },
+    "Selenium/Omega-3": {
+      "kind": "nutrient",
+      "show": [
+        "selenium",
+        "epa_dha"
+      ],
+      "why": "Selenium contributes to the protection of cells from oxidative stress (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Nrf2/SOD Inducer": {
+      "kind": "lab",
+      "pack": [
+        "I09"
+      ],
+      "why": "Listed for sulforaphane's effects in laboratory studies."
+    },
+    "Polyphenol/SOD": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies."
+    },
+    "Flavanol/Nrf2": {
+      "kind": "lab",
+      "pack": [
+        "I41",
+        "I43"
+      ],
+      "why": "Listed for laboratory studies."
+    },
+    "GSH Support": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies."
+    },
+    "Quercetin Source": {
+      "kind": "lab",
+      "pack": [
+        "I49"
+      ],
+      "notInData": [
+        "quercetin"
+      ],
+      "why": "Listed for quercetin, which the workbook does not give."
+    },
+    "Fisetin/Senolytic": {
+      "kind": "lab",
+      "pack": [
+        "I50"
+      ],
+      "notInData": [
+        "fisetin"
+      ],
+      "why": "Listed for fisetin, which the workbook does not give."
+    },
+    "EGCG/Senomorphic": {
+      "kind": "lab",
+      "pack": [
+        "I52"
+      ],
+      "why": "Listed for EGCG."
+    },
+    "Anthocyanin/p16↓": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies."
+    },
+    "Nrf2/SASP↓": {
+      "kind": "lab",
+      "pack": [
+        "I09"
+      ],
+      "why": "Listed for sulforaphane's effects in laboratory studies."
+    },
+    "Punicalagin/Senomorphic": {
+      "kind": "lab",
+      "pack": [
+        "I45"
+      ],
+      "why": "Listed for punicalagins in laboratory studies."
+    },
+    "Lutein/Zeaxanthin": {
+      "kind": "amount",
+      "show": [
+        "lutein_zeaxanthin"
+      ],
+      "why": "Lutein and zeaxanthin, the yellow pigments of the macula; they have no Daily Value."
+    },
+    "Bioavailable L+Z": {
+      "kind": "amount",
+      "show": [
+        "lutein_zeaxanthin"
+      ],
+      "why": "Lutein and zeaxanthin in a fatty food; they have no Daily Value."
+    },
+    "DHA/Retinal": {
+      "kind": "nutrient",
+      "show": [
+        "dha"
+      ],
+      "ref": "dha",
+      "why": "DHA contributes to the maintenance of normal vision (EU claim).",
+      "source": "eu432",
+      "pack": [
+        "I06"
+      ]
+    },
+    "Beta-carotene/Retinol": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_a"
+      ],
+      "why": "Vitamin A contributes to the maintenance of normal vision (EU claim).",
+      "source": "eu432"
+    },
+    "Vitamin C/Carotenoid": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_c",
+        "vitamin_a"
+      ],
+      "why": "Vitamin C and vitamin A; vitamin A contributes to normal vision (EU claim).",
+      "source": "eu432"
+    },
+    "Lutein Dense": {
+      "kind": "amount",
+      "show": [
+        "lutein_zeaxanthin"
+      ],
+      "why": "Lutein and zeaxanthin, the yellow pigments of the macula; they have no Daily Value."
+    },
+    "Nitrate/VEGF": {
+      "kind": "lab",
+      "pack": [
+        "I10"
+      ],
+      "notInData": [
+        "nitrate"
+      ],
+      "why": "Listed for nitrate and blood-vessel growth in laboratory studies."
+    },
+    "Nitrate/HIF-1α": {
+      "kind": "lab",
+      "notInData": [
+        "nitrate"
+      ],
+      "why": "Listed for nitrate and blood-vessel growth in laboratory studies."
+    },
+    "Angiogenic Cells": {
+      "kind": "lab",
+      "why": "Listed for laboratory studies."
+    },
+    "eNOS/VEGF": {
+      "kind": "lab",
+      "pack": [
+        "I41",
+        "I43"
+      ],
+      "why": "Listed for laboratory studies."
+    },
+    "Resveratrol/PI3K": {
+      "kind": "lab",
+      "pack": [
+        "I47"
+      ],
+      "notInData": [
+        "resveratrol"
+      ],
+      "why": "Listed for resveratrol, which the workbook does not give."
+    },
+    "HIF-1α/VEGF": {
+      "kind": "lab",
+      "pack": [
+        "I17",
+        "I61"
+      ],
+      "why": "Listed for laboratory studies."
+    }
+  },
+  "overrides": {
+    "2:Pomegranates": {
+      "kind": "amount",
+      "show": [
+        "carbohydrate"
+      ],
+      "why": "Listed under hormones as quick carbohydrate; the workbook gives no hormonal reason."
+    },
+    "2:Pine nuts dried": {
+      "why": "Zinc contributes to normal fertility and reproduction (EU claim)."
+    },
+    "2:Pecans": {
+      "why": "Zinc contributes to normal fertility and reproduction (EU claim)."
+    },
+    "2:Chia seeds dried": {
+      "why": "Zinc contributes to normal fertility and reproduction (EU claim)."
+    },
+    "3:Turmeric ground": {
+      "kind": "lab",
+      "pack": [
+        "I17",
+        "I61"
+      ],
+      "why": "Listed for curcumin in laboratory studies."
+    },
+    "4:Walnuts": {
+      "kind": "lab",
+      "pack": [
+        "I42"
+      ],
+      "why": "Listed as a source of the compounds gut microbes turn into urolithin A."
+    },
+    "6:Carrots": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_a"
+      ],
+      "why": "Vitamin A from beta-carotene; the anti-inflammatory reason comes from laboratory studies."
+    },
+    "6:Sweet potatoes": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_a"
+      ],
+      "why": "Vitamin A from beta-carotene; the anti-inflammatory reason comes from laboratory studies."
+    },
+    "7:Almonds": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_e",
+        "magnesium"
+      ],
+      "why": "Part of a Mediterranean-style pattern; vitamin E and magnesium."
+    },
+    "7:Tomatoes": {
+      "kind": "nutrient",
+      "show": [
+        "potassium"
+      ],
+      "why": "Potassium contributes to the maintenance of normal blood pressure (EU claim).",
+      "source": "eu432"
+    },
+    "8:Salmon atlantic": {
+      "show": [
+        "dha"
+      ],
+      "ref": "dha",
+      "why": "DHA contributes to normal brain function (EU claim)."
+    },
+    "8:Spinach": {
+      "kind": "nutrient",
+      "show": [
+        "magnesium"
+      ],
+      "notInData": [
+        "folate"
+      ],
+      "why": "Magnesium contributes to normal functioning of the nervous system (EU claim); folate is not in the workbook.",
+      "source": "eu432"
+    },
+    "17:Oranges": {
+      "kind": "nutrient",
+      "show": [
+        "vitamin_c"
+      ],
+      "why": "Vitamin C contributes to the protection of cells from oxidative stress (EU claim).",
+      "source": "eu432"
+    },
+    "19:Beets": {
+      "kind": "notindata",
+      "show": [],
+      "notInData": [
+        "betaine"
+      ],
+      "why": "Listed for betaine, which the workbook does not give."
+    },
+    "35:Beets raw": {
+      "pack": [
+        "I10"
+      ]
+    },
+    "13:Olive oil extra virgin": {
+      "kind": "claim",
+      "show": [
+        "monounsaturated_fat"
+      ],
+      "evidence": [
+        "eu432"
+      ],
+      "notInData": [
+        "olive_polyphenols"
+      ],
+      "why": "Olive oil polyphenols protect blood lipids from oxidative stress at 5 mg hydroxytyrosol a day (EU claim); the workbook does not give polyphenol content."
+    }
+  },
+  "names": {
+    "Goat's milk whole": "Goat's milk",
+    "Pumpkin seed kernels dried": "Pumpkin seeds",
+    "Hemp seeds hulled": "Hemp seeds",
+    "Cashew nuts": "Cashews",
+    "Brazil nuts dried": "Brazil nuts",
+    "Brazil nuts": "Brazil nuts",
+    "Sunflower seed kernels dried": "Sunflower seeds",
+    "Oats": "Oats",
+    "Quinoa uncooked": "Quinoa (dry)",
+    "Rice brown long-grain": "Brown rice (dry)",
+    "Barley hulled": "Barley",
+    "Millet": "Millet",
+    "Bananas": "Banana",
+    "Dates medjool": "Medjool dates",
+    "Apples with skin": "Apple",
+    "Oranges": "Orange",
+    "Pomegranates": "Pomegranate",
+    "Salmon atlantic": "Salmon (Atlantic)",
+    "Mackerel atlantic": "Mackerel (Atlantic)",
+    "Sardines atlantic canned in oil": "Sardines (canned in oil)",
+    "Sardines canned": "Sardines (canned in oil)",
+    "Pine nuts dried": "Pine nuts",
+    "Pecans": "Pecans",
+    "Chia seeds dried": "Chia seeds",
+    "Lentils": "Lentils",
+    "Black beans": "Black beans",
+    "Flaxseeds": "Flaxseeds",
+    "Broccoli": "Broccoli",
+    "Brussels sprouts": "Brussels sprouts",
+    "Blueberries": "Blueberries",
+    "Strawberries": "Strawberries",
+    "Raspberries": "Raspberries",
+    "Spinach": "Spinach",
+    "Kale": "Kale",
+    "Turmeric ground": "Turmeric (ground)",
+    "Ginger root": "Ginger",
+    "Herring atlantic": "Herring (Atlantic)",
+    "Trout rainbow farmed": "Rainbow trout",
+    "Anchovy european": "Anchovies",
+    "Yogurt plain whole milk": "Yogurt (plain, whole milk)",
+    "Yogurt whole milk": "Yogurt (plain, whole milk)",
+    "Kefir plain": "Kefir",
+    "Sauerkraut": "Sauerkraut",
+    "Kimchi": "Kimchi",
+    "Garlic": "Garlic",
+    "Garlic raw": "Garlic",
+    "Onions": "Onion",
+    "Onions raw": "Onion",
+    "Asparagus": "Asparagus",
+    "Walnuts": "Walnuts",
+    "Milk cow's whole": "Milk (whole)",
+    "Yogurt plain lowfat": "Yogurt (plain, low-fat)",
+    "Cheddar cheese": "Cheddar",
+    "Collard greens": "Collard greens",
+    "Swiss chard": "Swiss chard",
+    "Chicken breast": "Chicken breast",
+    "Cod pacific": "Cod",
+    "Tuna canned in water": "Tuna (canned in water)",
+    "Turkey breast roasted": "Turkey breast",
+    "Avocados": "Avocado",
+    "Almonds": "Almonds",
+    "Kidney beans": "Kidney beans",
+    "Soybeans": "Soybeans",
+    "Cauliflower": "Cauliflower",
+    "Carrots": "Carrots",
+    "Sweet potatoes": "Sweet potato",
+    "Sweet potato": "Sweet potato",
+    "Grapefruit": "Grapefruit",
+    "Lemon": "Lemon",
+    "Tuna": "Tuna",
+    "Tomatoes": "Tomatoes",
+    "Cucumber": "Cucumber",
+    "Romaine lettuce": "Romaine lettuce",
+    "Chicory roots": "Chicory root",
+    "Jerusalem artichokes": "Jerusalem artichoke",
+    "Dandelion greens": "Dandelion greens",
+    "Arugula": "Rocket (arugula)",
+    "Blackberries": "Blackberries",
+    "Chickpeas": "Chickpeas",
+    "Beef liver": "Beef liver",
+    "Oysters": "Oysters",
+    "Olive oil extra virgin": "Extra virgin olive oil",
+    "Cabbage": "Cabbage",
+    "Bell peppers red": "Red bell pepper",
+    "Red bell pepper": "Red bell pepper",
+    "Egg whites": "Egg whites",
+    "Natto": "Natto",
+    "Beets": "Beetroot",
+    "Beets raw": "Beetroot",
+    "Celery": "Celery",
+    "Watermelon": "Watermelon",
+    "Eggs whole": "Eggs",
+    "Dark chocolate 70-85%": "Dark chocolate (70–85%)",
+    "Beef lean 90%": "Lean beef",
+    "Lean beef": "Lean beef",
+    "Kiwifruit": "Kiwifruit",
+    "Bone broth gelatin": "Bone broth",
+    "Green peas": "Green peas",
+    "Ceylon cinnamon": "Ceylon cinnamon",
+    "Green tea brewed": "Green tea",
+    "Pomegranate juice": "Pomegranate juice",
+    "Egg yolks": "Egg yolks",
+    "Red grapes": "Red grapes"
+  }
+}

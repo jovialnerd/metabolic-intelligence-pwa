@@ -50,7 +50,7 @@ export const POLAR_FILES: Record<string, string> = {
   ]),
   'nightly_recovery_blob_1234-00000000-0000-0000-0000-000000000002.json': JSON.stringify([{ hrvData: [] }]),
   'sleep_result_1234-00000000-0000-0000-0000-000000000003.json': JSON.stringify([
-    { night: '2026-03-01', evaluation: { sleepType: 'SLEEP_PLUS_STAGES', asleepDuration: 'PT7H30M', analysis: { efficiencyPercent: 92.5, continuityIndex: 4.1 }, phaseDurations: { wake: 'PT20M', rem: 'PT1H30M', light: 'PT4H', deep: 'PT2H', unknown: 'PT0S' } } },
+    { night: '2026-03-01', evaluation: { sleepType: 'SLEEP_PLUS_STAGES', asleepDuration: 'PT7H30M', analysis: { efficiencyPercent: 92.5, continuityIndex: 4.1 }, phaseDurations: { wake: 'PT20M', rem: 'PT1H30M', light: 'PT4H', deep: 'PT2H', unknown: 'PT0S' } }, sleepResult: { hypnogram: { sleepStart: '2026-02-28T23:12:34.000-05:00', sleepEnd: '2026-03-01T07:02:10.000-05:00' } } },
     { night: '2018-05-01', evaluation: { sleepType: 'SLEEP_PLUS', asleepDuration: 'PT6H45M30S', analysis: { efficiencyPercent: 88 } } }
   ]),
   'sleep_score_1234-00000000-0000-0000-0000-000000000004.json': JSON.stringify([{ night: '2026-03-01', sleepScoreResult: { sleepScore: 77.5 } }]),
@@ -69,7 +69,9 @@ export const POLAR_FILES: Record<string, string> = {
     timezoneOffsetMinutes: -300,
     sport: { id: '49' },
     product: { modelName: 'Polar Vantage V2' },
-    trainingLoadReport: { cardioLoad: 95.04, sessionRpe: 'RPE_HARD', perceivedLoad: 450 },
+    trainingLoadReport: { cardioLoad: 95.04, sessionRpe: 'RPE_HARD', perceivedLoad: 450, muscleLoad: 812.4 },
+    // Made-up physical settings: only maximum, resting heart rate and the curve the sex setting selects are read.
+    physicalInformation: { sex: 'FEMALE', maximumHeartRate: 182, restingHeartRate: 55, weightKg: 70, birthday: '1990-01-01' },
     exercises: [{ samples: { heartRate: [120, 121] } }]
   }),
   'training-session_2020-06-01T18-00-00_abc.json': JSON.stringify({ identifier: { id: 'session-old' }, startTime: '2020-06-01T18:00:00', durationMillis: 3600000, sport: { id: '1' }, timezoneOffsetMinutes: -240 }),
@@ -118,3 +120,38 @@ const PERFORMANCE_DATA = []; const TIMELINE_DATA = []; const VICIOUS_CYCLES = []
 function run() { document.write(SUPP_MAP.length); }
 </script></body></html>`;
 
+
+/**
+ * A tiny page with the Metabolic Intelligence dashboard's title and day-plan shape (row keys t, p, n, s, g, st, c;
+ * bullets with indented continuations, "·" and "+" joins, a totals row). Made-up rows and doses, not the user's file.
+ */
+export const METABOLIC_HTML = `<!doctype html><html><head><title>Metabolic Intelligence Dashboard</title></head><body>
+<script>
+const TRAINING_DAY=[{t:'6:00 AM\\nWAKING\\n(fasted)',p:'X',n:'— FASTED —',s:'• NMN 250mg (fasted)\\n• TMG 500mg',g:'B',st:'',c:''},{t:'7:30 AM\\nBREAKFAST',p:'X',n:'2 OATS BOWLS + berries\\n→ ~20g protein\\n\\n★ COOKING: none',s:'MORNING:\\n• Omega-3 2g EPA + 1g DHA\\n• Benfotiamine 300mg · Rosemary 300mg\\n• Rutin 250mg + Hesperidin 500mg ★\\n  (big claim here)\\n★ SUPERFOODS:\\n• Maca 2g (optional — weak evidence)',g:'B',st:'',c:''},{t:'8:30 AM\\nPRE-WORKOUT\\n(60 min)',p:'X',n:'Snack',s:'• Caffeine 200mg\\n★ COLLAGEN 15g + Vit C 50mg ★\\n  (30-60min pre-exercise)',g:'A',st:'',c:''},{t:'10:00 AM\\nTRAINING',p:'X',n:'— TRAINING —\\nWater',s:'• Electrolytes + water\\n• Optional: easily digestible carbs',g:'',st:'',c:''},{t:'3:30 PM\\nAFTERNOON\\n(4hrs post)',p:'X',n:'SALMON + rice',s:'• Quercetin 500mg ★\\n  All stages + senolytic\\n• NAC 600mg (2nd dose)',g:'',st:'',c:''},{t:'9:30 PM\\nPRE-SLEEP',p:'X',n:'Herbal tea',s:'SLEEP:\\n• Mg L-Threonate 1500mg\\n• Creatine actively trapping ✓\\n⛔ NO L-ARGININE',g:'',st:'',c:''},{t:'DAILY TOTALS: lots',p:'',n:'',s:'',g:'',st:'',c:''}];
+const MATCH_DAY=[{t:'7:00 AM\\nBREAKFAST\\n(5-6hrs pre)',p:'X',n:'3 EGGS + toast',s:'• Spirulina 5g\\n• Cocoa 10g (match day only)',g:'',st:'',c:''},{t:'11:00 AM\\n1HR PRE',p:'X',n:'— NO SOLID FOOD —',s:'• Optional: small caffeine',g:'',st:'',c:''},{t:'1:30 PM\\nPOST-MATCH',p:'X',n:'Rice bowl',s:'• Glutamine 15-20g ★ (IF HEAT ≥30°C)',g:'',st:'',c:''}];
+const REST_DAY=[{t:'10:00-12:00\\nBREAK FAST',p:'X',n:'4 EGGS',s:'• Pterostilbene 100mg\\n• Beetroot maintenance dose',g:'',st:'',c:''},{t:'3:00 PM\\nLUNCH',p:'X',n:'Salad',s:'• Ginkgo 240mg (rest day only)',g:'',st:'',c:''}];
+const QUICK_REF = []; const RFD_PROTOCOLS = []; const CHANGES = []; const SUPERFOODS = []; const PATHWAY_TIMING = [];
+</script></body></html>`;
+
+/**
+ * A made-up BioAge dashboard page with enough reference data for the Health Score: 5 systems, 3 supplement rules,
+ * 2 capacities. Not the user's file; the expected numbers are in tests/unit/health.test.ts (same inputs and lists).
+ */
+export const HEALTH_HTML = `<!doctype html><html><head><title>Personalized Cellular Homeostasis Dashboard</title></head><body>
+${Object.entries({ in_age: '58', in_bf: '14', in_visceral: '4', in_weight: '80', in_protein: '150', in_train_hrs: '9', in_rest: '1', in_vo2: '46', in_sleep: '82', in_egfr: '95', in_hba1c: '5.1', in_glucose: '4.9', in_hdl: '1.8', in_trig: '0.9', in_testo: '18', in_free_t: '260', in_tsh: '1.4', in_vitd_lab: '110', in_sbp: '118', in_dbp: '72', in_pwv: '7.5', in_rhr: '52', in_rpe: '8', in_omega3: '3', in_alpha: '300', in_beta: '150' })
+  .map(([k, v]) => `<input type="number" id="${k}" value="${v}">`)
+  .join('')}
+<script>
+const SYSTEMS = [{id:"nad",name:"NAD⁺ Metabolism",baseline33:92,avg65:40},{id:"mtor",name:"mTOR Regulation",baseline33:88,avg65:48},{id:"hormones",name:"Hormonal Balance",baseline33:90,avg65:48},{id:"calcium",name:"Calcium Signaling",baseline33:90,avg65:65},{id:"mito",name:"Mitochondrial QC",baseline33:90,avg65:52}];
+const SUPP_MAP = [
+  {name:"Alpha", input:"in_alpha", threshold:250, cat:"Made up", targets:[{sys:"nad",boost:12},{sys:"mito",boost:6}]},
+  {name:"Omega", input:"in_omega3", threshold:2, cat:"Made up", targets:[{sys:"mtor",boost:3}]},
+  {name:"Beta", input:"in_beta", threshold:100, cat:"Made up", targets:[{sys:"calcium",boost:30}]},
+];
+const AGING_DATA = [];
+const PERFORMANCE_DATA = [
+  {title:"Aerobic Capacity (VO₂max)", young:95, old:62, unit:"% of maximum", youngLabel:"~45-50 mL/kg/min", oldLabel:"~30-35 mL/kg/min", systems:["mito_dynamics","nad"], explanation:"Made-up explanation for aerobic capacity."},
+  {title:"Maximal Strength (1RM)", young:92, old:68, unit:"% of peak", youngLabel:"Peak force", oldLabel:"Lower", systems:["hormones","mtor","calcium"], explanation:"Made-up explanation for strength."}
+];
+const TIMELINE_DATA = []; const VICIOUS_CYCLES = [];
+</script></body></html>`;

@@ -1,7 +1,8 @@
 import type { StackItem } from '../data/db';
 import type { DataPack, Ingredient, Limit, StackKey } from '../data/pack-types';
-import { stackTotals, type StackDose, type TotalRow } from '../engine/stack';
+import { nutrientTotal, stackTotals, ulStatus, type StackDose, type TotalRow } from '../engine/stack';
 import { windowsFor, type WindowId, type WindowShare } from './windows';
+import { prevRole } from '../content/verdicts';
 
 export type StackMode = 'core' | 'full';
 
@@ -9,6 +10,19 @@ export type StackMode = 'core' | 'full';
 export interface StackChoice {
   mode: StackMode;
   gate: boolean;
+  /** Set once a phone that ran a schema-1 pack moves to a schema-2 pack (src/stack/keep.ts). */
+  keep?: StackKeep | null;
+}
+
+/**
+ * 1.10.0-alpha.61, Nova's choice ("flag, keep as is"): after the swap from pack `from` on `date`, an item whose
+ * workbook verdict, stack or daily amount changed stays as the previous pack had it until you change that item
+ * (a stack row added after the swap, id above `lastId`).
+ */
+export interface StackKeep {
+  from: string;
+  date: string;
+  lastId: number;
 }
 
 export const DEFAULT_CHOICE: StackChoice = { mode: 'full', gate: true };
@@ -49,12 +63,35 @@ export function activeStack(pack: DataPack, choice: StackChoice, rows: StackItem
   const changes = changesInEffect(rows, date);
   const out: ActiveItem[] = [];
   for (const i of pack.ingredients) {
-    if (!i.stack[key] || i.doseG === null) continue;
     const c = changes.get(i.id);
+    const base = keptBase(i, choice, c);
+    if (!base) continue;
     if (c?.status === 'stopped') continue;
-    out.push({ ingredient: i, doseG: c ? c.dose : i.doseG, windows: windowsFor(i.id, c?.window as WindowId | undefined), ...(c ? { change: c } : {}) });
+    out.push({ ingredient: i, doseG: c ? c.dose : base.doseG, windows: windowsFor(i.id, c?.window as WindowId | undefined), ...(c ? { change: c } : {}) });
   }
   return out;
+
+  /** Whether the item is in the stack and its pack amount: this pack's, or the previous pack's while kept. */
+  function keptBase(i: Ingredient, ch: StackChoice, c: StackItem | undefined): { doseG: number } | null {
+    const k = ch.keep;
+    const acted = !!k && !!c && (c.id ?? 0) > k.lastId;
+    if (k && !acted && i.prevVerdict !== undefined) {
+      const dose = i.prevDoseG ?? i.doseG;
+      return wasInStack(i, ch) && dose !== null ? { doseG: dose } : null;
+    }
+    if (i.stack[key] && i.doseG !== null) return { doseG: i.doseG };
+    // A row added after the swap keeps an item the new pack moved out of the stack.
+    if (acted && c!.status === 'active') return { doseG: c!.dose };
+    return null;
+  }
+}
+
+/** In the stack the previous workbook built for this choice (its verdict read with the schema-1 rule; today's NSF status). */
+export function wasInStack(i: Ingredient, choice: StackChoice): boolean {
+  const role = prevRole(i);
+  if (!role || role === 'None') return false;
+  if (choice.mode === 'core' && role !== 'Core') return false;
+  return !choice.gate || passesGate(i);
 }
 
 /** Items the gate removes from the chosen mode (no single-ingredient NSF product). */
@@ -68,21 +105,37 @@ export function doses(items: ActiveItem[]): StackDose[] {
 }
 
 export interface LimitFlag extends TotalRow {
-  /** Amount compared with the UL (with usual diet where the UL covers total intake). */
+  /**
+   * Amount compared with the UL: your stack plus usual diet where the UL covers total intake; only the stack's
+   * supplement forms where it covers supplements (1.10.0-alpha.29).
+   */
   compared: number;
   ratio: number;
+  /** The UL covers supplemental forms only, so food powders were left out of `compared`. */
+  supplementOnly: boolean;
 }
 
 /**
- * Nutrients with an upper limit, worst first. `diet` adds usual intake where the UL covers
- * total intake (it covers supplements only for magnesium, for example).
+ * Counts toward a limit that covers supplements only (EFSA's magnesium, niacin and folic acid limits; EPA + DHA):
+ * every ingredient but the plain food powders the workbook marks NSF "Exempt (food)", whose magnesium is naturally
+ * present in the food. Nova's decision of 17 Dec 2026. Whey and capsules still count, which errs on the safe side.
+ */
+export const countsForSupplementLimit = (i: Ingredient): boolean => i.nsf !== 'Exempt (food)';
+
+/**
+ * Nutrients with an upper limit, worst first. `diet` adds usual intake where the UL covers total intake; where it
+ * covers supplements only (magnesium, for example), only the stack's supplement forms are compared, and the status
+ * follows that amount. `total` stays the whole stack's amount, as in the workbook's Stack Totals sheet.
  */
 export function limitFlags(pack: DataPack, items: ActiveItem[], diet: Record<string, number> = {}): LimitFlag[] {
+  const supplementDoses = doses(items.filter((i) => countsForSupplementLimit(i.ingredient)));
   return stackTotals(pack, doses(items), diet)
     .filter((t) => t.limit.strictestUl !== null && t.limit.strictestUl > 0 && t.total > 0)
     .map((t) => {
-      const compared = t.limit.ulAppliesTo === 'Supplements' ? t.total : t.total + (diet[t.limit.nutrientId] ?? 0);
-      return { ...t, compared, ratio: compared / (t.limit.strictestUl as number) };
+      const supplementOnly = t.limit.ulAppliesTo === 'Supplements';
+      const compared = supplementOnly ? nutrientTotal(pack, supplementDoses, t.limit) : t.total + (diet[t.limit.nutrientId] ?? 0);
+      const status = supplementOnly ? ulStatus(t.limit, compared) : t.status;
+      return { ...t, status, compared, ratio: compared / (t.limit.strictestUl as number), supplementOnly };
     })
     .sort((a, b) => b.ratio - a.ratio);
 }

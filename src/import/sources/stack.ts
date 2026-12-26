@@ -1,5 +1,5 @@
 import { csvObjects, parseNumber } from '../csv';
-import { ISO_DAY } from '../morning';
+import { isRealDay, quoteDay } from '../morning';
 import { WINDOWS } from '../../stack/windows';
 import type { ParsedImport, SourceAdapter, StackRecord } from '../types';
 
@@ -44,7 +44,7 @@ export const stack: SourceAdapter = {
       if (/^example/i.test(date)) continue;
       const ingredient = (r[col('ingredient')] ?? '').trim();
       const where = `${date || '(no date)'} ${ingredient || '(no ingredient)'}`;
-      if (!ISO_DAY.test(date)) { problems.push(`${where}: the date must be written YYYY-MM-DD`); continue; }
+      if (!isRealDay(date)) { problems.push(`${where}: the date must be a real date written YYYY-MM-DD (${quoteDay(date)})`); continue; }
       if (!ingredient) { problems.push(`${where}: no ingredient`); continue; }
       const statusText = (r[col('status')] ?? '').trim().toLowerCase();
       const status = statusText === '' || statusText === 'active' ? 'active' : statusText === 'stopped' || statusText === 'stop' ? 'stopped' : null;

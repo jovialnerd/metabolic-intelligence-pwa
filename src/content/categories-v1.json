@@ -1,0 +1,134 @@
+{
+ "version": 1,
+ "about": "Simply and Science explanations for the 32 marker categories (1.10.0-alpha.29). One wording for all adults; descriptions only, no projected outcomes. The markers named are the data pack's.",
+ "categories": {
+  "1": {
+   "simply": "How your body takes in, stores and burns carbohydrate and fat for fuel, at rest and in training.",
+   "science": "Insulin moves glucose into muscle and liver after a meal; between meals and in long efforts the body shifts towards fat. Fasting glucose and insulin (HOMA-IR) show how much insulin it takes to hold glucose steady; the lactate threshold, fat oxidation and resting metabolic rate show fuel use under load and at rest."
+  },
+  "2": {
+   "simply": "The body's chemical messengers for stress, growth, energy, reproduction and appetite.",
+   "science": "Glands release hormones in feedback loops: the hypothalamus and pituitary set the output of the thyroid (TSH, free T4, free T3), the adrenal glands (cortisol) and the reproductive glands (LH, FSH), and the liver makes IGF-1 in response to growth hormone. Many follow a daily rhythm, so they are read in a morning blood draw."
+  },
+  "3": {
+   "simply": "A low, steady background of inflammation, and the wear that reactive oxygen leaves on fats, proteins and DNA.",
+   "science": "hs-CRP, made by the liver in response to IL-6, is the routine marker of low-grade inflammation; it also rises for a few days after an infection or an injury, so a single high value is best repeated. F2-isoprostanes and oxidised LDL measure oxidative damage to lipids and are specialty tests."
+  },
+  "4": {
+   "simply": "The bacteria in your gut and what they make from the fibre you eat.",
+   "science": "Gut bacteria ferment fibre into short-chain fatty acids such as butyrate, which feed the gut lining. Shotgun sequencing of a stool sample reads which bacteria are present and how diverse they are; faecal calprotectin is a routine test of inflammation in the gut wall."
+  },
+  "5": {
+   "simply": "How much muscle, fat and bone you carry, and where.",
+   "science": "DXA separates lean, fat and bone mass and gives bone density; appendicular lean mass (arms and legs) tracks the muscle that moves you. Waist-to-height ratio is a home measure of central fat, and grip strength a quick test of muscle function."
+  },
+  "6": {
+   "simply": "The vessels that drain fluid from tissues and carry immune cells; there is no routine test of how well they work.",
+   "science": "Lymphatic vessels return fluid and proteins to the blood and carry immune cells to the lymph nodes. Their markers (PROX1, LYVE1, VEGF-C) are read in tissue or in research; lymphoscintigraphy is a clinical imaging test."
+  },
+  "7": {
+   "simply": "Your blood pressure, how hard your heart works at rest, and how stiff your arteries are.",
+   "science": "Blood pressure and resting heart rate are the everyday measures; carotid–femoral pulse wave velocity reads arterial stiffness, which rises with age. Homocysteine, the coronary calcium score and NT-proBNP are clinical tests used when there is a reason."
+  },
+  "8": {
+   "simply": "How well you think, react and remember, and blood markers of nerve-cell injury.",
+   "science": "Cognitive batteries and reaction time measure performance, and sleep is tracked because it affects both. Neurofilament light (NfL) and GFAP leak from injured nerve and glial cells into the blood and are specialty tests; amyloid and p-tau blood tests are for people with symptoms, not for screening."
+  },
+  "9": {
+   "simply": "How cells clear out and repair their worn parts: old proteins, stressed membranes and tired mitochondria.",
+   "science": "Cellular maintenance covers autophagy, protein quality control, ER stress and mitochondrial quality control. In people these are read in tissue or with research assays; whole-blood NAD+ and T-cell ageing subsets are specialty tests, so no routine blood value tracks them yet."
+  },
+  "10": {
+   "simply": "The signalling proteins that start and settle inflammation, including the ones muscle releases when it works.",
+   "science": "IL-6, TNF-α and IL-1β drive inflammation and IL-10 damps it. Working muscle releases IL-6 and other myokines, so a sample taken soon after training reads differently from a rested one. These are specialty tests."
+  },
+  "11": {
+   "simply": "Small molecules in your blood that reflect what you eat and how you burn fuel.",
+   "science": "The Omega-3 Index is the share of EPA and DHA in red-cell membranes and reflects intake over the past few months. Uric acid, ketones, amino acids and the lactate:pyruvate ratio reflect purine breakdown, fat burning, protein intake and how cells make energy."
+  },
+  "12": {
+   "simply": "Your body's stores of essential vitamins and minerals.",
+   "science": "Most are read in a routine blood draw: ferritin and transferrin saturation for iron, B12 (with MMA or holo-TC for the supply to tissues), folate, homocysteine and 25(OH)D. Here a healthy range says more than your age does. Plasma zinc changes with the time of day and meals, so it is drawn fasting in the morning; RBC magnesium, selenium and iodine are specialty tests."
+  },
+  "13": {
+   "simply": "The fats in your blood and the particles that carry them.",
+   "science": "Each LDL, VLDL and Lp(a) particle carries one ApoB, so ApoB counts the particles that can enter artery walls; LDL-C and non-HDL-C measure the cholesterol they carry. Triglycerides follow recent meals, and HDL-C the particles that return cholesterol to the liver. Lp(a) is set mostly by your genes and is measured once."
+  },
+  "14": {
+   "simply": "How well your kidneys filter your blood and keep protein in.",
+   "science": "eGFR estimates filtration from creatinine, which also rises with muscle mass and with creatine use, and from cystatin C, which does not; using both is more reliable. The urine albumin-to-creatinine ratio shows protein passing through the filters."
+  },
+  "15": {
+   "simply": "Whether liver cells are under strain, how well bile flows, and how well the liver makes and clears substances.",
+   "science": "ALT and AST leak from stressed liver cells (AST and ALT also come from muscle after hard training), GGT and ALP follow bile flow, and albumin and bilirubin reflect what the liver makes and clears. The FIB-4 score combines age, AST, ALT and platelet count to estimate liver stiffness."
+  },
+  "16": {
+   "simply": "Clotting tests that check bleeding risk, for example before surgery or when several supplements each thin the blood a little.",
+   "science": "Platelet count, PT/INR and aPTT test the parts of the clotting system; fish oil, curcumin and some other supplements have mild antiplatelet effects that can add up. Fibrinogen and D-dimer are clinical tests."
+  },
+  "17": {
+   "simply": "How well you take up oxygen and keep your blood's acidity in its narrow range; tested when there is a clinical reason.",
+   "science": "SpO₂ reads oxygen saturation at the finger. The lungs and kidneys hold blood pH steady by adjusting carbon dioxide and bicarbonate; venous bicarbonate is a routine test, and arterial blood gases a clinical one."
+  },
+  "18": {
+   "simply": "Your body water and the salts that keep it in balance.",
+   "science": "Sodium, potassium and chloride set fluid balance and nerve and muscle signalling, and osmolality measures how concentrated the blood is. Urine colour and body-mass change across a session are field checks; a sweat sodium test shows how much salt you lose."
+  },
+  "19": {
+   "simply": "The DNA you were born with, and the chemical marks on it that change with age and habits.",
+   "science": "SNP panels such as APOE read inherited variants. DNA-methylation clocks (DunedinPACE, GrimAge2) read methylation at many sites to estimate the pace of ageing; telomere length is a noisier measure. These are specialty tests."
+  },
+  "20": {
+   "simply": "Proteins that doctors use to look for or follow some conditions; they are not nutrition targets.",
+   "science": "The markers listed here are clinical tests, ordered and read with a physician; VEGF and EGF in blood are research measures."
+  },
+  "21": {
+   "simply": "Growth factors that help your brain and nerves adapt and repair.",
+   "science": "BDNF, NGF and IGF-1 support nerve-cell growth and new connections; most BDNF in blood is carried in platelets, so it is a research measure. IGF-1 is a routine test; NfL (nerve injury) and α-Klotho are specialty tests."
+  },
+  "22": {
+   "simply": "How well your nerves recruit muscle, and how quickly you produce force.",
+   "science": "Force rises as motor units are recruited and fire faster. Rate of force development, jump height, grip and chair stands sample that drive; CK and LDH show muscle stress if drawn at least 48 h after hard training, and nerve and junction markers (serum NfL, C-terminal agrin fragment) are specialty or research tests."
+  },
+  "23": {
+   "simply": "The power plants in your cells, and how much oxygen your body can use.",
+   "science": "Mitochondria make ATP from fat and carbohydrate using oxygen. VO₂max from a lab exercise test sets the ceiling, the lactate threshold how much of it you can hold, and FATmax the intensity where fat burning peaks; counts of mitochondria need a muscle biopsy and are research only."
+  },
+  "24": {
+   "simply": "How your tendons, cartilage and bone build and break down collagen.",
+   "science": "Collagen is laid down and remodelled in response to load. P1NP and CTX-1 in a fasting morning blood draw read bone collagen formation and breakdown; COMP and hyaluronic acid relate to cartilage, and symptom scores and ultrasound read the tendons themselves."
+  },
+  "25": {
+   "simply": "The balance between your body's 'go' and 'rest' systems, read through your heart rate.",
+   "science": "The vagus nerve slows the heart and adds beat-to-beat variation; sympathetic drive speeds it up. Morning HRV (RMSSD, 7-day average), resting heart rate and heart-rate recovery after effort track that balance and how you recover from training."
+  },
+  "27": {
+   "simply": "How training and protein turn into new muscle.",
+   "science": "Resistance training and protein switch on mTOR signalling, which builds muscle protein; older muscle needs more protein in a meal for the same response. Lean mass from DXA and strength tests show the result; the signalling itself can only be read in a muscle biopsy."
+  },
+  "28": {
+   "simply": "Your average blood sugar over weeks to months, and the sugar damage it leaves on proteins.",
+   "science": "Glucose binds to proteins over time: HbA1c reads about three months of exposure on haemoglobin, and fructosamine about two to three weeks. Long-lived proteins build up advanced glycation end products (AGEs), read in the skin by autofluorescence."
+  },
+  "29": {
+   "simply": "How well your blood vessels widen, and how they keep their inner lining in repair.",
+   "science": "The endothelium releases nitric oxide to relax the artery wall. Flow-mediated dilation measures that widening by ultrasound; blood pressure, von Willebrand factor and ADMA are indirect markers."
+  },
+  "30": {
+   "simply": "The enzymes and molecules that neutralise reactive oxygen and keep your cells in balance.",
+   "science": "Glutathione, glutathione peroxidase (which needs selenium), superoxide dismutase and catalase handle reactive oxygen species. The GSH:GSSG ratio, the enzymes' activity and damage markers (F2-isoprostanes, 8-OHdG) are specialty tests; MDA/TBARS is not specific."
+  },
+  "31": {
+   "simply": "Cells that have stopped dividing but linger, and the inflammatory signals they release.",
+   "science": "Senescent cells release a mix of proteins called the SASP (IL-6, IL-8, MMP-3, PAI-1, GDF-15). Plasma SASP panels and p16INK4a in T cells are specialty tests; tissue markers are research only."
+  },
+  "33": {
+   "simply": "How well you see, and the health of your retina, optic nerve and lens.",
+   "science": "Acuity and contrast sensitivity measure everyday vision, and eye pressure is a routine eye-check reading. Macular pigment (lutein and zeaxanthin) is measured by flicker photometry, and the retinal nerve fibre layer by OCT."
+  },
+  "35": {
+   "simply": "How many small blood vessels feed your muscles; they can be counted only in a muscle sample.",
+   "science": "Endurance training adds capillaries around muscle fibres, which is seen in biopsies. VEGF-A and angiopoietins in blood do not reflect muscle capillaries, so no blood test reads this."
+  }
+ }
+}

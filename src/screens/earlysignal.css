@@ -1,0 +1,13 @@
+/* A supplement's early signal (Phase 16, board 178; 1.10.0-alpha.75). Loaded with it. */
+.es-card { color: var(--ink); }
+.es-pill { font-size: 12px; font-weight: 700; border-radius: 8px; padding: 3px 8px; background: var(--amber-tint); color: var(--amber-text); white-space: nowrap; }
+.es-pill--not { background: var(--icon-bg); color: var(--muted); }
+.es-line { margin: 4px 0; font-size: 13.5px; line-height: 19px; background: var(--icon-bg); border-radius: 12px; padding: 9px 11px; }
+.es-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
+.es-nums > span { background: var(--icon-bg); border-radius: 12px; padding: 8px 9px; font-size: 12px; color: var(--muted); line-height: 16px; }
+.es-nums b { display: block; font: 700 18px var(--font-head); color: var(--ink); }
+.es-kv { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 4px 10px; font-size: 13.5px; line-height: 19px; margin: 6px 0 0; }
+.es-kv dt { color: var(--muted); font-size: 12px; line-height: 17px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; padding-top: 1px; }
+.es-kv dd { margin: 0; }
+.es-src { font-size: 12.5px; line-height: 17px; color: var(--muted); margin: 6px 0 0; }
+.es-src a { color: var(--accent-ink); }

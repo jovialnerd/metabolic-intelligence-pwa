@@ -1,8 +1,8 @@
 import type { DayType } from '../train/plan';
-import type { DayStatus } from './readiness';
+import type { DayStatus } from './status';
 
 /**
- * Today's words (design, v0.8): warm and personal, and never claiming more than the readiness rule
+ * Today's words (design, v0.8): warm and personal, and never claiming more than the morning status
  * and your own logs show.
  */
 
@@ -22,12 +22,12 @@ export function displayName(name?: string | null): string | null {
 const DAY: Record<DayType, string> = { match: 'Match day', training: 'Training day', rest: 'Rest day' };
 export const dayName = (t: DayType | null | undefined) => (t ? DAY[t] : null);
 
-/** One welcoming line under the greeting: follows the verdict, and the day when Train knows it. */
+/** One welcoming line under the greeting: follows the morning status (1.10.0-alpha.37), and the day when Train knows it. */
 export function welcomeLine(status: DayStatus | undefined, day?: DayType | null): string {
-  if (!status) return day === 'match' ? 'Match day! Log this morning’s numbers to unlock your game plan.' : 'Log this morning’s numbers to see today’s plan.';
-  if (status === 'green') return day === 'match' ? 'Both recovery signals are in your range. Go play your game.' : 'Both recovery signals are in your range. A good day to train.';
-  if (status === 'amber') return day === 'match' ? 'One signal is off today. Warm up longer and pace your first set.' : 'One signal is off today. A lighter session keeps the week on track.';
-  return 'Your body is asking for rest today. Recovery is part of training.';
+  if (!status) return day === 'match' ? 'Match day! Check in to set today’s status.' : 'Check in to set today’s status.';
+  if (status === 'primed') return day === 'match' ? 'Every signal at or above your usual. Go play your game.' : 'Every signal at or above your usual. The day for the key session.';
+  if (status === 'steady') return day === 'match' ? 'A steady day by your numbers. Warm up well and play your game.' : 'A steady day. Train as planned.';
+  return 'Two signals agree: a recovery day. Recovery is part of training.';
 }
 
 const LINES: Record<DayType | 'any', string[]> = {
@@ -40,16 +40,17 @@ const LINES: Record<DayType | 'any', string[]> = {
 /** A short encouragement for the day: rotates daily, follows the day type, and turns to recovery on an Easy day. */
 export function dailyLine(dayIndex: number, day: DayType | null | undefined, status: DayStatus | undefined, name?: string | null): string {
   const n = displayName(name);
-  if (status === 'red') return `Listen to today’s signals${n ? `, ${n}` : ''}: an easy day now protects the next match.`;
+  if (status === 'recover') return `Listen to today’s signals${n ? `, ${n}` : ''}: an easy day now protects the next match.`;
   const set = LINES[day ?? 'any'];
   return set[((dayIndex % set.length) + set.length) % set.length]!.replace('{name}', n ? `, ${n}` : '');
 }
 
-/** Check-in scales (1–5) in words, as the check-in screen defines them: soreness and joints 1 none, 5 severe; energy 1 flat, 5 high. */
-export const SCALE: Record<'soreness' | 'joints' | 'energy', string[]> = {
+/** Check-in scales (1–5) in words, as the check-in screen defines them: soreness and joints 1 none, 5 severe; energy 1 flat, 5 high; stress 1 calm, 5 high. */
+export const SCALE: Record<'soreness' | 'joints' | 'energy' | 'stress', string[]> = {
   soreness: ['None', 'Light', 'Moderate', 'Sore', 'Severe'],
   joints: ['None', 'Light', 'Moderate', 'Painful', 'Severe'],
-  energy: ['Flat', 'Low', 'Steady', 'Good', 'High']
+  energy: ['Flat', 'Low', 'Steady', 'Good', 'High'],
+  stress: ['Calm', 'Low', 'Some', 'High', 'Very high']
 };
 export function scaleWord(metric: keyof typeof SCALE, v: number | undefined): string {
   return v === undefined ? 'Not logged' : SCALE[metric][Math.min(Math.max(Math.round(v), 1), 5) - 1]!;

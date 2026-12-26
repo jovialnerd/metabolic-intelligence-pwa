@@ -3,22 +3,28 @@ import { subparam } from '../app/router';
 import type { ImportBatch } from '../data/db';
 import { personalDb } from '../data/personal';
 import { stackChoice, touch } from '../data/settings';
-import { pack } from '../data/pack-state';
+import { pack, packSettled } from '../data/pack-state';
 import { stackContext } from '../stack/import-context';
 import { METRICS } from '../metrics/registry';
 import { commitImport, planImport, undoImport, type HeldItem, type ImportPlan } from '../import/pipeline';
 import { parseFile, recogniseFile, type Recognised } from '../import/run';
 import { CLOUD_HINT, isUnreadable } from '../import/cloud';
 import { downloadText, TEMPLATES } from '../import/templates';
+import type { HcState } from '../import/types';
+import { HC_EXPORT_SOURCE } from '../import/sources/hc-choice';
+import { foundIn, newPart, span, type Found, type NewPart } from '../import/found';
+import { quoteDay } from '../import/morning';
+import { usableDate } from '../markers/dates';
+import { titleCase } from '../ui/title';
 
-type Result = { batchId: number; added: number; sessionsAdded: number; stackAdded: number; heldKept: number };
+type Result = { batchId: number; added: number; sessionsAdded: number; stackAdded: number; heldKept: number; labelled?: number };
 
 type Step =
   | { name: 'choose'; error?: string }
   | { name: 'opening'; fileName: string }
   | { name: 'recognised'; r: Recognised; since: string }
-  | { name: 'reading'; r: Recognised; done: number; total: number }
-  | { name: 'check'; r: Recognised; plan: ImportPlan; keep: Set<string> }
+  | { name: 'reading'; r: Recognised; done: number; total: number; unit?: string }
+  | { name: 'check'; r: Recognised; plan: ImportPlan; keep: Set<string>; hc?: HcState; found?: Found[]; fresh?: NewPart | null; days?: string | null }
   | { name: 'saving'; plan: ImportPlan }
   | { name: 'done'; plan: ImportPlan; result: Result; undone: boolean };
 
@@ -88,18 +94,26 @@ export function Import() {
   async function read(r: Recognised, since: string) {
     setStep({ name: 'reading', r, done: 0, total: 0 });
     try {
-      const parsed = await parseFile(r, since ? { sessionsSince: since } : {}, (done, total) => setStep({ name: 'reading', r, done, total }));
+      // Health Connect's export takes each kind from one app, as the sync does: the same choice for both routes.
+      const hc = r.adapter.id === HC_EXPORT_SOURCE ? await (await import('../app/hcsync')).exportState() : undefined;
+      const parsed = await parseFile(r, { ...(since ? { sessionsSince: since } : {}), ...(hc ? { hc } : {}) }, (done, total, unit) => setStep({ name: 'reading', r, done, total, unit }));
+      // Opened straight after start, the pack may still be loading: dose changes need it.
+      if (!pack.value) await packSettled;
       const p = pack.value;
       const plan = await planImport(personalDb(), parsed, p ? { stack: stackContext(p, stackChoice.value) } : {});
-      setStep({ name: 'check', r, plan, keep: new Set() });
+      // Health Connect's export: what it holds and what is new (1.10.0-alpha.50).
+      const days = [...parsed.observations.map((o) => o.date.slice(0, 10)), ...parsed.sessions.map((s) => s.start.slice(0, 10))].sort();
+      const hcx = r.adapter.id === HC_EXPORT_SOURCE ? { found: foundIn(parsed), fresh: newPart(plan), days: days.length ? span(days[0]!, days.at(-1)!) : null } : {};
+      setStep({ name: 'check', r, plan, keep: new Set(), hc: parsed.hc, ...hcx });
     } catch (err) {
       setStep({ name: 'choose', error: isUnreadable(err) ? `The phone stopped handing over ${r.file.name} part-way. ${CLOUD_HINT}` : err instanceof Error ? err.message : String(err) });
     }
   }
 
-  async function save(plan: ImportPlan, keep: Set<string>) {
+  async function save(plan: ImportPlan, keep: Set<string>, hc?: HcState) {
     setStep({ name: 'saving', plan });
     const result = await commitImport(personalDb(), plan, keep);
+    if (hc) await (await import('../app/hcsync')).saveExportState(hc);
     touch();
     setStep({ name: 'done', plan, result, undone: false });
   }
@@ -136,15 +150,15 @@ export function Import() {
       {step.name === 'recognised' && <RecognisedCard step={step} onSince={(since) => setStep({ ...step, since })} onRead={() => void read(step.r, step.since)} onCancel={() => setStep({ name: 'choose' })} />}
       {step.name === 'reading' && (
         <section class="card" aria-live="polite">
-          <h2>Reading {step.r.adapter.label} export</h2>
+          <h2>Reading {step.r.adapter.label} Export</h2>
           <div class="progress" role="progressbar" aria-valuemin={0} aria-valuemax={step.total || 1} aria-valuenow={step.done}>
             <span style={{ width: `${step.total ? (100 * step.done) / step.total : 0}%` }} />
           </div>
-          <p class="small">{step.total ? `${n(step.done)} of ${n(step.total)} files` : 'Starting…'}</p>
+          <p class="small">{step.total ? `${n(step.done)} of ${n(step.total)} ${step.unit ?? 'files'}` : 'Starting…'}</p>
           {step.r.file.size > 50_000_000 && <p class="small">A large archive: on a phone this can take a minute or more. Keep the app open until it finishes.</p>}
         </section>
       )}
-      {step.name === 'check' && <Check step={step} onKeep={(keep) => setStep({ ...step, keep })} onSave={() => void save(step.plan, step.keep)} onCancel={() => setStep({ name: 'choose' })} />}
+      {step.name === 'check' && <Check step={step} onKeep={(keep) => setStep({ ...step, keep })} onSave={() => void save(step.plan, step.keep, step.hc)} onCancel={() => setStep({ name: 'choose' })} />}
       {step.name === 'saving' && (
         <section class="card">
           <p>Saving…</p>
@@ -182,7 +196,7 @@ function Choose({ dashboard, error, onPick }: { dashboard: boolean; error?: stri
     return (
       <>
         <section class="card">
-          <h2>Choose the dashboard page</h2>
+          <h2>Choose the Dashboard Page</h2>
           <p>
             The .html file of your BioAge dashboard or of the June Metabolic Intelligence dashboard. It is read on this device: nothing is uploaded, and none of the page’s code runs.
           </p>
@@ -201,9 +215,9 @@ function Choose({ dashboard, error, onPick }: { dashboard: boolean; error?: stri
   return (
     <>
       <section class="card">
-        <h2>Choose a file</h2>
+        <h2>Choose a File</h2>
         <p>
-          The export ZIP that Withings or Polar emailed you, one Withings CSV, a CSV made from one of the templates below, or one of your old dashboard pages (.html). It is read on this device; nothing is uploaded.
+          The export ZIP that Withings or Polar emailed you, Health Connect’s export ZIP, one Withings CSV, a CSV made from one of the templates below, or one of your old dashboard pages (.html). It is read on this device; nothing is uploaded.
         </p>
         <p class="small">Choose a copy saved on this phone. A file still only in iCloud Drive or Google Drive has to be downloaded first.</p>
         {picker('Choose file')}
@@ -219,7 +233,7 @@ function Choose({ dashboard, error, onPick }: { dashboard: boolean; error?: stri
 export function Templates() {
   return (
     <section class="card" id="templates">
-      <h2>CSV templates</h2>
+      <h2>CSV Templates</h2>
       <p class="small">One header row, ISO dates (YYYY-MM-DD), dot decimals. Blank cells stay blank; the EXAMPLE row is skipped.</p>
       <div class="rows">
         {TEMPLATES.map((t) => (
@@ -244,9 +258,9 @@ function RecognisedCard({ step, onSince, onRead, onCancel }: { step: Extract<Ste
   const range = r.summary.sessions;
   return (
     <section class="card">
-      <h2 data-testid="recognised">Recognised: {r.summary.title ?? (r.adapter.id === 'morning' ? r.adapter.label : `${r.adapter.label} export`)}</h2>
+      <h2 data-testid="recognised">Recognised: {titleCase(r.summary.title ?? (r.adapter.id === 'morning' ? r.adapter.label : `${r.adapter.label} export`))}</h2>
       <p class="small">
-        {r.file.name} · {r.src.kind === 'zip' ? `${n(r.src.names.length)} files inside` : /\.html?$/i.test(r.file.name) ? 'web page' : 'CSV'}
+        {r.file.name} · {r.src.kind === 'zip' ? `${count(r.src.names.length, 'file')} inside` : /\.html?$/i.test(r.file.name) ? 'web page' : 'CSV'}
       </p>
       {r.summary.lines.map((l) => (
         <p key={l}>{l}</p>
@@ -286,8 +300,12 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
   const addingCheckIns = plan.addCheckIns.length + plan.held.filter((h) => h.checkIn && keep.has(h.key)).length;
   const addingStack = plan.addStack.length + plan.held.filter((h) => h.stack && keep.has(h.key)).length;
   const snapshots = plan.addSnapshots.length;
+  // Stored Polar workouts that get Polar's physical settings or Muscle Load (1.10.0-alpha.35) without another change.
+  const labels = plan.labelSessions?.length ?? 0;
+  const synced = plan.replaceValues.length;
   return (
     <>
+      {step.found && <HcFound step={step} />}
       <section class="card" data-testid="check">
         <h2>Check</h2>
         <div class="rows">
@@ -325,6 +343,19 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
               <span class="value" data-testid="new-sessions">{n(plan.addSessions.length)}</span>
             </div>
           )}
+          {(plan.replaceSessions.length > 0 || synced > 0) && (
+            <div class="row">
+              <span class="label">Replace what the sync stored</span>
+              <span class="value value--wrap" data-testid="replaces">
+                {[
+                  plan.replaceSessions.length ? count(plan.replaceSessions.length, 'workout') : '',
+                  synced ? count(synced, 'sleep value') : ''
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+              </span>
+            </div>
+          )}
           <div class="row">
             <span class="label">Already stored, skipped</span>
             <span class="value" data-testid="duplicates">{n(plan.duplicates + plan.sessionDuplicates)}</span>
@@ -353,7 +384,7 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
 
       {plan.held.length > 0 && (
         <section class="card card--amber">
-          <h2>Need your decision</h2>
+          <h2>Need Your Decision</h2>
           <p>Left unticked, a held value is skipped and the stored one stays. Tick Keep to add it.</p>
           <div class="actions">
             <button class="btn" onClick={() => onKeep(new Set(plan.held.map((h) => h.key)))}>
@@ -383,7 +414,7 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
 
       {(plan.skipped.length > 0 || plan.warnings.length > 0 || plan.inFileConflicts > 0) && (
         <section class="card">
-          <h2>Left out</h2>
+          <h2>Left Out</h2>
           <ul class="plain">
             {plan.skipped.map((s) => (
               <li key={s.why}>
@@ -402,10 +433,41 @@ function Check({ step, onKeep, onSave, onCancel }: { step: Extract<Step, { name:
         <button class="btn" onClick={onCancel}>
           Cancel
         </button>
-        <button class="btn btn--primary" onClick={onSave} disabled={adding + addingSessions + addingCheckIns + addingStack + snapshots === 0} data-testid="save">
-          {snapshots ? (adding ? `Keep the snapshot and add ${count(adding, 'value')}` : 'Keep the snapshot') : addingStack && !adding ? `Add ${count(addingStack, 'dose change')}` : <>Add {count(adding, 'value')}{addingSessions ? ` and ${count(addingSessions, 'workout')}` : ''}</>}
+        <button class="btn btn--primary" onClick={onSave} disabled={adding + addingSessions + addingCheckIns + addingStack + snapshots + labels === 0} data-testid="save">
+          {labels && adding + addingSessions + addingCheckIns + addingStack + snapshots === 0 ? `Add Polar’s settings to ${count(labels, 'workout')}` : snapshots ? (adding ? `Keep the snapshot and add ${count(adding, 'value')}` : 'Keep the snapshot') : addingStack && !adding ? `Add ${count(addingStack, 'dose change')}` : <>Add {count(adding, 'value')}{addingSessions ? ` and ${count(addingSessions, 'workout')}` : ''}</>}
         </button>
       </div>
+    </>
+  );
+}
+
+/** Health Connect's export (board 121): what it holds, and what this import adds. */
+function HcFound({ step }: { step: Extract<Step, { name: 'check' }> }) {
+  const f = step.fresh;
+  return (
+    <>
+      <section class="card" data-testid="hcx-found">
+        <h2>Found</h2>
+        <p class="small">{step.r.file.name}{step.days ? ` · ${step.days}` : ''}</p>
+        <div class="rows">
+          {step.found!.map((x) => (
+            <div class="row row--tall" key={x.what}>
+              <span class="label"><b>{x.what}</b> · {x.detail}</span>
+              <span class="value" aria-hidden="true">✓</span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section class="card" data-testid="hcx-new">
+        <span class="eyebrow">New since your last import</span>
+        {f ? (
+          <p>
+            <b>{f.words}</b>{f.when ? ` (${f.when})` : ''}.
+          </p>
+        ) : (
+          <p>Nothing new: everything in this export is already here.</p>
+        )}
+      </section>
     </>
   );
 }
@@ -416,7 +478,7 @@ function Done({ step, onUndo, onAnother, dashboard }: { step: Extract<Step, { na
   const audit = !undone && plan.addSnapshots.some((s) => s.kind === 'bioage');
   return (
     <section class="card" data-testid="done">
-      <h2>{undone ? 'Import undone' : 'Imported'}</h2>
+      <h2>{undone ? 'Import Undone' : 'Imported'}</h2>
       <p>
         {result.stackAdded && !result.added
           ? undone
@@ -427,6 +489,7 @@ function Done({ step, onUndo, onAnother, dashboard }: { step: Extract<Step, { na
           : plan.addSnapshots.length
             ? `Kept a snapshot of ${plan.fileName}${result.added ? ` and added ${count(result.added, 'value')}` : ''} on this device.`
             : `Added ${count(result.added, 'value')}${result.sessionsAdded ? ` and ${count(result.sessionsAdded, 'workout')}` : ''} from ${plan.fileName}.`}
+        {!undone && (result.labelled ?? 0) > 0 && ` Polar’s physical settings and Muscle Load joined ${count(result.labelled ?? 0, 'stored workout')}.`}
       </p>
       <div class="actions">
         {!undone && (
@@ -461,29 +524,65 @@ function Done({ step, onUndo, onAnother, dashboard }: { step: Extract<Step, { na
   );
 }
 
+/**
+ * Values stored with a date that is not a real day (taken in before 1.10.0-alpha.24 checked them, such as a DEXA scan
+ * dated 2026-15-12), by import. The screens leave them out; Past imports says which import to undo.
+ */
+type Unreal = Map<number, { n: number; dates: string[] }>;
+
+async function unrealByBatch(): Promise<Unreal> {
+  const db = personalDb();
+  const found = new Map<number, { n: number; dates: Set<string> }>();
+  const add = (r: { date: string; batchId?: number }) => {
+    if (r.batchId === undefined || usableDate(r.date)) return;
+    const f = found.get(r.batchId) ?? { n: 0, dates: new Set<string>() };
+    f.n += 1;
+    f.dates.add(r.date.slice(0, 10));
+    found.set(r.batchId, f);
+  };
+  await db.markerLogs.each(add);
+  await db.checkIns.each(add);
+  return new Map([...found].map(([id, f]) => [id, { n: f.n, dates: [...f.dates] }]));
+}
+
 function PastImports() {
   const [rows, setRows] = useState<ImportBatch[] | null>(null);
+  const [unreal, setUnreal] = useState<Unreal>(new Map());
   const [confirming, setConfirming] = useState<number | null>(null);
   const load = () =>
-    void personalDb()
-      .imports.orderBy('createdAt')
-      .reverse()
-      .filter((b) => b.kind !== 'form')
-      .limit(8)
-      .toArray()
-      .then(setRows);
+    void (async () => {
+      const db = personalDb();
+      const recent = await db.imports.orderBy('createdAt').reverse().filter((b) => b.kind !== 'form').limit(8).toArray();
+      const found = await unrealByBatch();
+      // An import holding such values stays listed however old it is, so it can be undone.
+      const shown = new Set(recent.map((b) => b.id));
+      const older = (await db.imports.bulkGet([...found.keys()].filter((id) => !shown.has(id))))
+        .filter((b): b is ImportBatch => !!b && !b.undoneAt)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      setUnreal(found);
+      setRows([...recent, ...older]);
+    })();
   useEffect(load, []);
   if (!rows?.length) return null;
   return (
     <section class="card">
-      <h2>Past imports</h2>
+      <h2>Past Imports</h2>
       <div class="rows">
         {rows.map((b) => (
-          <div class="row" key={b.id}>
+          <div class={b.id != null && unreal.has(b.id) ? 'row row--tall' : 'row'} key={b.id}>
             <span class="label">
               {b.fileName}
               <br />
               {b.createdAt.slice(0, 10)} · {count(b.rowsAdded, 'value')}{b.sessionsAdded ? ` · ${count(b.sessionsAdded, 'workout')}` : ''}
+              {b.id != null && unreal.has(b.id) ? (
+                <>
+                  <br />
+                  <span class="small small--warn" data-testid="unreal-dates">
+                    {count(unreal.get(b.id)!.n, 'value')} with a date that is not a real date ({unreal.get(b.id)!.dates.slice(0, 3).map(quoteDay).join('; ')}),
+                    left out of every screen. Undo this import, then import the file again with the date fixed.
+                  </span>
+                </>
+              ) : null}
             </span>
             {b.undoneAt ? (
               <span class="pill pill--warn">Undone</span>

@@ -79,7 +79,38 @@ export const LAB_DEFS: Def[] = [
   { id: 'vitamin_d_25oh', label: '25(OH)D', unit: 'nmol/L', units: { 'ng/mL': 1000 / 400.64 }, range: [5, 500], tier: R, category: 12, group: 'Vitamins', decimals: 1, list: true, aliases: ['vitamin_d', '25ohd', '25_oh_vitamin_d', 'vitd'] },
   { id: 'b12', label: 'Vitamin B12', unit: 'pmol/L', units: { 'pg/mL': 1000 / 1355.37 }, range: [30, 2000], tier: R, category: 12, group: 'Vitamins', decimals: 0, list: true, aliases: ['vitamin_b12', 'cobalamin'] },
   { id: 'ferritin', label: 'Ferritin', unit: 'µg/L', units: { 'ng/mL': 1, 'ug/L': 1 }, range: [2, 5000], tier: R, category: 12, group: 'Vitamins', decimals: 0, list: true },
-  { id: 'omega3_index', label: 'Omega-3 Index', unit: '%', range: [1, 20], tier: S, category: 11, group: 'Vitamins', decimals: 1, list: true, aliases: ['omega_3_index'] }
+  { id: 'omega3_index', label: 'Omega-3 Index', unit: '%', range: [1, 20], tier: S, category: 11, group: 'Vitamins', decimals: 1, list: true, aliases: ['omega_3_index'] },
+  // 1.10.0-alpha.29: the routine and specialty tests the Metabolism categories list (Micronutrient Status, Hydration,
+  // Bleeding-Risk Monitoring, Hormonal, Genetic & Epigenetic). Molar masses: folic acid 441.40 g/mol; homocysteine
+  // 135.18 g/mol; zinc 65.38 g/mol; IGF-1 (mature peptide, 70 amino acids) 7,649 g/mol. Sodium and potassium are
+  // monovalent, so mEq/L = mmol/L.
+  { id: 'folate', label: 'Folate (serum)', unit: 'nmol/L', units: { 'ng/mL': 1000 / 441.4, 'µg/L': 1000 / 441.4, 'ug/L': 1000 / 441.4 }, range: [1, 150], tier: R, category: 12, group: 'Vitamins', decimals: 1, list: true, aliases: ['serum_folate', 'folic_acid'] },
+  { id: 'homocysteine', label: 'Homocysteine', unit: 'µmol/L', units: { 'umol/L': 1, 'mg/L': 1000 / 135.18 }, range: [1, 200], tier: R, category: 12, group: 'Vitamins', decimals: 1, list: true, aliases: ['hcy', 'total_homocysteine'] },
+  { id: 'zinc_plasma', label: 'Zinc (plasma)', unit: 'µmol/L', units: { 'umol/L': 1, 'µg/dL': 10 / 65.38, 'ug/dL': 10 / 65.38 }, range: [2, 50], tier: R, category: 12, group: 'Vitamins', decimals: 1, list: true, aliases: ['zinc', 'serum_zinc', 'plasma_zinc'] },
+  { id: 'transferrin_sat', label: 'Transferrin saturation', unit: '%', range: [1, 100], tier: R, category: 12, group: 'Vitamins', decimals: 0, list: true, aliases: ['tsat', 'iron_saturation', 'transferrin_saturation'] },
+  { id: 'sodium', label: 'Sodium', unit: 'mmol/L', units: { 'mEq/L': 1 }, range: [100, 180], tier: R, category: 18, group: 'Electrolytes', decimals: 0, list: true, aliases: ['na', 'serum_sodium'] },
+  { id: 'potassium', label: 'Potassium', unit: 'mmol/L', units: { 'mEq/L': 1 }, range: [1.5, 9], tier: R, category: 18, group: 'Electrolytes', decimals: 1, list: true, aliases: ['k', 'serum_potassium'] },
+  { id: 'inr', label: 'PT/INR', unit: 'INR', range: [0.5, 10], tier: R, category: 16, group: 'Blood', decimals: 1, list: true, aliases: ['pt_inr', 'international_normalized_ratio'] },
+  { id: 'igf1', label: 'IGF-1', unit: 'nmol/L', units: { 'ng/mL': 1 / 7.649, 'µg/L': 1 / 7.649, 'ug/L': 1 / 7.649 }, range: [1, 150], tier: R, category: 2, group: 'Hormones', decimals: 1, list: true, aliases: ['igf_1', 'somatomedin_c'] },
+  // Epigenetic clocks are a specialty test: DunedinPACE is years of biological ageing per calendar year (1.0 is the
+  // average pace); GrimAge2 is reported as an age in years.
+  { id: 'dunedinpace', label: 'DunedinPACE', unit: 'y/y', range: [0.4, 2], tier: S, category: 19, group: 'Ageing tests', decimals: 2, list: true, aliases: ['dunedin_pace', 'pace_of_aging'] },
+  { id: 'grimage2', label: 'GrimAge2', unit: 'y', range: [15, 120], tier: S, category: 19, group: 'Ageing tests', decimals: 1, list: true, aliases: ['grimage', 'grim_age'] },
+  // 1.10.0-alpha.57: a marker for each of the seven categories that had none (4, 9, 10, 17, 30, 31, 33). The extra units
+  // are the same quantity under another name, not conversions: 1 pg/mL = 1 ng/L, 1 µg/g = 1 mg/kg, 1 µM = 1 µmol/L,
+  // and bicarbonate is monovalent, so mEq/L = mmol/L.
+  // Gut Microbiome (4): faecal calprotectin, a routine stool test of inflammation in the gut.
+  { id: 'calprotectin', label: 'Faecal calprotectin', unit: 'µg/g', units: { 'mg/kg': 1, 'ug/g': 1 }, range: [0, 6000], tier: R, category: 4, group: 'Gut', decimals: 0, list: true, aliases: ['fecal_calprotectin', 'faecal_calprotectin'] },
+  // Respiratory & Acid-Base (17): venous bicarbonate, on a routine electrolyte panel.
+  { id: 'bicarbonate', label: 'Bicarbonate (venous)', unit: 'mmol/L', units: { 'mEq/L': 1 }, range: [5, 50], tier: R, category: 17, group: 'Electrolytes', decimals: 0, list: true, aliases: ['hco3', 'bicarb', 'total_co2'] },
+  // Ocular & Visual Function (33): eye pressure from an eye check.
+  { id: 'iop', label: 'Eye pressure (IOP)', unit: 'mmHg', range: [3, 70], tier: R, category: 33, group: 'Eyes', decimals: 0, list: true, aliases: ['intraocular_pressure'] },
+  // Specialty tests: Cytokines & Myokines (10, also Inflammation 3 and the SASP 31), Cellular Senescence & SASP (31),
+  // Cell Homeostasis (9), Antioxidant Defence (30).
+  { id: 'il6', label: 'IL-6', unit: 'pg/mL', units: { 'ng/L': 1 }, range: [0, 1000], tier: S, category: 10, group: 'Ageing tests', decimals: 1, list: true, aliases: ['interleukin_6', 'il_6'] },
+  { id: 'gdf15', label: 'GDF-15', unit: 'pg/mL', units: { 'ng/L': 1 }, range: [50, 20000], tier: S, category: 31, group: 'Ageing tests', decimals: 0, list: true, aliases: ['gdf_15'] },
+  { id: 'nad_blood', label: 'NAD+ (whole blood)', unit: 'µmol/L', units: { 'µM': 1, uM: 1, 'umol/L': 1 }, range: [1, 150], tier: S, category: 9, group: 'Ageing tests', decimals: 1, list: true, aliases: ['nad', 'nad_plus', 'whole_blood_nad'] },
+  { id: 'gsh_gssg', label: 'GSH:GSSG ratio (whole blood)', unit: 'ratio', range: [0.5, 1000], tier: S, category: 30, group: 'Ageing tests', decimals: 0, list: true, aliases: ['gsh_gssg_ratio', 'glutathione_ratio'] }
 ];
 
 /** DEXA (copied from the clinic report). ALMI is derived from ALM and height, not stored. */
@@ -118,5 +149,20 @@ export const FIELD_DEFS: Def[] = [
   { id: 'grip_strength', label: 'Grip strength', unit: 'kg', units: { lb: 0.45359237 }, range: [5, 100], tier: F, category: 22, group: 'Field tests', decimals: 1, list: true },
   { id: 'isometric_pull', label: 'Isometric pull, peak', unit: 'kg', units: { lb: 0.45359237, N: 1 / 9.80665 }, range: [20, 500], tier: F, category: 27, group: 'Field tests', decimals: 0, list: true },
   { id: 'hrr_1min', label: 'Heart-rate recovery, 1 min', unit: 'bpm', range: [2, 80], tier: F, category: 25, group: 'Field tests', decimals: 0, list: true },
-  { id: 'lactate_threshold_hr', label: 'Heart rate at lactate threshold', unit: 'bpm', range: [80, 210], tier: F, category: 23, group: 'Field tests', decimals: 0, list: true }
+  { id: 'lactate_threshold_hr', label: 'Heart rate at lactate threshold', unit: 'bpm', range: [80, 210], tier: F, category: 23, group: 'Field tests', decimals: 0, list: true },
+  // 1.10.0-alpha.19: relative 30-second sit-to-stand power, worked out from rises, chair height and body height
+  // with Alcazar 2021's equation (src/content/science.ts, stsPowerRel). No other unit: W/kg is how it is reported.
+  { id: 'sts_power_rel', label: 'Chair-rise power (30 s)', unit: 'W/kg', range: [0.5, 15], tier: F, category: 22, group: 'Field tests', decimals: 2, list: true },
+  // 1.10.0-alpha.26: three field tests with published values by age (src/content/science-v1.json).
+  // Chair stands: the count of the same 30-second chair rise, 45 cm chair, arms crossed (Suetta 2019).
+  { id: 'sts_30s', label: 'Chair stands in 30 s', unit: 'stands', range: [0, 60], tier: F, category: 22, group: 'Field tests', decimals: 0, list: true },
+  // Fastest safe walk over 10 m from a standing start (Suetta 2019); entered as seconds, stored as speed.
+  { id: 'gait_speed_max', label: 'Fastest walk, 10 m', unit: 'm/s', range: [0.3, 4], tier: F, category: 22, group: 'Field tests', decimals: 2, list: true },
+  // One leg, eyes closed, barefoot, arms crossed; best of 3, stopped at 45 s (Springer 2007).
+  { id: 'single_leg_stance_ec', label: 'Single-leg balance, eyes closed', unit: 's', range: [0, 120], tier: F, category: 24, group: 'Field tests', decimals: 1, list: true },
+  // 1.10.0-alpha.57: two home readings. Oxygen saturation at rest from a finger oximeter (Respiratory & Acid-Base, 17).
+  // Visual acuity in logMAR from a printed chart, both eyes with your usual glasses (Ocular & Visual Function, 33):
+  // 0.0 is 6/6 (20/20); lower is sharper. Only logMAR is taken, so no Snellen fraction is converted.
+  { id: 'spo2', label: 'Oxygen saturation (SpO₂, at rest)', unit: '%', range: [50, 100], tier: F, category: 17, group: 'Field tests', decimals: 0, list: true, aliases: ['oxygen_saturation', 'sao2'] },
+  { id: 'visual_acuity', label: 'Visual acuity (logMAR)', unit: 'logMAR', range: [-0.3, 1.6], tier: F, category: 33, group: 'Field tests', decimals: 2, list: true, aliases: ['va_logmar', 'logmar'] }
 ];

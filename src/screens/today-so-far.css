@@ -1,0 +1,7 @@
+/* Today So Far (board 116, 1.10.0-alpha.41): the evening top card. */
+.brief--evening { --st: var(--accent); }
+.card .brief--evening .brief__w, .brief--evening .brief__w { font-size: 28px; line-height: 34px; }
+.tsf { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+.tsf li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--ground); }
+.tsf a, .tsf__k a { font-weight: 600; }
+.tsf__k { display: grid; gap: 2px; margin-top: 4px; }

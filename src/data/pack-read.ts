@@ -24,7 +24,7 @@ export async function readPack(db: PackDB): Promise<DataPack> {
     return rest;
   };
   return {
-    schema: 1,
+    schema: m.schema === 2 ? 2 : 1,
     pack: String(m.pack ?? ''),
     source: (m.source ?? { workbook: '', sha256: '', title: null, summary: null }) as DataPack['source'],
     counts: (m.counts ?? {}) as DataPack['counts'],
@@ -38,6 +38,7 @@ export async function readPack(db: PackDB): Promise<DataPack> {
     watchlist: watchlist.map(strip),
     sources,
     notes,
+    pairings: (m.pairings ?? []) as NonNullable<DataPack['pairings']>,
     checks: (m.checks ?? { stackTotals: {}, stackStatus: {} }) as DataPack['checks']
   };
 }

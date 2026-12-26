@@ -105,6 +105,10 @@ describe('Polar adapter', () => {
     expect(find(p.observations, 'sleep_duration', '2026-03-01')?.value).toBe(27000);
     expect(find(p.observations, 'sleep_deep', '2026-03-01')?.value).toBe(7200);
     expect(find(p.observations, 'sleep_efficiency', '2026-03-01')?.value).toBe(92.5);
+    // Bedtime and wake time from the hypnogram's local times, as minutes from midnight of the night (the morning you woke).
+    expect(find(p.observations, 'sleep_start', '2026-03-01')?.value).toBe(-47);
+    expect(find(p.observations, 'sleep_end', '2026-03-01')?.value).toBe(422);
+    expect(find(p.observations, 'sleep_start', '2018-05-01')).toBeUndefined();
     expect(find(p.observations, 'sleep_score', '2026-03-01')?.value).toBe(77.5);
     expect(find(p.observations, 'sleep_duration', '2018-05-01')?.value).toBe(24330);
     expect(find(p.observations, 'sleep_deep', '2018-05-01')).toBeUndefined();
@@ -134,8 +138,12 @@ describe('Polar adapter', () => {
       perceivedLoad: 450,
       rpe: 'hard',
       device: 'Polar Vantage V2',
-      externalId: 'session-new'
+      externalId: 'session-new',
+      muscleLoad: 812,
+      phys: { max: 182, rest: 55, curve: 'b' }
     });
+    // Nothing else from the physical settings is kept.
+    expect(Object.keys(p.sessions[0]!.phys!).sort()).toEqual(['curve', 'max', 'rest']);
     // The older workout, minute-level activity and raw samples are never unpacked.
     expect(read.some((n) => n.includes('2020-06-01'))).toBe(false);
     expect(read.some((n) => /^(activity-|247ohr_|ppi_samples_|nightly_recovery_blob_|sleep_wake_)/.test(n))).toBe(false);

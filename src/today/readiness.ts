@@ -1,6 +1,10 @@
 import type { MarkerLog } from '../data/db';
 
 /**
+ * Retired in 1.10.0-alpha.37: the morning briefing (src/today/status.ts) replaced this Ready / Caution / Easy day rule
+ * everywhere. Nothing in the app imports it; it stays, with its tests, until it is removed.
+ *
+ *
  * The morning readiness rule from the design (mockups 1 and 2): HRV inside its 7-day band
  * and overnight heart rate no more than 5 bpm over its baseline. Two red days in a row
  * suggest a deload week. A training guide from the app's own rule, not medical advice.

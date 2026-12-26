@@ -1,33 +1,42 @@
 import { expect, test } from '@playwright/test';
 
-test('readiness hero: no verdict yet, the rule opens in words, and the plan sits inside it', async ({ page }) => {
-  await page.goto('/');
-  const hero = page.getByTestId('readiness');
-  await expect(hero).toContainText('NO VERDICT');
-  await expect(hero.getByRole('img', { name: 'No readiness verdict yet' })).toBeVisible();
-  await expect(hero.getByTestId('plan-line')).toBeVisible();
-  await expect(page.getByTestId('readiness-rule')).toHaveCount(0);
-  await hero.getByTestId('readiness-why').click();
-  await expect(page.getByTestId('readiness-rule')).toContainText('7-night band');
-  await expect(hero.getByTestId('readiness-why')).toHaveAttribute('aria-expanded', 'true');
+test('the briefing before a check-in: no status yet, the check-in button, and the plan sits inside it (1.10.0-alpha.37)', async ({ page }) => {
+  await page.goto('/#/today/readiness');
+  const brief = page.getByTestId('briefing');
+  await expect(brief.getByTestId('briefing-status')).toHaveText('No Status Yet');
+  await expect(brief.getByTestId('briefing-lead')).toHaveText('Your status and today’s three come with the check-in: about 45 seconds.');
+  await expect(brief.getByTestId('plan-line')).toBeVisible();
+  await expect(brief.getByTestId('briefing-why')).toHaveCount(0);
+  await expect(page.getByTestId('why')).toContainText('No Status Yet');
+  await expect(page.getByTestId('why-rule')).toContainText('Recover: two separate signals below your usual at once');
+  await expect(page.locator('main')).not.toContainText(/\bREADY\b|Go lighter|EASY DAY|CAUTION/);
 });
 
-test('no check-in yet: a check-in button, the baseline being built, and the body card asks for the check-in', async ({ page }) => {
+test('no check-in yet: Your Numbers waits, the briefing asks for the check-in, and the body card too', async ({ page }) => {
   await page.goto('/');
-  const hero = page.getByTestId('readiness');
-  await expect(hero).toContainText('Unlock today’s plan');
-  await expect(page.getByTestId('baseline')).toContainText('HRV 0 of 5 nights · heart rate 0 of 14 nights');
-  await expect(page.getByTestId('tiles')).toContainText('Building your band · 0 of 5 nights');
-  await expect(page.getByTestId('body')).toContainText('Soreness, joints and energy are part of the morning check-in');
-  await expect(page.getByTestId('daily-line')).toBeVisible();
+  await expect(page.getByTestId('briefing')).toContainText('No Status Yet');
+  const nums = page.getByTestId('focus-readiness');
+  await expect(nums).toContainText('Your Numbers');
+  // no watch yet: the check-in and effort stand in for the night signals
+  await expect(nums).toContainText('Energy · 7 days');
+  await expect(nums).toContainText('Add a watch for HRV and night heart rate.');
+  await nums.click();
+  await expect(page).toHaveURL(/#\/today\/readiness$/);
+  await expect(page.getByTestId('briefing-signals')).toContainText('Session effort');
+  await expect(page.getByTestId('briefing-signals')).toContainText('Rate each workout');
+  // 1.10.0-alpha.42: Why this status is a screen of its own; before a check-in it carries the briefing and its button
+  await expect(page.getByTestId('why-h1')).toHaveText('No Status Yet');
   await page.getByTestId('checkin-cta').click();
   await expect(page).toHaveURL(/#\/today\/checkin/);
+  // the body card, one level down from Today
+  await page.goto('/#/today/body');
+  await expect(page.getByTestId('body')).toContainText('Soreness, joints, energy and stress are part of the morning check-in');
 });
 
 test('this week’s momentum: counts against your own targets, and a recovery target met is the win', async ({ page }) => {
   await page.goto('/');
   const week = page.getByTestId('this-week');
-  await expect(week).toContainText('This week’s momentum');
+  await expect(week).toContainText('This Week’s Momentum');
   await expect(week.getByRole('img', { name: 'Mornings logged: 0 of 7' })).toBeVisible();
   await expect(week.getByRole('link', { name: 'Set a target' })).toBeVisible();
   await expect(page.getByTestId('win')).toHaveCount(0);
@@ -46,11 +55,13 @@ test('this week’s momentum: counts against your own targets, and a recovery ta
   await expect(page).toHaveURL(/#\/insights/);
 });
 
-test('greeting: plain without a name; with the Profile name and photo it greets you, and the photo shows', async ({ page }) => {
+test('the top of Today: no greeting or date line; your photo or initial, 42 px, opens You', async ({ page }) => {
   await page.goto('/');
-  const greet = page.getByTestId('greeting');
-  await expect(greet.getByRole('heading', { level: 1 })).toHaveText(/^(Good (morning|afternoon|evening)|Welcome back)!$/);
-  await expect(greet).toContainText('Log this morning’s numbers');
+  await expect(page.getByTestId('greeting')).toHaveCount(0);
+  await expect(page.locator('.datepill')).toHaveCount(0);
+  const avatar = page.locator('.avatar-link .avatar');
+  await expect(avatar.locator('svg')).toBeVisible(); // no name yet: a person icon
+  expect((await avatar.boundingBox())!.width).toBe(42);
   await page.goto('/#/markers/profile');
   await page.getByTestId('name').fill('  Alex ');
   // a 4×2 PNG: cropped to a square and shrunk on the phone
@@ -60,12 +71,16 @@ test('greeting: plain without a name; with the Profile name and photo it greets 
   await page.getByTestId('save-personal').click();
   await expect(page.getByTestId('save-personal')).toHaveText('Saved');
   await page.goto('/');
-  await expect(page.getByTestId('greeting').getByRole('heading', { level: 1 })).toHaveText(/^(Good (morning|afternoon|evening)|Welcome back), Alex!$/);
-  await expect(page.locator('.greet .avatar img')).toHaveAttribute('src', /^data:image\/jpeg/);
+  await expect(page.locator('.avatar-link .avatar img')).toHaveAttribute('src', /^data:image\/jpeg/);
   await page.goto('/#/markers/profile');
   await expect(page.getByTestId('name')).toHaveValue('Alex');
   await page.getByTestId('photo-remove').click();
   await page.getByTestId('save-personal').click();
+  await expect(page.getByTestId('save-personal')).toHaveText('Saved');
   await page.goto('/');
-  await expect(page.locator('.greet .avatar')).toHaveText('A');
+  await expect(page.locator('.avatar-link .avatar')).toHaveText('A');
+  await page.locator('.avatar-link').click();
+  await expect(page).toHaveURL(/#\/you$/); // 1.10.0-alpha.30: the avatar opens You; Profile & inputs is its first row
+  await page.getByTestId('your-data').getByRole('link', { name: /^Profile & inputs/ }).click();
+  await expect(page).toHaveURL(/#\/markers\/profile$/);
 });

@@ -14,14 +14,14 @@ test('ingredients: search, then the detail with its evidence ledger and limit', 
 
 test('evidence map: categories open to their graded ingredients', async ({ page }) => {
   await page.goto('/#/library/evidence');
-  await expect(page.getByText(/82 rows in \d+ categories/)).toBeVisible();
+  await expect(page.getByText(/422 rows in \d+ categories/)).toBeVisible();
   await page.getByTestId('cat-27').click();
   await expect(page.getByTestId('evidence-map')).toContainText('Whey Protein Isolate');
 });
 
-test('biology asks for the dashboard, then shows its text marked unsourced', async ({ page }) => {
+test('biology shows the built-in reference, then your imported dashboard’s text instead, marked unsourced', async ({ page }) => {
   await page.goto('/#/library/biology');
-  await expect(page.getByRole('link', { name: 'Import old dashboard' })).toBeVisible();
+  await expect(page.getByTestId('bio-source')).toContainText('Reference text built into the app');
   await page.goto('/#/markers/import/dashboard');
   await page.getByTestId('import-file').setInputFiles({ name: 'Personalized_BioAge_CellHomeostasis.html', mimeType: 'text/html', buffer: Buffer.from(BIOAGE_HTML) });
   await page.getByTestId('read').click();
@@ -30,6 +30,6 @@ test('biology asks for the dashboard, then shows its text marked unsourced', asy
   await page.goto('/#/library/biology');
   await expect(page.getByText(/Text from your dashboard/)).toBeVisible();
   await page.getByTestId('bio-systems').click();
-  await expect(page.getByTestId('bio-systems')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('bio-systems')).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('bio-systems-list')).toBeVisible();
 });

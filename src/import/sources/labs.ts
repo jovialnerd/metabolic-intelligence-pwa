@@ -1,5 +1,5 @@
 import { csvObjects, parseNumber } from '../csv';
-import { ISO_DAY } from '../morning';
+import { isRealDay, quoteDay } from '../morning';
 import { LAB_DEFS } from '../../metrics/labs';
 import { metric, metricByName, toCanonical, unitsOf } from '../../metrics/registry';
 import type { Observation, ParsedImport, SkippedPart, SourceAdapter } from '../types';
@@ -59,7 +59,7 @@ export const labs: SourceAdapter = {
       const m = metricByName(markerName);
       const date = (r[dateCol] ?? '').trim();
       if (!m) { leave('not a marker this app knows', markerName || '(blank)'); continue; }
-      if (!ISO_DAY.test(date)) { leave('the date must be written YYYY-MM-DD', `${m.label} "${date || 'blank'}"`); continue; }
+      if (!isRealDay(date)) { leave('the date must be a real date written YYYY-MM-DD', `${m.label} ${quoteDay(date)}`); continue; }
       const value = parseNumber(raw.replace(/^[<>]=?\s*/, ''));
       if (!Number.isFinite(value)) { leave('the value is not a number (use a dot for decimals)', `${m.label} "${raw}"`); continue; }
       const unit = (unitCol ? r[unitCol] ?? '' : '').trim() || m.unit;

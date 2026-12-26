@@ -1,0 +1,128 @@
+/* Daily activity from Health Connect (Phase 7; revised in 1.10.0-alpha.51 and, for Today's dial and the week, alpha.52). */
+.mo { --mo-km: light-dark(#b96a14, #ffa24a); --mo-kmt: light-dark(#8f4c00, #ffb066); --mo-chip: light-dark(#f1ebe0, rgba(255,255,255,.07)); --mo-chip-on: light-dark(#ffe3dd, rgba(255,120,102,.16)); --mo-glow: light-dark(transparent, rgba(255,110,90,.6)); --mo-wt: light-dark(#a8352a, #ff9d90); --mo-w: light-dark(#d4473a, #ff8f80); --mo-deep: light-dark(#0b4f63, #3fb6d3); --mo-light: light-dark(#8fd0dd, #2b6d7c); --mo-rem: light-dark(#3a8fb7, #7cc7e8); --mo-awake: var(--gold); }
+.mo8 { background: radial-gradient(120% 55% at 0 0, light-dark(rgba(212,71,58,.08), rgba(255,120,102,.2)), transparent 58%), radial-gradient(90% 50% at 100% 100%, light-dark(transparent, rgba(120,140,255,.1)), transparent 60%), linear-gradient(180deg, light-dark(var(--card), #171b23), light-dark(var(--card), #0d1016)); }
+.mo-ic { color: var(--pa, var(--accent)); }
+.mo-h1 { margin: 4px 0 10px; }
+.mo-big { margin: 2px 0 0; font-family: var(--font-head); font-size: 30px; line-height: 36px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mo-big .small { display: block; font-family: inherit; font-weight: 600; font-size: 13px; line-height: 18px; }
+.mo-src { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.mo-chart .mo-b { fill: var(--pa, var(--accent)); }
+.mo-chart .mo-b--past { opacity: .55; }
+.mo-chart .usual { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: .55; }
+.mo-chart .val { font-size: 10.5px; font-weight: 700; fill: var(--ink); }
+.mo-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.mo-sum > div { display: grid; align-content: start; padding: 8px 10px; border-radius: 12px; background: var(--track); }
+.mo-sum b { font-family: var(--font-head); font-size: 17px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.mo-sum span { font-size: 11.5px; color: var(--muted); line-height: 15px; }
+.mo-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.mo-cal > span { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 9px; font-size: 11.5px; font-weight: 600; color: var(--ink); background: var(--track); }
+.mo-cal > span.h { font-size: 10.5px; font-weight: 700; color: var(--muted); background: none; aspect-ratio: auto; }
+.mo-cal > span.e { background: none; }
+.mo-cal > span.e--later { color: var(--muted); font-weight: 500; }
+.mo-cal > span.today { box-shadow: 0 0 0 2px var(--ink) inset; }
+.mo-wk { display: grid; gap: 8px; margin-top: 6px; }
+.mo-wk__row { display: grid; grid-template-columns: minmax(0, 6em) minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; }
+.mo-wk__t { height: 10px; border-radius: 5px; background: var(--track); overflow: hidden; }
+.mo-wk__t i { display: block; height: 100%; border-radius: 5px; background: var(--pa, var(--accent)); }
+.mo-wk__row b { font-variant-numeric: tabular-nums; }
+.mo-rows { display: grid; margin: 4px 0 0; padding: 0; list-style: none; }
+.mo-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.mo-rows li:first-child { border-top: 0; }
+.mo-rows li span { color: var(--muted); font-size: 12.5px; }
+.mo-rows li span b { color: var(--ink); }
+.mo-rows li > b { font-variant-numeric: tabular-nums; text-align: right; }
+.mo-find { display: grid; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.mo-find li { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 19px; }
+.mo-find li svg { flex: none; margin-top: 1px; color: var(--good); }
+.mo-find li.skip svg { color: var(--muted); }
+.mo-leg svg { vertical-align: -2px; margin-right: 5px; }
+.mo-chart .mo-b--hr { fill: var(--mo-w); }
+/* The month: distance days filled, peak days ringed, each with its number. */
+.mo-cal > span.km, .mo-lv.km { background: color-mix(in srgb, var(--pa, var(--accent)) 30%, var(--card)); }
+.mo-cal > span.pk, .mo-lv.pk { background: var(--card); box-shadow: 0 0 0 1.5px var(--mo-w) inset; }
+.mo-cal > span.n, .mo-lv.n { background: var(--track); }
+.mo-cal > span small { position: absolute; bottom: 2px; font-size: 9px; line-height: 1; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mo-cal > span.pk small { color: var(--mo-wt); }
+.mo-cal > span:has(small) { place-items: start center; padding-top: 3px; }
+.mo-cal > span.today { box-shadow: 0 0 0 2px var(--ink) inset; }
+
+.mo-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+.mo-leg i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+/* 1.10.0-alpha.52: the Motion cards' own surface, the 24-hour dial (board 127) and the week (boards 122, 123). */
+.mo .mo-glow { filter: drop-shadow(0 0 5px var(--mo-glow)); }
+.mo .st-d { fill: var(--mo-deep); stroke: var(--mo-deep); } .mo .st-l, .mo .st-s { fill: var(--mo-light); stroke: var(--mo-light); } .mo .st-r { fill: var(--mo-rem); stroke: var(--mo-rem); } .mo .st-w { fill: var(--mo-awake); stroke: var(--mo-awake); }
+.mo .wk-f, .mo .hr-b, .mo .hrt { fill: var(--mo-w); } .mo .wk-f2 { fill: var(--mo-w); opacity: .4; } .mo .km-b { fill: var(--mo-km); } .mo .rt { fill: var(--mo-chip); }
+.mo-leg i.st-d { background: var(--mo-deep); } .mo-leg i.wk-f, .mo-leg i.hr-b { background: var(--mo-w); } .mo-leg i.km-b { background: var(--mo-km); }
+.mo-leg i.usual-i { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); }
+.mo-dial svg, .mo-week svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mo-dial svg { max-width: 340px; margin: 0 auto; }
+.mo-dial .trk { fill: none; stroke: var(--mo-chip); stroke-width: 12; }
+.mo-dial .arc { fill: none; stroke-width: 12; }
+.mo-dial .wk { stroke: var(--mo-w); stroke-width: 10; }
+.mo-dial .later { stroke: url(#mo-later); }
+.mo-dial .later-ln { stroke: var(--line); }
+.mo-dial .spk { stroke: var(--mo-w); stroke-width: 1.6; }
+.mo-dial .bezel { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.mo-dial .btk { stroke: var(--muted); stroke-width: 1; opacity: .55; } .mo-dial .btk--6 { stroke-width: 1.6; opacity: .9; }
+.mo-dial .hand { stroke: var(--ink); stroke-width: 1.6; } .mo-dial .hand-dot { fill: var(--ink); }
+.mo-dial .ax, .mo-week .ax { font-size: 10px; fill: var(--muted); }
+.mo-dial .dbig { font-family: var(--font-head); font-weight: 800; fill: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mo-dial .du { font-size: 15px; font-weight: 700; fill: var(--muted); letter-spacing: 0; }
+.mo-dial .dsub { font-size: 12px; font-weight: 600; fill: var(--muted); }
+.mo-dial .pk { paint-order: stroke; stroke: light-dark(var(--card), #12151c); stroke-width: 3px; stroke-linejoin: round; }
+.mo-dial .pk, .mo-week .hv { font-family: var(--font-head); font-size: 12.5px; font-weight: 800; fill: var(--mo-wt); font-variant-numeric: tabular-nums; }
+.mo-pill { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 2px auto 0; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--mo-wt); background: color-mix(in srgb, var(--mo-w) 13%, transparent); text-decoration: none; }
+.mo-pill--off { color: var(--muted); background: var(--mo-chip); }
+.mo8 .mo-leg { justify-content: center; }
+.mo-t3s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.mo-t3s--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mo-t3s--2 > :last-child:nth-child(odd) { grid-column: span 2; }
+.mo-t3 { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 10px 11px; border-radius: 16px; background: var(--mo-chip); }
+.mo-t3--off { background: transparent; border: 1.5px dashed var(--line); }
+.mo-t3 b { font-family: var(--font-head); font-size: 19px; line-height: 23px; font-variant-numeric: tabular-nums; }
+.mo-t3 b small { font-size: 12px; color: var(--muted); }
+.mo-t3 span, .mo-t3 em { font-size: 11.5px; line-height: 15px; color: var(--muted); }
+.mo-t3 em { font-style: normal; font-weight: 700; color: var(--mo-wt); }
+.mo-t3--km em { color: var(--mo-kmt); }
+.mo-t3__h { display: flex; align-items: center; gap: 5px; font-weight: 700; }
+.mo-t3__h svg { color: var(--mo-w); } .mo-t3--km .mo-t3__h svg { color: var(--mo-km); }
+.mo-mini { display: block; width: 100%; height: 8px; margin-top: 6px; }
+.mo-mini--bars { height: 22px; }
+.mo8-big { margin: 6px 0 0; font-family: var(--font-head); font-size: 38px; line-height: 42px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mo8-big small { margin-left: 6px; font-size: 17px; font-weight: 700; letter-spacing: 0; color: var(--muted); }
+.mo8-sub { margin: 2px 0 6px; font-size: 13.5px; line-height: 19px; color: var(--muted); }
+.mo8-sub b { color: var(--ink); }
+.mo-week .gl { stroke: var(--line); stroke-width: 1; }
+.mo-week .lane { font-size: 10px; font-weight: 800; letter-spacing: .06em; fill: var(--muted); }
+.mo-week .kv { font-family: var(--font-head); font-size: 12px; font-weight: 800; fill: var(--mo-kmt); }
+.mo-week .avl { font-size: 9px; font-weight: 600; fill: var(--muted); }
+.mo-week .rest { stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; opacity: .45; }
+.mo-week .chip { fill: var(--mo-chip); } .mo-week .chip--on { fill: var(--mo-chip-on); } .mo-week .chip--today { stroke: var(--ink); stroke-width: 1.4; }
+.mo-week .chip-t { font-size: 10px; font-weight: 800; fill: var(--ink); } .mo-week .chip-t--later { fill: var(--muted); font-weight: 600; }
+.mo-week .sp { font-size: 9px; font-weight: 600; fill: var(--muted); font-variant-numeric: tabular-nums; }
+/* 1.10.0-alpha.53: swiping between days, weeks and months, and the week as a picture to share. */
+.mo-pager { position: relative; display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.mo-pager::-webkit-scrollbar { display: none; }
+.mo-page { flex: 0 0 100%; min-width: 0; display: flow-root; scroll-snap-align: start; scroll-snap-stop: always; }
+.mo-nav { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; }
+.mo-nav__b { display: grid; place-items: center; width: 36px; height: 34px; border: 1px solid light-dark(rgba(0,0,0,.08), rgba(255,255,255,.12)); border-radius: 10px; background: var(--mo-chip); color: var(--ink); cursor: pointer; }
+.mo-nav__b:disabled { opacity: .35; cursor: default; }
+.mo-nav .small { flex: 1; text-align: center; font-weight: 600; white-space: nowrap; }
+.mo-back, .mo-share { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--mo-wt); text-decoration: none; }
+.mo-share { margin-top: 12px; }
+.mo8-big--none { font-size: 26px; line-height: 32px; }
+.mo-shot { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 20px; }
+.mo-shot--wait { background: var(--mo-chip); }
+.mo-share-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; }
+
+/* 1.10.0-alpha.55 (boards 135, 136): a glow behind the dial and the pill in dark; the marks in the dial's ⓘ sheet */
+.mo8 .mo-dial { background: radial-gradient(closest-side, light-dark(transparent, rgba(80,150,200,.1)), transparent 72%); }
+.mo8 .mo-pill { box-shadow: 0 0 18px -3px light-dark(transparent, rgba(255,110,90,.45)); }
+.mo-k-o { fill: none; stroke: var(--mo-w); stroke-width: 2.4; } .mo-k-i { fill: none; stroke: var(--mo-light); stroke-width: 2.4; }
+.mo-k-hr { width: 22px; height: 12px; background: linear-gradient(var(--mo-w) 0 0) bottom / 22px 5px no-repeat, repeating-linear-gradient(90deg, var(--mo-w) 0 1.6px, transparent 1.6px 4.5px) top / 22px 7px no-repeat; }
+.mo-k-st { display: flex; gap: 1px; width: 26px; } .mo-k-st b { flex: 1; height: 6px; border-radius: 2px; }
+.mo-k-st .st-d { background: var(--mo-deep); } .mo-k-st .st-l { background: var(--mo-light); } .mo-k-st .st-r { background: var(--mo-rem); } .mo-k-st .st-w { background: var(--mo-awake); }
+.mo-k-mid { font: 800 12px var(--font-head); color: var(--ink); } .mo-k-pill { color: var(--mo-w); }
+/* Today in Motion as one line, with no workout yet today (board 157, 1.10.0-alpha.64) */
+.mo-slim { display: grid; grid-template-columns: 20px minmax(0, 1fr) 12px; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.mo-slim > span:nth-child(2) { display: flex; flex-direction: column; }

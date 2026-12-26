@@ -1,0 +1,101 @@
+draw_date,lab,marker,value,unit,ref_low,ref_high,fasting
+2025-12-11,DEMO LAB,albumin,46,g/L,35,50,yes
+2025-12-11,DEMO LAB,creatinine,80,µmol/L,60,110,yes
+2025-12-11,DEMO LAB,glucose,5.1,mmol/L,3.6,6.0,yes
+2025-12-11,DEMO LAB,crp,1.2,mg/L,0,3.0,yes
+2025-12-11,DEMO LAB,lymphocyte_pct,31,%,20,45,yes
+2025-12-11,DEMO LAB,mcv,89.4,fL,80,100,yes
+2025-12-11,DEMO LAB,rdw,12.8,%,11.5,14.5,yes
+2025-12-11,DEMO LAB,alp,66,U/L,40,129,yes
+2025-12-11,DEMO LAB,wbc,6.2,10⁹/L,4.0,11.0,yes
+2025-12-11,DEMO LAB,urea,4.2,mmol/L,2.5,8.0,yes
+2025-12-11,DEMO LAB,total_cholesterol,5.4,mmol/L,,5.2,yes
+2025-12-11,DEMO LAB,uric_acid,330,µmol/L,200,420,yes
+2025-12-11,DEMO LAB,hba1c,5.4,%,4.0,5.9,yes
+2025-12-11,DEMO LAB,insulin,48,pmol/L,18,173,yes
+2025-12-11,DEMO LAB,ldl,3.3,mmol/L,,3.4,yes
+2025-12-11,DEMO LAB,hdl,1.4,mmol/L,1.0,,yes
+2025-12-11,DEMO LAB,triglycerides,1.1,mmol/L,,1.7,yes
+2025-12-11,DEMO LAB,non_hdl,4,mmol/L,,4.2,yes
+2025-12-11,DEMO LAB,apob,0.98,g/L,,1.0,yes
+2025-12-11,DEMO LAB,lpa_nmol,26,nmol/L,,75,yes
+2025-12-11,DEMO LAB,egfr,88,mL/min/1.73m²,60,,yes
+2025-12-11,DEMO LAB,cystatin_c,0.92,mg/L,0.6,1.0,yes
+2025-12-11,DEMO LAB,alt,26,U/L,,50,yes
+2025-12-11,DEMO LAB,ast,25,U/L,,40,yes
+2025-12-11,DEMO LAB,ggt,24,U/L,,60,yes
+2025-12-11,DEMO LAB,hemoglobin,146,g/L,130,170,yes
+2025-12-11,DEMO LAB,platelets,228,10⁹/L,150,400,yes
+2025-12-11,DEMO LAB,inr,1,INR,0.8,1.2,yes
+2025-12-11,DEMO LAB,sodium,140,mmol/L,135,145,yes
+2025-12-11,DEMO LAB,potassium,4.2,mmol/L,3.5,5.0,yes
+2025-12-11,DEMO LAB,bicarbonate,25,mmol/L,22,29,yes
+2025-12-11,DEMO LAB,calprotectin,34,µg/g,,50,yes
+2025-12-11,DEMO LAB,testosterone,17.8,nmol/L,8.6,29,yes
+2025-12-11,DEMO LAB,free_testosterone,330,pmol/L,200,620,yes
+2025-12-11,DEMO LAB,shbg,44,nmol/L,18,70,yes
+2025-12-11,DEMO LAB,tsh,1.8,mU/L,0.4,4.0,yes
+2025-12-11,DEMO LAB,free_t4,15.2,pmol/L,10,22,yes
+2025-12-11,DEMO LAB,igf1,18,nmol/L,9,30,yes
+2025-12-11,DEMO LAB,psa,0.9,µg/L,,4.5,yes
+2025-12-11,DEMO LAB,ferritin,120,µg/L,30,400,yes
+2025-12-11,DEMO LAB,transferrin_sat,29,%,20,50,yes
+2025-12-11,DEMO LAB,vitamin_d_25oh,70,nmol/L,75,250,yes
+2025-12-11,DEMO LAB,b12,380,pmol/L,150,700,yes
+2025-12-11,DEMO LAB,folate,24,nmol/L,10,45,yes
+2025-12-11,DEMO LAB,homocysteine,9.6,µmol/L,,15,yes
+2025-12-11,DEMO LAB,zinc_plasma,13,µmol/L,10.7,18.4,yes
+2026-12-11,DEMO LAB,albumin,48,g/L,35,50,yes
+2026-12-11,DEMO LAB,creatinine,74,µmol/L,60,110,yes
+2026-12-11,DEMO LAB,glucose,4.8,mmol/L,3.6,6.0,yes
+2026-12-11,DEMO LAB,crp,0.4,mg/L,0,3.0,yes
+2026-12-11,DEMO LAB,lymphocyte_pct,34,%,20,45,yes
+2026-12-11,DEMO LAB,mcv,88.3,fL,80,100,yes
+2026-12-11,DEMO LAB,rdw,12.2,%,11.5,14.5,yes
+2026-12-11,DEMO LAB,alp,58,U/L,40,129,yes
+2026-12-11,DEMO LAB,wbc,5.6,10⁹/L,4.0,11.0,yes
+2026-12-11,DEMO LAB,urea,3.2,mmol/L,2.5,8.0,yes
+2026-12-11,DEMO LAB,total_cholesterol,4.8,mmol/L,,5.2,yes
+2026-12-11,DEMO LAB,uric_acid,300,µmol/L,200,420,yes
+2026-12-11,DEMO LAB,hba1c,5.1,%,4.0,5.9,yes
+2026-12-11,DEMO LAB,insulin,30,pmol/L,18,173,yes
+2026-12-11,DEMO LAB,ldl,2.8,mmol/L,,3.4,yes
+2026-12-11,DEMO LAB,hdl,1.6,mmol/L,1.0,,yes
+2026-12-11,DEMO LAB,triglycerides,0.8,mmol/L,,1.7,yes
+2026-12-11,DEMO LAB,non_hdl,3.2,mmol/L,,4.2,yes
+2026-12-11,DEMO LAB,apob,0.82,g/L,,1.0,yes
+2026-12-11,DEMO LAB,lpa_nmol,24,nmol/L,,75,yes
+2026-12-11,DEMO LAB,egfr,95,mL/min/1.73m²,60,,yes
+2026-12-11,DEMO LAB,cystatin_c,0.85,mg/L,0.6,1.0,yes
+2026-12-11,DEMO LAB,alt,21,U/L,,50,yes
+2026-12-11,DEMO LAB,ast,22,U/L,,40,yes
+2026-12-11,DEMO LAB,ggt,18,U/L,,60,yes
+2026-12-11,DEMO LAB,hemoglobin,148,g/L,130,170,yes
+2026-12-11,DEMO LAB,platelets,235,10⁹/L,150,400,yes
+2026-12-11,DEMO LAB,inr,1,INR,0.8,1.2,yes
+2026-12-11,DEMO LAB,sodium,140,mmol/L,135,145,yes
+2026-12-11,DEMO LAB,potassium,4.3,mmol/L,3.5,5.0,yes
+2026-12-11,DEMO LAB,bicarbonate,26,mmol/L,22,29,yes
+2026-12-11,DEMO LAB,calprotectin,28,µg/g,,50,yes
+2026-12-11,DEMO LAB,testosterone,19.5,nmol/L,8.6,29,yes
+2026-12-11,DEMO LAB,free_testosterone,360,pmol/L,200,620,yes
+2026-12-11,DEMO LAB,shbg,42,nmol/L,18,70,yes
+2026-12-11,DEMO LAB,tsh,1.6,mU/L,0.4,4.0,yes
+2026-12-11,DEMO LAB,free_t4,15.5,pmol/L,10,22,yes
+2026-12-11,DEMO LAB,igf1,19.5,nmol/L,9,30,yes
+2026-12-11,DEMO LAB,psa,0.9,µg/L,,4.5,yes
+2026-12-11,DEMO LAB,ferritin,105,µg/L,30,400,yes
+2026-12-11,DEMO LAB,transferrin_sat,32,%,20,50,yes
+2026-12-11,DEMO LAB,vitamin_d_25oh,92,nmol/L,75,250,yes
+2026-12-11,DEMO LAB,b12,420,pmol/L,150,700,yes
+2026-12-11,DEMO LAB,folate,28,nmol/L,10,45,yes
+2026-12-11,DEMO LAB,homocysteine,8.5,µmol/L,,15,yes
+2026-12-11,DEMO LAB,zinc_plasma,13.5,µmol/L,10.7,18.4,yes
+2026-11-21,DEMO SPECIALTY LAB,omega3_index,8.6,%,8,12,no
+2026-11-21,DEMO SPECIALTY LAB,dunedinpace,0.82,y/y,,,no
+2026-11-21,DEMO SPECIALTY LAB,grimage2,56.4,y,,,no
+2026-11-21,DEMO SPECIALTY LAB,il6,1.2,pg/mL,,7.0,no
+2026-11-21,DEMO SPECIALTY LAB,gdf15,820,pg/mL,,,no
+2026-11-21,DEMO SPECIALTY LAB,nad_blood,36,µmol/L,,,no
+2026-11-21,DEMO SPECIALTY LAB,gsh_gssg,180,ratio,,,no
+2026-11-11,DEMO EYE CLINIC,iop,15,mmHg,10,21,

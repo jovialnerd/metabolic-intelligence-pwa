@@ -1,6 +1,7 @@
 import { parseNumber } from './csv';
 import { metric, toCanonical } from '../metrics/registry';
 import type { CheckInRecord, Observation } from './types';
+import { isRealDay } from '../markers/dates';
 
 /**
  * The morning check-in: the overnight numbers the Polar app shows each morning, and how
@@ -33,6 +34,7 @@ export const MORNING_FIELDS: MorningField[] = [
   { metric: 'soreness', source: 'self', label: 'Muscle soreness', csv: [['soreness_1to5', 'score 1–5']] },
   { metric: 'joints', source: 'self', label: 'Knees, shoulders, Achilles', csv: [['joints_1to5', 'score 1–5']] },
   { metric: 'energy', source: 'self', label: 'Energy', csv: [['energy_1to5', 'score 1–5']] },
+  { metric: 'stress', source: 'self', label: 'Stress', csv: [['stress_1to5', 'score 1–5']] },
   // Earlier template column, still read: readiness 1–5 as typed in v0.2.
   { metric: 'readiness', source: 'self', label: 'Readiness', csv: [['readiness_1to5', 'score 1–5']] }
 ];
@@ -46,13 +48,26 @@ export const RECHARGE_LEVELS = ['Very poor', 'Poor', 'Compromised', 'OK', 'Good'
 export const TEMPLATE_NAME = 'polar_daily.csv';
 const TEMPLATE_HEADER = ['date', ...TEMPLATE_FIELDS.map((f) => f.csv[0]![0]), 'note'];
 /** The example row is skipped on import if left in, because its note starts with "EXAMPLE". */
-const TEMPLATE_EXAMPLE = ['2026-01-01', '48', '56', '14.5', '2.0', '4', '7.50', '78', '2', '1', '4', 'EXAMPLE row: delete it and add one row per morning'];
+const TEMPLATE_EXAMPLE = ['2026-01-01', '48', '56', '14.5', '2.0', '4', '7.50', '78', '2', '1', '4', '2', 'EXAMPLE row: delete it and add one row per morning'];
 
 export function morningTemplateCsv(): string {
   return `${TEMPLATE_HEADER.join(',')}\n${TEMPLATE_EXAMPLE.map((v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(',')}\n`;
 }
 
 export const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export { isRealDay };
+
+/** A refused date as the message quotes it, with the likely date when the day and month look swapped. */
+export function quoteDay(s: string): string {
+  if (!s) return '(blank)';
+  if (ISO_DAY.test(s)) {
+    const [y, a, b] = s.split('-') as [string, string, string];
+    if (Number(a) > 12 && isRealDay(`${y}-${b}-${a}`)) return `"${s}", no month ${Number(a)}: ${y}-${b}-${a}?`;
+    return `"${s}", not a real date`;
+  }
+  return `"${s}"`;
+}
 
 export function isExampleNote(note: string | undefined): boolean {
   return /^example\b/i.test((note ?? '').trim());
@@ -76,7 +91,7 @@ export interface MorningBuild {
  * Build one morning's rows from raw strings (the form, or one CSV row). Blank values stay
  * blank. In the form a decimal comma is accepted, since one number per box is unambiguous.
  */
-export function buildMorning(date: string, values: { metric: string; raw: string; unit: string }[], note: string | undefined, opts: { decimalComma?: boolean } = {}): MorningBuild {
+export function buildMorning(date: string, values: { metric: string; raw: string; unit: string }[], note: string | undefined, opts: { decimalComma?: boolean; unwell?: boolean; symptoms?: string[] } = {}): MorningBuild {
   const observations: Observation[] = [];
   const errors: Record<string, string> = {};
   for (const v of values) {
@@ -103,5 +118,6 @@ export function buildMorning(date: string, values: { metric: string; raw: string
     });
   }
   const text = note?.trim();
-  return { observations, checkIn: { date, source: 'self', ...(text ? { note: text } : {}) }, errors };
+  const unwell = opts.unwell === undefined ? {} : { unwell: opts.unwell, ...(opts.unwell && opts.symptoms?.length ? { symptoms: [...opts.symptoms] } : {}) };
+  return { observations, checkIn: { date, source: 'self', ...(text ? { note: text } : {}), ...unwell }, errors };
 }

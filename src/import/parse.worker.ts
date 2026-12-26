@@ -12,7 +12,7 @@ export interface ParseRequest {
 }
 
 export type ParseMessage =
-  | { type: 'progress'; done: number; total: number }
+  | { type: 'progress'; done: number; total: number; unit?: string }
   | { type: 'done'; parsed: import('./types').ParsedImport }
   | { type: 'error'; message: string };
 
@@ -24,7 +24,7 @@ ctx.onmessage = async (e: MessageEvent<ParseRequest>) => {
     const src = await openSource(file, file.name);
     const parsed = await adapterById(sourceId).parse(src, {
       ...options,
-      onProgress: (done, total) => ctx.postMessage({ type: 'progress', done, total } satisfies ParseMessage)
+      onProgress: (done, total, unit) => ctx.postMessage({ type: 'progress', done, total, unit } satisfies ParseMessage)
     });
     ctx.postMessage({ type: 'done', parsed } satisfies ParseMessage);
   } catch (err) {

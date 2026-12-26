@@ -1,0 +1,2190 @@
+{
+ "version": 1,
+ "date": "2026-12-22",
+ "grades": {
+  "A": "A meta-analysis of randomised trials, or several consistent trials, on the outcome named.",
+  "B": "One good randomised trial, consistent large cohorts, or trials that measured a marker rather than the outcome.",
+  "C": "Small or short trials, or mechanism studies in people.",
+  "D": "Animal or cell studies only. Shown under The science; never the reason for an action."
+ },
+ "sources": {
+  "kaminsky2015": {
+   "cite": "Kaminsky 2015",
+   "url": "https://doi.org/10.1016/j.mayocp.2015.07.026",
+   "read": "full"
+  },
+  "dodds2014": {
+   "cite": "Dodds 2014",
+   "url": "https://doi.org/10.1371/journal.pone.0113637",
+   "read": "full"
+  },
+  "imboden2017a": {
+   "cite": "Imboden 2017a",
+   "url": "https://doi.org/10.1371/journal.pone.0175110",
+   "read": "full"
+  },
+  "imboden2017b": {
+   "cite": "Imboden 2017b",
+   "url": "https://doi.org/10.1371/journal.pone.0176161",
+   "read": "full"
+  },
+  "rvac2010": {
+   "cite": "Reference Values for Arterial Stiffness' Collaboration 2010",
+   "url": "https://doi.org/10.1093/eurheartj/ehq165",
+   "read": "full"
+  },
+  "voss2015": {
+   "cite": "Voss 2015",
+   "url": "https://doi.org/10.1371/journal.pone.0118308",
+   "read": "full"
+  },
+  "statcan2013": {
+   "cite": "Statistics Canada 2013",
+   "url": "https://www150.statcan.gc.ca/n1/pub/82-626-x/82-626-x2013001-eng.pdf",
+   "read": "summary"
+  },
+  "pani2008": {
+   "cite": "Pani 2008",
+   "url": "https://doi.org/10.2337/dc08-0577",
+   "read": "full"
+  },
+  "travison2017": {
+   "cite": "Travison 2017",
+   "url": "https://doi.org/10.1210/jc.2016-2935",
+   "read": "summary"
+  },
+  "alcazar2021": {
+   "cite": "Alcazar 2021",
+   "url": "https://doi.org/10.1002/jcsm.12737",
+   "read": "full"
+  },
+  "skelton1994": {
+   "cite": "Skelton 1994",
+   "url": "https://doi.org/10.1093/ageing/23.5.371",
+   "read": "summary"
+  },
+  "metter1997": {
+   "cite": "Metter 1997",
+   "url": "https://doi.org/10.1093/gerona/52a.5.b267",
+   "read": "abstract"
+  },
+  "reid2012": {
+   "cite": "Reid 2012",
+   "url": "https://doi.org/10.1097/JES.0b013e31823b5f13",
+   "read": "full"
+  },
+  "nilwik2013": {
+   "cite": "Nilwik 2013",
+   "url": "https://doi.org/10.1016/j.exger.2013.02.012",
+   "read": "abstract"
+  },
+  "balachandran2022": {
+   "cite": "Balachandran 2022",
+   "url": "https://doi.org/10.1001/jamanetworkopen.2022.11623",
+   "read": "full"
+  },
+  "moore2015": {
+   "cite": "Moore 2015",
+   "url": "https://doi.org/10.1093/gerona/glu103",
+   "read": "full"
+  },
+  "morton2018": {
+   "cite": "Morton 2018",
+   "url": "https://doi.org/10.1136/bjsports-2017-097608",
+   "read": "full",
+   "note": "A 2020 correction disclosed that one author advised a sports-supplement maker."
+  },
+  "saxton2017": {
+   "cite": "Saxton 2017",
+   "url": "https://doi.org/10.1016/j.cell.2017.02.004",
+   "read": "full"
+  },
+  "cuthbertson2005": {
+   "cite": "Cuthbertson 2005",
+   "url": "https://doi.org/10.1096/fj.04-2640fje",
+   "read": "abstract"
+  },
+  "roberts2015": {
+   "cite": "Roberts 2015",
+   "url": "https://doi.org/10.1113/JP270570",
+   "read": "abstract"
+  },
+  "fyfe2019": {
+   "cite": "Fyfe 2019",
+   "url": "https://doi.org/10.1152/japplphysiol.00127.2019",
+   "read": "abstract"
+  },
+  "harrison2009": {
+   "cite": "Harrison 2009",
+   "url": "https://doi.org/10.1038/nature08221",
+   "read": "full"
+  },
+  "moore2022": {
+   "cite": "Moore 2022",
+   "url": "https://doi.org/10.1007/s40279-022-01644-9",
+   "read": "full"
+  },
+  "pinero2024": {
+   "cite": "Piñero 2024",
+   "url": "https://doi.org/10.1002/ejsc.12074",
+   "read": "full"
+  },
+  "tipton2017": {
+   "cite": "Tipton 2017",
+   "url": "https://doi.org/10.1113/EP086283",
+   "read": "abstract"
+  },
+  "massudi2012": {
+   "cite": "Massudi 2012",
+   "url": "https://doi.org/10.1371/journal.pone.0042357",
+   "read": "full"
+  },
+  "elhassan2019": {
+   "cite": "Elhassan 2019",
+   "url": "https://doi.org/10.1016/j.celrep.2019.07.043",
+   "read": "full"
+  },
+  "ferrucci2018": {
+   "cite": "Ferrucci 2018",
+   "url": "https://doi.org/10.1038/s41569-018-0064-2",
+   "read": "full"
+  },
+  "short2005": {
+   "cite": "Short 2005",
+   "url": "https://doi.org/10.1073/pnas.0501559102",
+   "read": "abstract"
+  },
+  "robinson2017": {
+   "cite": "Robinson 2017",
+   "url": "https://doi.org/10.1016/j.cmet.2017.02.009",
+   "read": "full"
+  },
+  "leproult2011": {
+   "cite": "Leproult 2011",
+   "url": "https://doi.org/10.1001/jama.2011.710",
+   "read": "full"
+  },
+  "wojtaszewski2000": {
+   "cite": "Wojtaszewski 2000",
+   "url": "https://doi.org/10.1111/j.1469-7793.2000.t01-1-00221.x",
+   "read": "abstract"
+  },
+  "lanza2008": {
+   "cite": "Lanza 2008",
+   "url": "https://doi.org/10.2337/db08-0349",
+   "read": "full",
+   "note": "A 2012 correction clarified how one figure's blots were assembled."
+  },
+  "fry2013": {
+   "cite": "Fry 2013",
+   "url": "https://doi.org/10.1093/gerona/gls209",
+   "read": "abstract"
+  },
+  "gliemann2013": {
+   "cite": "Gliemann 2013",
+   "url": "https://doi.org/10.1113/jphysiol.2013.258061",
+   "read": "summary"
+  },
+  "suetta2019": {
+   "cite": "Suetta 2019",
+   "url": "https://doi.org/10.1002/jcsm.12477",
+   "read": "full"
+  },
+  "gayosodiz2013": {
+   "cite": "Gayoso-Diz 2013",
+   "url": "https://doi.org/10.1186/1472-6823-13-47",
+   "read": "full"
+  },
+  "springer2007": {
+   "cite": "Springer 2007",
+   "url": "https://doi.org/10.1519/00139143-200704000-00003",
+   "read": "summary"
+  },
+  "surks2007": {
+   "cite": "Surks 2007",
+   "url": "https://doi.org/10.1210/jc.2007-1499",
+   "read": "full",
+   "note": "Table 3B, reference population, read through an automated summary of the full text."
+  },
+  "ross2011": {
+   "cite": "IOM 2011 (Ross 2011)",
+   "url": "https://doi.org/10.1210/jc.2010-2704",
+   "read": "full"
+  },
+  "harris2004": {
+   "cite": "Harris 2004",
+   "url": "https://doi.org/10.1016/j.ypmed.2004.02.030",
+   "read": "abstract"
+  },
+  "kdigo2024": {
+   "cite": "KDIGO 2024",
+   "url": "https://doi.org/10.1016/j.kint.2023.10.018",
+   "read": "summary",
+   "note": "GFR categories (G1 90 or more, G2 60–89) as the guideline sets them; the guideline itself was not reread for this line."
+  },
+  "pearson2003": {
+   "cite": "CDC/AHA 2003 (Pearson)",
+   "url": "https://doi.org/10.1161/01.CIR.0000052939.59093.45",
+   "read": "summary",
+   "note": "The three groups (under 1, 1–3, over 3 mg/L) as quoted from the statement by CAP and CCJM; the statement itself was not opened."
+  },
+  "bsh2014": {
+   "cite": "BSH 2014 (Devalia)",
+   "url": "https://doi.org/10.1111/bjh.12959",
+   "read": "abstract"
+  },
+  "bts2017": {
+   "cite": "BTS 2017 (O’Driscoll)",
+   "url": "https://doi.org/10.1136/thoraxjnl-2016-209729",
+   "read": "summary",
+   "note": "The 94–98% target range for most adults as quoted in the guideline’s published summary (Thorax 2017) and in Breathe 2013; the full guideline was not opened."
+  },
+  "wang2018": {
+   "cite": "Wang 2018 (Beijing Eye Study)",
+   "url": "https://doi.org/10.1371/journal.pone.0196926",
+   "read": "abstract",
+   "note": "The long-used normal range of 10–21 mmHg, as the abstract names it; its own adult range (mean ± 2 SD, 3,135 adults) was 9.2–20.2 mmHg."
+  }
+ },
+ "references": [
+  {
+   "id": "vo2max",
+   "better": "higher",
+   "metrics": [
+    "vo2max_fitness_test"
+   ],
+   "label": "VO₂max, treadmill test, median",
+   "unit": "mL/kg/min",
+   "bands": [
+    [
+     20,
+     29,
+     42.8
+    ],
+    [
+     30,
+     39,
+     36.3
+    ],
+    [
+     40,
+     49,
+     32.3
+    ],
+    [
+     50,
+     59,
+     28.0
+    ],
+    [
+     60,
+     69,
+     24.1
+    ],
+    [
+     70,
+     79,
+     21.4
+    ]
+   ],
+   "source": "kaminsky2015",
+   "population": "US exercise labs, adults free of known heart disease; midpoint of its two groups",
+   "note": "A watch's VO₂max is an estimate from heart rate, not a gas-analysis test: context, not a target."
+  },
+  {
+   "id": "grip",
+   "better": "higher",
+   "metrics": [
+    "grip_strength"
+   ],
+   "label": "Grip strength, median",
+   "unit": "kg",
+   "points": [
+    [
+     20,
+     34
+    ],
+    [
+     25,
+     39
+    ],
+    [
+     30,
+     41
+    ],
+    [
+     35,
+     41
+    ],
+    [
+     40,
+     40.5
+    ],
+    [
+     45,
+     39.5
+    ],
+    [
+     50,
+     38.5
+    ],
+    [
+     55,
+     37.5
+    ],
+    [
+     60,
+     36
+    ],
+    [
+     65,
+     34
+    ],
+    [
+     70,
+     31.5
+    ],
+    [
+     75,
+     28
+    ],
+    [
+     80,
+     25.5
+    ],
+    [
+     85,
+     23
+    ],
+    [
+     90,
+     19.5
+    ]
+   ],
+   "source": "dodds2014",
+   "population": "12 British studies, 49,964 people; midpoint of its two groups",
+   "note": "Grip varies a lot with body size, so many users read above or below one value: your own trend comes first."
+  },
+  {
+   "id": "almi",
+   "better": "higher",
+   "metrics": [
+    "dexa_alm"
+   ],
+   "derive": "almi",
+   "label": "Appendicular lean mass index, mean",
+   "unit": "kg/m²",
+   "bands": [
+    [
+     20,
+     29,
+     8.22
+    ],
+    [
+     30,
+     39,
+     7.95
+    ],
+    [
+     40,
+     49,
+     7.82
+    ],
+    [
+     50,
+     59,
+     7.62
+    ],
+    [
+     60,
+     69,
+     7.55
+    ],
+    [
+     70,
+     79,
+     7.14
+    ]
+   ],
+   "source": "imboden2017b",
+   "population": "US adults, 92% white, GE DXA; midpoint of its two groups",
+   "note": "From your DXA arm and leg lean mass divided by your height squared."
+  },
+  {
+   "id": "fmi",
+   "better": "lower",
+   "metrics": [
+    "dexa_fmi"
+   ],
+   "label": "Fat mass index, mean",
+   "unit": "kg/m²",
+   "bands": [
+    [
+     20,
+     29,
+     6.6
+    ],
+    [
+     30,
+     39,
+     8.7
+    ],
+    [
+     40,
+     49,
+     9.7
+    ],
+    [
+     50,
+     59,
+     10.5
+    ],
+    [
+     60,
+     69,
+     10.5
+    ],
+    [
+     70,
+     79,
+     9.6
+    ]
+   ],
+   "source": "imboden2017a",
+   "population": "3,327 US adults, 92% white, GE DXA; midpoint of its two groups"
+  },
+  {
+   "id": "ag",
+   "better": "lower",
+   "metrics": [
+    "dexa_ag_ratio"
+   ],
+   "label": "Android-to-gynoid fat ratio, mean",
+   "unit": "ratio",
+   "bands": [
+    [
+     20,
+     29,
+     0.4
+    ],
+    [
+     30,
+     39,
+     0.48
+    ],
+    [
+     40,
+     49,
+     0.55
+    ],
+    [
+     50,
+     59,
+     0.61
+    ],
+    [
+     60,
+     69,
+     0.64
+    ],
+    [
+     70,
+     79,
+     0.61
+    ]
+   ],
+   "source": "imboden2017a",
+   "population": "3,327 US adults, 92% white, GE DXA; midpoint of its two groups"
+  },
+  {
+   "id": "sbp",
+   "better": "lower",
+   "metrics": [
+    "bp_systolic"
+   ],
+   "label": "Systolic blood pressure, mean",
+   "unit": "mmHg",
+   "bands": [
+    [
+     20,
+     39,
+     105
+    ],
+    [
+     40,
+     59,
+     113
+    ],
+    [
+     60,
+     79,
+     124
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Canadian household population, 2009–2011 (CHMS Table 2)",
+   "check": true
+  },
+  {
+   "id": "dbp",
+   "better": "lower",
+   "metrics": [
+    "bp_diastolic"
+   ],
+   "label": "Diastolic blood pressure, mean",
+   "unit": "mmHg",
+   "bands": [
+    [
+     20,
+     39,
+     69
+    ],
+    [
+     40,
+     59,
+     74
+    ],
+    [
+     60,
+     79,
+     72
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Canadian household population, 2009–2011 (CHMS Table 1)",
+   "check": true
+  },
+  {
+   "id": "rhr",
+   "better": "lower",
+   "metrics": [
+    "bp_heart_rate"
+   ],
+   "label": "Resting heart rate, mean",
+   "unit": "bpm",
+   "bands": [
+    [
+     20,
+     39,
+     69
+    ],
+    [
+     40,
+     59,
+     67
+    ],
+    [
+     60,
+     79,
+     66
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Canadian household population, 2009–2011 (CHMS Table 3)",
+   "check": true
+  },
+  {
+   "id": "pwv",
+   "better": "lower",
+   "metrics": [
+    "pwv"
+   ],
+   "label": "Pulse wave velocity, carotid to femoral, median",
+   "unit": "m/s",
+   "bands": [
+    [
+     0,
+     29,
+     6.1
+    ],
+    [
+     30,
+     39,
+     6.4
+    ],
+    [
+     40,
+     49,
+     6.9
+    ],
+    [
+     50,
+     59,
+     8.1
+    ],
+    [
+     60,
+     69,
+     9.7
+    ],
+    [
+     70,
+     120,
+     10.6
+    ]
+   ],
+   "source": "rvac2010",
+   "population": "1,455 Europeans with no cardiovascular risk factors",
+   "note": "A scale's pulse wave velocity uses a different path and method from the carotid-to-femoral test: your own readings over time come first."
+  },
+  {
+   "id": "rmssd",
+   "better": "higher",
+   "metrics": [
+    "rmssd_supine",
+    "hrv_rmssd_night"
+   ],
+   "label": "HRV (RMSSD), 5 minutes lying down, mean",
+   "unit": "ms",
+   "bands": [
+    [
+     25,
+     34,
+     41.3
+    ],
+    [
+     35,
+     44,
+     33.7
+    ],
+    [
+     45,
+     54,
+     24.7
+    ],
+    [
+     55,
+     64,
+     20.7
+    ],
+    [
+     65,
+     74,
+     19.1
+    ]
+   ],
+   "source": "voss2015",
+   "population": "1,906 healthy adults, KORA cohort, Germany; midpoint of its two groups",
+   "note": "Recorded for 5 minutes lying down in the day; a watch's overnight HRV runs differently, so it is context for night values."
+  },
+  {
+   "id": "hrsupine",
+   "better": "lower",
+   "metrics": [
+    "hr_supine"
+   ],
+   "label": "Heart rate, 5 minutes lying down",
+   "unit": "bpm",
+   "bands": [
+    [
+     25,
+     34,
+     65
+    ],
+    [
+     35,
+     44,
+     66
+    ],
+    [
+     45,
+     54,
+     66
+    ],
+    [
+     55,
+     64,
+     68
+    ],
+    [
+     65,
+     74,
+     67
+    ]
+   ],
+   "source": "voss2015",
+   "population": "1,906 healthy adults, KORA cohort, Germany; midpoint of its two groups"
+  },
+  {
+   "id": "glucose",
+   "better": "lower",
+   "metrics": [
+    "glucose"
+   ],
+   "label": "Fasting glucose, geometric mean",
+   "unit": "mmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     4.8
+    ],
+    [
+     40,
+     59,
+     5.2
+    ],
+    [
+     60,
+     79,
+     5.7
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 48)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "tc",
+   "better": "lower",
+   "metrics": [
+    "total_cholesterol"
+   ],
+   "label": "Total cholesterol, mean",
+   "unit": "mmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     4.6
+    ],
+    [
+     40,
+     59,
+     5.2
+    ],
+    [
+     60,
+     79,
+     5.0
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 35)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "hdl",
+   "better": "higher",
+   "metrics": [
+    "hdl"
+   ],
+   "label": "HDL cholesterol, mean",
+   "unit": "mmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     1.4
+    ],
+    [
+     40,
+     59,
+     1.39
+    ],
+    [
+     60,
+     79,
+     1.44
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 33)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "ldl",
+   "better": "lower",
+   "metrics": [
+    "ldl"
+   ],
+   "label": "LDL cholesterol, fasting, mean",
+   "unit": "mmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     2.6
+    ],
+    [
+     40,
+     59,
+     3.2
+    ],
+    [
+     60,
+     79,
+     2.9
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 34)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "tg",
+   "better": "lower",
+   "metrics": [
+    "triglycerides"
+   ],
+   "label": "Triglycerides, fasting, geometric mean",
+   "unit": "mmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     1.06
+    ],
+    [
+     40,
+     59,
+     1.32
+    ],
+    [
+     60,
+     79,
+     1.34
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 37)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "creatinine",
+   "metrics": [
+    "creatinine"
+   ],
+   "label": "Creatinine, geometric mean",
+   "unit": "µmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     74
+    ],
+    [
+     40,
+     59,
+     75
+    ],
+    [
+     60,
+     79,
+     79
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 40)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "urea",
+   "metrics": [
+    "urea"
+   ],
+   "label": "Urea, mean",
+   "unit": "mmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     4.9
+    ],
+    [
+     40,
+     59,
+     5.5
+    ],
+    [
+     60,
+     79,
+     6.3
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 43)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "uric",
+   "metrics": [
+    "uric_acid"
+   ],
+   "label": "Uric acid, mean",
+   "unit": "µmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     296
+    ],
+    [
+     40,
+     59,
+     307
+    ],
+    [
+     60,
+     79,
+     326
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 44)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "albumin",
+   "metrics": [
+    "albumin"
+   ],
+   "label": "Albumin, mean",
+   "unit": "g/L",
+   "bands": [
+    [
+     20,
+     39,
+     45
+    ],
+    [
+     40,
+     59,
+     44
+    ],
+    [
+     60,
+     79,
+     43
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 38)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "ggt",
+   "better": "lower",
+   "metrics": [
+    "ggt"
+   ],
+   "label": "GGT, geometric mean",
+   "unit": "U/L",
+   "bands": [
+    [
+     20,
+     39,
+     22
+    ],
+    [
+     40,
+     59,
+     28
+    ],
+    [
+     60,
+     79,
+     30
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 41)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "hb",
+   "metrics": [
+    "hemoglobin"
+   ],
+   "label": "Haemoglobin, mean",
+   "unit": "g/L",
+   "bands": [
+    [
+     20,
+     39,
+     144
+    ],
+    [
+     40,
+     59,
+     143
+    ],
+    [
+     60,
+     79,
+     141
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 45)",
+   "check": true,
+   "typical": true,
+   "note": "Haemoglobin varies with body size and hormone levels, so many users read above or below one value: your own trend comes first."
+  },
+  {
+   "id": "vitd",
+   "metrics": [
+    "vitamin_d_25oh"
+   ],
+   "label": "Vitamin D (25-OH), mean",
+   "unit": "nmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     60.4
+    ],
+    [
+     40,
+     59,
+     62.1
+    ],
+    [
+     60,
+     79,
+     69.9
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 56); higher at 60–79, which may reflect supplement use",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "b12",
+   "metrics": [
+    "b12"
+   ],
+   "label": "Vitamin B12, median",
+   "unit": "pmol/L",
+   "bands": [
+    [
+     20,
+     39,
+     316
+    ],
+    [
+     40,
+     59,
+     311
+    ],
+    [
+     60,
+     79,
+     300
+    ]
+   ],
+   "source": "statcan2013",
+   "population": "Typical Canadians your age (CHMS Table 55)",
+   "check": true,
+   "typical": true
+  },
+  {
+   "id": "hba1c",
+   "better": "lower",
+   "metrics": [
+    "hba1c"
+   ],
+   "label": "HbA1c, mean",
+   "unit": "%",
+   "bands": [
+    [
+     0,
+     39,
+     5.2
+    ],
+    [
+     40,
+     44,
+     5.28
+    ],
+    [
+     45,
+     49,
+     5.37
+    ],
+    [
+     50,
+     54,
+     5.4
+    ],
+    [
+     55,
+     59,
+     5.44
+    ],
+    [
+     60,
+     64,
+     5.46
+    ],
+    [
+     65,
+     69,
+     5.5
+    ],
+    [
+     70,
+     120,
+     5.51
+    ]
+   ],
+   "upper": [
+    5.7,
+    5.8,
+    6.0,
+    6.0,
+    6.0,
+    6.1,
+    6.1,
+    6.2
+   ],
+   "upperLabel": "97.5th percentile",
+   "source": "pani2008",
+   "population": "US adults without diabetes, NHANES 2001–2004"
+  },
+  {
+   "id": "testosterone",
+   "metrics": [
+    "testosterone",
+    "free_testosterone"
+   ],
+   "label": "Testosterone",
+   "unit": "",
+   "none": "No single adult reference: shown as your own trend beside your lab's range.",
+   "source": "travison2017",
+   "population": "Harmonised reference cohorts give no single value for all adults"
+  },
+  {
+   "id": "sts30",
+   "better": "higher",
+   "metrics": [
+    "sts_30s"
+   ],
+   "label": "Chair stands in 30 s, mean",
+   "unit": "stands",
+   "bands": [
+    [
+     20,
+     29,
+     26.6
+    ],
+    [
+     30,
+     39,
+     27.8
+    ],
+    [
+     40,
+     49,
+     25.4
+    ],
+    [
+     50,
+     59,
+     22.7
+    ],
+    [
+     60,
+     69,
+     19.0
+    ],
+    [
+     70,
+     79,
+     15.7
+    ],
+    [
+     80,
+     120,
+     13.2
+    ]
+   ],
+   "source": "suetta2019",
+   "population": "1,305 healthy adults aged 20–93, Copenhagen Sarcopenia Study (Denmark); midpoint of its two groups",
+   "note": "A 45 cm chair without arms, arms crossed, a full stand and a full sit each time."
+  },
+  {
+   "id": "gaitmax",
+   "better": "higher",
+   "metrics": [
+    "gait_speed_max"
+   ],
+   "label": "Fastest walking speed over 10 m, mean",
+   "unit": "m/s",
+   "bands": [
+    [
+     20,
+     29,
+     2.75
+    ],
+    [
+     30,
+     39,
+     2.64
+    ],
+    [
+     40,
+     49,
+     2.64
+    ],
+    [
+     50,
+     59,
+     2.56
+    ],
+    [
+     60,
+     69,
+     2.31
+    ],
+    [
+     70,
+     79,
+     1.88
+    ],
+    [
+     80,
+     120,
+     1.55
+    ]
+   ],
+   "source": "suetta2019",
+   "population": "1,305 healthy adults aged 20–93, Copenhagen Sarcopenia Study (Denmark); midpoint of its two groups",
+   "note": "From a standing start, your fastest safe walk without running, timed over 10 m while you walk on past the mark."
+  },
+  {
+   "id": "sls",
+   "better": "higher",
+   "metrics": [
+    "single_leg_stance_ec"
+   ],
+   "label": "Single-leg balance, eyes closed, best of 3, mean",
+   "unit": "s",
+   "bands": [
+    [
+     18,
+     39,
+     15.0
+    ],
+    [
+     40,
+     49,
+     12.75
+    ],
+    [
+     50,
+     59,
+     8.25
+    ],
+    [
+     60,
+     69,
+     4.35
+    ],
+    [
+     70,
+     79,
+     3.15
+    ],
+    [
+     80,
+     120,
+     1.95
+    ]
+   ],
+   "source": "springer2007",
+   "population": "549 healthy adults aged 18–99, Walter Reed Army Medical Center (US); midpoint of its two groups",
+   "note": "Barefoot, arms crossed, the raised foot near the standing ankle. The time stops when you open your eyes, uncross your arms, touch down or shift the standing foot, or at 45 s.",
+   "check": true
+  },
+  {
+   "id": "homa",
+   "better": "lower",
+   "metrics": [
+    "insulin"
+   ],
+   "derive": "homa",
+   "label": "HOMA-IR, mean, adults without diabetes",
+   "unit": "",
+   "bands": [
+    [
+     20,
+     120,
+     2.0
+    ]
+   ],
+   "source": "gayosodiz2013",
+   "population": "2,212 Spanish adults aged 20–92 without diabetes, a random national sample (EPIRCE); midpoint of its two groups",
+   "note": "Worked out from fasting insulin and glucose drawn the same morning: insulin (µU/mL) × glucose (mmol/L) ÷ 22.5. Lower means the body responds more readily to insulin. The study gives one value for every adult age.",
+   "typical": true
+  },
+  {
+   "id": "tsh",
+   "metrics": [
+    "tsh"
+   ],
+   "label": "TSH, median",
+   "unit": "mU/L",
+   "bands": [
+    [
+     20,
+     29,
+     1.26
+    ],
+    [
+     30,
+     39,
+     1.29
+    ],
+    [
+     40,
+     49,
+     1.4
+    ],
+    [
+     50,
+     59,
+     1.5
+    ],
+    [
+     60,
+     69,
+     1.67
+    ],
+    [
+     70,
+     79,
+     1.76
+    ],
+    [
+     80,
+     120,
+     1.9
+    ]
+   ],
+   "upper": [
+    3.56,
+    3.69,
+    3.82,
+    4.03,
+    4.33,
+    5.9,
+    7.49
+   ],
+   "upperLabel": "97.5th centile",
+   "source": "surks2007",
+   "population": "US reference population (NHANES III) with no thyroid disease or antibodies; TSH drifts up with age",
+   "check": true,
+   "typical": true
+  }
+ ],
+ "typicalNote": "Typical values for Canadians of each age, including people with health conditions or on medication; not a healthy range. Your lab's own range stays beside your result.",
+ "checkNote": "These values came through an automated summary of Statistics Canada's tables and are being checked against the original.",
+ "systems": [
+  {
+   "id": "nad",
+   "name": "NAD⁺ metabolism",
+   "sourced": true,
+   "simply": "NAD⁺ is a helper molecule every cell uses to turn food into energy and to repair its DNA. In skin samples it is much lower in people over 50 than in younger adults. Taking its building blocks raises related molecules in blood and muscle, but has not been shown to make older muscle work better.",
+   "forYou": "No routine test measures NAD⁺. These are the markers tied to it, plus sleep and training.",
+   "markers": [
+    "egfr",
+    "glucose",
+    "hba1c",
+    "vo2max_fitness_test",
+    "sleep_score"
+   ],
+   "science": [
+    {
+     "text": "In non-sun-exposed skin from 49 people aged 0–77, NAD⁺ was 2.74 ng per mg protein at 30–50 years, 1.08 at 51–70 and 1.06 over 70.",
+     "sources": [
+      "massudi2012"
+     ],
+     "grade": "C",
+     "studiedIn": "One tissue, small sample",
+     "ages": [
+      0,
+      77
+     ]
+    },
+    {
+     "text": "In 12 adults with a median age of 75, 1 g of nicotinamide riboside a day for 21 days doubled one NAD⁺ by-product in muscle but did not raise muscle NAD⁺ itself (210 against 197 pmol/mg) or change mitochondrial function; some blood inflammatory markers fell.",
+     "sources": [
+      "elhassan2019"
+     ],
+     "grade": "C",
+     "studiedIn": "Small and short; the supplement's maker supplied it"
+    }
+   ]
+  },
+  {
+   "id": "nfkb",
+   "name": "NF-κB / inflammaging",
+   "sourced": true,
+   "simply": "Inflammation is the body's alarm. When you are young it switches on for an injury and off again; with age many people carry a low, steady alarm in the blood, called inflammaging. Higher levels go with more heart disease and frailty, though whether they cause them is still debated. Being active and keeping belly fat down are the main levers.",
+   "forYou": "hs-CRP and white cells (age references still to be sourced), liver enzymes, resting heart rate, VO₂max and body fat.",
+   "markers": [
+    "crp",
+    "wbc",
+    "alt",
+    "ggt",
+    "bp_heart_rate",
+    "vo2max_fitness_test",
+    "fat_pct",
+    "visceral_fat"
+   ],
+   "science": [
+    {
+     "text": "Inflammaging is a rise in circulating inflammatory markers with age, among them IL-6, CRP and TNF; it is linked with cardiovascular disease and frailty, and whether it is a cause or a marker is still debated.",
+     "sources": [
+      "ferrucci2018"
+     ],
+     "grade": "B",
+     "studiedIn": "A review of cohort and genetic studies"
+    },
+    {
+     "text": "Proposed sources include senescent cells and visceral fat, which in obesity is infiltrated by immune cells and releases IL-6 and TNF.",
+     "sources": [
+      "ferrucci2018"
+     ],
+     "grade": "C",
+     "studiedIn": "Mechanism (C–D)"
+    },
+    {
+     "text": "Apart from drugs, the options with human evidence are calorie restriction and physical activity; weight loss with exercise reduces some features of frailty in older adults with obesity, though not clearly through lower inflammation.",
+     "sources": [
+      "ferrucci2018"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mito",
+   "name": "Mitochondrial dynamics",
+   "sourced": true,
+   "simply": "Mitochondria are the power plants inside your muscle cells. With age they make less energy, and that goes along with lower fitness. Training still builds fitness in older adults: in a 12-week trial, older adults improved with interval training and with combined training.",
+   "forYou": "VO₂max against age 25 and your own age, resting heart rate, kidney and thyroid markers, plus your training.",
+   "markers": [
+    "vo2max_fitness_test",
+    "bp_heart_rate",
+    "egfr",
+    "tsh"
+   ],
+   "science": [
+    {
+     "text": "In 146 healthy adults aged 18–89, muscle mitochondrial DNA and ATP production fell with age, and ATP production tracked aerobic capacity and glucose tolerance.",
+     "sources": [
+      "short2005"
+     ],
+     "grade": "C",
+     "studiedIn": "One cross-sectional study",
+     "ages": [
+      18,
+      89
+     ]
+    },
+    {
+     "text": "In a 12-week trial, older adults started with about 30% lower VO₂peak per kg than young adults. Their absolute VO₂peak rose by 278 mL/min with interval training and 295 with combined training; young adults gained 637 with interval training.",
+     "sources": [
+      "robinson2017"
+     ],
+     "grade": "B",
+     "studiedIn": "One randomised trial, young and older adults"
+    }
+   ]
+  },
+  {
+   "id": "hormones",
+   "name": "Hormonal milieu",
+   "sourced": true,
+   "simply": "Testosterone helps build and keep muscle and bone. In healthy, lean people it drifts down only slowly with age. Short sleep lowers it fast: a week of 5-hour nights cut daytime levels by 10–15% in young adults.",
+   "forYou": "Total and free testosterone as your own trend beside your lab's range, plus thyroid, vitamin D, body fat, VO₂max and sleep.",
+   "markers": [
+    "testosterone",
+    "free_testosterone",
+    "tsh",
+    "vitamin_d_25oh",
+    "fat_pct",
+    "vo2max_fitness_test",
+    "sleep_score"
+   ],
+   "science": [
+    {
+     "text": "In four harmonised reference cohorts of healthy, non-obese adults, median total testosterone was about 10% lower at 60–69 than at 19–39. They give no single reference for all adults, so the app shows your own trend beside your lab's range.",
+     "sources": [
+      "travison2017"
+     ],
+     "grade": "B",
+     "studiedIn": "Large cohorts"
+    },
+    {
+     "text": "In 10 healthy young adults with a mean age of 24, one week of 5-hour nights lowered daytime testosterone by 10–15%.",
+     "sources": [
+      "leproult2011"
+     ],
+     "grade": "C",
+     "studiedIn": "Small and short, young adults"
+    }
+   ]
+  },
+  {
+   "id": "mtor",
+   "name": "mTOR",
+   "sourced": true,
+   "simply": "mTOR is a switch inside each cell that says \"build\". A protein-rich meal and a strength session flip it on; time without food lets the cell clean up instead. With age, it takes a bigger protein meal to flip the switch fully.",
+   "forYou": "Your lean mass and grip against age 25 and your own age, and your strength and power sessions. Protein per meal: older adults reached the full response at about 0.40 g per kg of body weight in one meal.",
+   "markers": [
+    "dexa_alm",
+    "grip_strength"
+   ],
+   "science": [
+    {
+     "text": "mTORC1 senses amino acids (leucine, through Sestrin2), growth factors and energy. When on, it drives protein building and blocks autophagy by phosphorylating ULK1.",
+     "sources": [
+      "saxton2017"
+     ],
+     "grade": "D",
+     "studiedIn": "Cell and animal work"
+    },
+    {
+     "text": "Older and younger adults had the same resting muscle building, but the older group responded less to amino acids, with lower mTOR and p70S6K signalling.",
+     "sources": [
+      "cuthbertson2005"
+     ]
+    },
+    {
+     "text": "Older adults reached their full response at about 0.40 g protein per kg in one meal, younger adults at 0.24 g/kg.",
+     "sources": [
+      "moore2015"
+     ],
+     "grade": "B",
+     "studiedIn": "43 older (65–80) and 65 younger adults"
+    },
+    {
+     "text": "Cold water straight after strength sessions blunted mTOR signalling.",
+     "sources": [
+      "roberts2015",
+      "fyfe2019"
+     ],
+     "studiedIn": "Young adults"
+    },
+    {
+     "text": "In mice, the mTOR blocker rapamycin started at 600 days of age raised the age by which 90% had died by 9–14%. The app never suggests the drug.",
+     "sources": [
+      "harrison2009"
+     ],
+     "grade": "D",
+     "studiedIn": "Mice"
+    }
+   ]
+  },
+  {
+   "id": "ampk",
+   "name": "AMPK",
+   "sourced": true,
+   "simply": "AMPK is the cell's fuel gauge. When a hard effort drains energy, it switches on and tells the muscle to burn fuel and, over weeks, to build more of its power plants. Harder efforts switch it on; easy ones barely move it. Excess body fat and inactivity, more than age itself, go with poorer blood-sugar control.",
+   "forYou": "Session effort and training hours, VO₂max, fasting glucose, HbA1c, triglycerides and visceral fat, each against age 25 and your own age where a reference exists.",
+   "markers": [
+    "vo2max_fitness_test",
+    "glucose",
+    "hba1c",
+    "triglycerides",
+    "visceral_fat"
+   ],
+   "science": [
+    {
+     "text": "In thigh muscle, cycling at about 75% of VO₂max for 60 minutes raised the main muscle form of AMPK 3–4-fold, while 90 minutes at about 50% did not; the rise was gone 3 hours later.",
+     "sources": [
+      "wojtaszewski2000"
+     ],
+     "grade": "C",
+     "studiedIn": "A small, acute study in healthy adults"
+    },
+    {
+     "text": "Among 42 healthy, lean adults, sedentary people aged 59–76 were as insulin sensitive as sedentary people aged 18–30, and endurance-trained people of both ages were more sensitive; fat mass, abdominal fat and BMI predicted sensitivity.",
+     "sources": [
+      "lanza2008"
+     ],
+     "grade": "C",
+     "studiedIn": "Cross-sectional, 42 adults",
+     "ages": [
+      18,
+      76
+     ]
+    }
+   ]
+  },
+  {
+   "id": "autophagy",
+   "name": "Autophagy",
+   "sourced": true,
+   "simply": "Autophagy is the cell's recycling system: it breaks down worn-out parts and reuses them. No routine test measures it in people. What can be measured suggests older and younger muscle handle the clean-up after a strength session in much the same way.",
+   "forYou": "No direct marker. These are the markers tied to it, plus your rest days.",
+   "markers": [
+    "sleep_deep",
+    "glucose",
+    "hba1c",
+    "triglycerides",
+    "vo2max_fitness_test"
+   ],
+   "science": [
+    {
+     "text": "In 16 adults aged about 70 and 16 aged about 27, one resistance session changed autophagy and protein-breakdown markers in muscle the same way in both groups, and muscle protein breakdown 24 hours later did not differ; the authors point to protein building as the better target.",
+     "sources": [
+      "fry2013"
+     ],
+     "grade": "C",
+     "studiedIn": "One acute study, younger and older adults"
+    },
+    {
+     "text": "The switch that turns autophagy down while mTOR is active is described in cell studies.",
+     "sources": [
+      "saxton2017"
+     ],
+     "grade": "D",
+     "studiedIn": "Cell studies"
+    }
+   ]
+  },
+  {
+   "id": "sirtuins",
+   "name": "Sirtuins",
+   "sourced": true,
+   "simply": "Sirtuins are maintenance enzymes that need NAD⁺ to work. One of them, SIRT3, is lower in the muscle of inactive older adults, yet just as high in trained older adults as in trained young ones. Resveratrol, sold as a sirtuin booster, made training work less well in a trial of older trainees.",
+   "forYou": "Deep sleep, sleep time, HRV, vitamin D, testosterone and VO₂max, against age 25 and your own age where a reference exists.",
+   "markers": [
+    "sleep_deep",
+    "sleep_duration",
+    "hrv_rmssd_night",
+    "vitamin_d_25oh",
+    "testosterone",
+    "vo2max_fitness_test"
+   ],
+   "stackNote": {
+    "ingredient": "I47",
+    "text": "Resveratrol is in your stack: with 250 mg a day during 8 weeks of high-intensity training, VO₂max rose by 308 mL/min against 443 with placebo (Gliemann 2013)."
+   },
+   "science": [
+    {
+     "text": "In thigh muscle, SIRT3 protein was lower in sedentary adults aged 59–76 than in sedentary adults aged 18–30, but endurance-trained adults had more SIRT3 than sedentary ones and showed no age difference.",
+     "sources": [
+      "lanza2008"
+     ],
+     "grade": "C",
+     "studiedIn": "Cross-sectional, 42 adults",
+     "ages": [
+      18,
+      76
+     ]
+    },
+    {
+     "text": "In skin from people aged 0–77, SIRT1 activity did not differ significantly between age groups.",
+     "sources": [
+      "massudi2012"
+     ],
+     "grade": "C",
+     "studiedIn": "One tissue, small sample",
+     "ages": [
+      0,
+      77
+     ]
+    },
+    {
+     "text": "With 250 mg of resveratrol a day during 8 weeks of high-intensity training, VO₂max rose by 308 mL/min against 443 with placebo, and blood pressure, LDL and triglycerides improved only with placebo; muscle SIRT1 protein did not change.",
+     "sources": [
+      "gliemann2013"
+     ],
+     "grade": "B",
+     "studiedIn": "One randomised trial, 27 adults aged 60–72",
+     "ages": [
+      60,
+      72
+     ]
+    }
+   ]
+  },
+  {
+   "id": "p53",
+   "name": "p53 / DNA damage response",
+   "sourced": false,
+   "simply": "Damage control: repair the DNA or retire the cell; more cells retire with age.",
+   "markers": [
+    "b12",
+    "vitamin_d_25oh",
+    "sleep_deep",
+    "sleep_duration"
+   ]
+  },
+  {
+   "id": "nrf2",
+   "name": "Nrf2",
+   "sourced": false,
+   "simply": "The switch for the cell's own antioxidant defences; it responds less with age.",
+   "markers": [
+    "ferritin",
+    "ggt",
+    "vo2max_fitness_test",
+    "diet_fibre"
+   ]
+  },
+  {
+   "id": "foxo",
+   "name": "FOXO",
+   "sourced": false,
+   "simply": "Genes that run the stress-resistance programme between meals and during exercise.",
+   "markers": [
+    "fat_pct",
+    "glucose",
+    "hba1c",
+    "testosterone",
+    "vo2max_fitness_test"
+   ]
+  },
+  {
+   "id": "redox",
+   "name": "Redox balance",
+   "sourced": false,
+   "simply": "The balance between damaging oxidants and the cell's antioxidants.",
+   "markers": [
+    "ferritin",
+    "ggt",
+    "vo2max_fitness_test"
+   ]
+  },
+  {
+   "id": "epigenome",
+   "name": "Epigenetic regulation",
+   "sourced": false,
+   "simply": "The chemical tags that tell genes when to switch on; they drift with age, which is what epigenetic clocks measure.",
+   "markers": [
+    "b12",
+    "hba1c",
+    "vo2max_fitness_test",
+    "diet_fibre"
+   ]
+  },
+  {
+   "id": "pi3k",
+   "name": "PI3K/AKT",
+   "sourced": false,
+   "simply": "Insulin's signal inside the cell; with age it becomes partly stuck on yet less responsive.",
+   "markers": [
+    "fat_pct",
+    "glucose",
+    "hba1c",
+    "triglycerides"
+   ]
+  },
+  {
+   "id": "ups",
+   "name": "Ubiquitin-proteasome",
+   "sourced": false,
+   "simply": "The shredder for damaged proteins; its capacity falls in muscle.",
+   "markers": [
+    "alt",
+    "sleep_deep",
+    "sleep_duration"
+   ]
+  },
+  {
+   "id": "hif",
+   "name": "HIF",
+   "sourced": false,
+   "simply": "The low-oxygen alarm that grows new capillaries after hard exercise.",
+   "markers": [
+    "egfr",
+    "ferritin",
+    "hemoglobin",
+    "rbc",
+    "vo2max_fitness_test"
+   ]
+  },
+  {
+   "id": "calcium",
+   "name": "Calcium signalling",
+   "sourced": false,
+   "simply": "Calcium triggers each muscle contraction; the pumps that reset it slow with age.",
+   "markers": [
+    "bp_systolic",
+    "pwv",
+    "bp_heart_rate",
+    "tsh",
+    "vo2max_fitness_test"
+   ]
+  },
+  {
+   "id": "telomeres",
+   "name": "Telomeres",
+   "sourced": false,
+   "simply": "The protective caps on chromosomes; they shorten with age.",
+   "markers": [
+    "hrv_rmssd_night",
+    "lymphocytes_abs",
+    "vitamin_d_25oh",
+    "vo2max_fitness_test"
+   ]
+  },
+  {
+   "id": "mapk",
+   "name": "MAPK/ERK",
+   "sourced": false,
+   "simply": "Chains that relay growth and stress messages; the stress branches stay partly on with age.",
+   "markers": [
+    "triglycerides",
+    "tsh",
+    "vo2max_fitness_test"
+   ]
+  },
+  {
+   "id": "upr",
+   "name": "Unfolded protein response",
+   "sourced": false,
+   "simply": "The alarm for protein-folding overload in the cell's protein factory.",
+   "markers": [
+    "alt",
+    "fat_pct",
+    "sleep_deep",
+    "hba1c",
+    "sleep_duration"
+   ]
+  }
+ ],
+ "goals": [
+  {
+   "id": "power",
+   "title": "Stay explosive",
+   "intro": "Why power fades, what drives it, what to do, what to measure, and your own trend. The app never shows a predicted number.",
+   "why": {
+    "simply": "Jumping and a fast first step depend on power: force produced quickly. Leg power holds steady through the 20s, then declines, and later in life it fades faster than plain strength. Training to move fast still works in older adults.",
+    "science": [
+     {
+      "text": "In healthy people aged 65–89, leg power fell about 3–4% a year against about 2% for knee strength.",
+      "sources": [
+       "skelton1994"
+      ],
+      "ages": [
+       65,
+       89
+      ]
+     },
+     {
+      "text": "In the Baltimore Longitudinal Study, arm power and strength began to fall by about age 40.",
+      "sources": [
+       "metter1997"
+      ]
+     },
+     {
+      "text": "Chair-rise power holds steady from 20 to 30, dips slightly to 50, then falls by about 0.1 W/kg a year.",
+      "sources": [
+       "alcazar2021"
+      ],
+      "ages": [
+       20,
+       103
+      ]
+     },
+     {
+      "text": "A review links the faster loss of power to loss of muscle mass, poorer muscle quality and changes in nerve-muscle function. In older adults, smaller thigh muscles were mostly explained by smaller fast-twitch (type II) fibres.",
+      "sources": [
+       "reid2012",
+       "nilwik2013"
+      ]
+     }
+    ]
+   },
+   "drives": [
+    {
+     "system": "mtor",
+     "text": "The switch for building muscle protein."
+    },
+    {
+     "text": "Neuro motor unit: recruiting fast-twitch fibres quickly."
+    },
+    {
+     "system": "hormones",
+     "text": "Anabolic hormones such as testosterone."
+    }
+   ],
+   "do": [
+    {
+     "text": "Power training: lift fast, lower under control, 1–3 times a week. Against ordinary strength training it improved power (SMD 0.44) and physical function (SMD 0.30), not strength.",
+     "sources": [
+      "balachandran2022"
+     ],
+     "grade": "A",
+     "gradeNote": "low certainty",
+     "studiedIn": "20 trials, 566 adults, mean age 70",
+     "where": "#/train/rfd",
+     "whereLabel": "Train › RFD"
+    },
+    {
+     "text": "Protein in each main meal. Older adults needed about 0.40 g/kg in one meal for the largest muscle-building response, younger adults 0.24 g/kg.",
+     "sources": [
+      "moore2015"
+     ],
+     "grade": "B",
+     "studiedIn": "43 older (65–80) and 65 younger adults",
+     "where": "#/today",
+     "whereLabel": "Today"
+    },
+    {
+     "text": "Daily protein: lean-mass gains from training levelled off around 1.6 g/kg a day (95% CI 1.0–2.2), a plateau short of statistical significance.",
+     "sources": [
+      "morton2018"
+     ],
+     "grade": "A",
+     "studiedIn": "49 trials, 1,863 adults, mean age 35",
+     "where": "#/today",
+     "whereLabel": "Today"
+    },
+    {
+     "text": "Keep cold-water immersion away from strength sessions.",
+     "sources": [
+      "pinero2024"
+     ],
+     "grade": "A",
+     "studiedIn": "Adults aged 20–26",
+     "ages": [
+      20,
+      26
+     ],
+     "where": "#/train/recovery",
+     "whereLabel": "Train › Recovery"
+    }
+   ],
+   "measure": [
+    {
+     "label": "Chair stands",
+     "how": "30-second chair rise, the number of full stands",
+     "often": "Monthly",
+     "metric": "sts_30s"
+    },
+    {
+     "label": "Chair-rise power",
+     "how": "30-second chair rise",
+     "often": "Monthly",
+     "metric": "sts_power_rel"
+    },
+    {
+     "label": "Grip strength",
+     "how": "Hand dynamometer, best of 3",
+     "often": "Monthly",
+     "metric": "grip_strength"
+    },
+    {
+     "label": "Jump height",
+     "how": "Countermovement jump, best of 3",
+     "often": "Monthly",
+     "metric": "cmj_height"
+    },
+    {
+     "label": "Lean mass (ALMI)",
+     "how": "DXA scan",
+     "often": "Yearly",
+     "metric": "dexa_alm"
+    },
+    {
+     "label": "Testosterone",
+     "how": "Lab panel",
+     "often": "Yearly",
+     "metric": "testosterone"
+    }
+   ],
+   "unknown": "With no chair-rise or jump test, the app can show training done but not whether power is changing. Without labs, testosterone stays unknown."
+  }
+ ],
+ "interventions": [
+  {
+   "id": "cold",
+   "title": "Cold water after matches, not after lifting",
+   "simply": "A cold bath after a hard match can make your legs feel and jump better the next day. Straight after lifting weights, it can blunt the muscle you are trying to build. Cold after matches, not after lifting.",
+   "science": [
+    {
+     "text": "Across 52 randomised trials, cold water within 15 minutes helped muscular power recover at 24 hours after high-intensity exercise (small effect) and reduced soreness at 24 hours (moderate effect); it did not help strength, and there was no power benefit at 48 hours.",
+     "sources": [
+      "moore2022"
+     ],
+     "grade": "A",
+     "studiedIn": "Physically active adults"
+    },
+    {
+     "text": "Across 8 randomised studies of 4–12 weeks, cold water within 15 minutes after each strength session reduced muscle growth: SMD −0.22, 95% credible interval −0.47 to 0.04, a 96% probability of some reduction. The trials mostly used water at 10°C for 10–20 minutes; the effect of a later cold session is untested.",
+     "sources": [
+      "pinero2024"
+     ],
+     "grade": "A",
+     "gradeNote": "imprecise",
+     "studiedIn": "Adults aged 20–26",
+     "ages": [
+      20,
+      26
+     ]
+    },
+    {
+     "text": "Lower mTOR signalling after strength sessions followed by cold.",
+     "sources": [
+      "roberts2015"
+     ],
+     "grade": "C",
+     "studiedIn": "Young adults"
+    }
+   ],
+   "caution": "Sudden cold-water immersion carries real risks, including for the heart. If you have a heart or blood-pressure condition, check with your doctor first.",
+   "cautionSources": [
+    "tipton2017"
+   ]
+  }
+ ],
+ "ranges": [
+  {
+   "metric": "vitamin_d_25oh",
+   "low": 50,
+   "high": 125,
+   "text": "50–125 nmol/L: 50 meets the needs of at least 97.5% of people; above 125, possible adverse effects",
+   "source": "ross2011"
+  },
+  {
+   "metric": "omega3_index",
+   "low": 8,
+   "text": "8% or more",
+   "source": "harris2004"
+  },
+  {
+   "metric": "egfr",
+   "low": 60,
+   "text": "60 or more; 90 or more is the top filtration category",
+   "source": "kdigo2024"
+  },
+  {
+   "metric": "crp",
+   "high": 1,
+   "text": "under 1 mg/L is the lowest of three groups (under 1, 1–3, over 3)",
+   "source": "pearson2003"
+  },
+  {
+   "metric": "b12",
+   "lab": true,
+   "text": "No single cut-off fits every lab method, so your lab's printed range is the one to use",
+   "source": "bsh2014"
+  },
+  {
+   "metric": "folate",
+   "lab": true,
+   "text": "No single cut-off fits every lab method, so your lab's printed range is the one to use",
+   "source": "bsh2014"
+  },
+  {
+   "metric": "ferritin",
+   "lab": true,
+   "text": "Ranges differ between adults, so the app uses your lab's printed range"
+  },
+  {
+   "metric": "transferrin_sat",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "zinc_plasma",
+   "lab": true,
+   "text": "Ranges differ between adults and with time of day, so the app uses your lab's printed range"
+  },
+  {
+   "metric": "homocysteine",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "uric_acid",
+   "lab": true,
+   "text": "Ranges differ between adults, so the app uses your lab's printed range"
+  },
+  {
+   "metric": "creatinine",
+   "lab": true,
+   "text": "Ranges differ with muscle mass, so the app uses your lab's printed range"
+  },
+  {
+   "metric": "cystatin_c",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "alt",
+   "lab": true,
+   "text": "Ranges differ between adults, so the app uses your lab's printed range"
+  },
+  {
+   "metric": "ast",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "alp",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "albumin",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "sodium",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "potassium",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "inr",
+   "lab": true,
+   "text": "Your lab's printed range"
+  },
+  {
+   "metric": "igf1",
+   "lab": true,
+   "text": "IGF-1 ranges are set by age and method, so the app uses your lab's printed range"
+  },
+  {
+   "metric": "spo2",
+   "low": 94,
+   "text": "94% or more at rest: 94–98% is the normal target range for most adults",
+   "source": "bts2017"
+  },
+  {
+   "metric": "iop",
+   "high": 21,
+   "text": "21 mmHg or less: 10–21 mmHg is the long-used normal range",
+   "source": "wang2018"
+  },
+  {
+   "metric": "calprotectin",
+   "lab": true,
+   "text": "Your lab’s printed range"
+  },
+  {
+   "metric": "bicarbonate",
+   "lab": true,
+   "text": "Your lab’s printed range"
+  },
+  {
+   "metric": "il6",
+   "lab": true,
+   "text": "Methods differ between labs, so the app uses your lab’s printed range"
+  }
+ ]
+}

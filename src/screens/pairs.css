@@ -1,0 +1,18 @@
+/* Day pairs and the two-week test (design Phase 2, boards 79–81; Phase 5's tests; 1.10.0-alpha.47) */
+.ytrow { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ytrow:first-of-type { border-top: 0; }
+.ytval { font-size: 20px; }
+.pairchips { display: flex; flex-wrap: wrap; gap: 4px; }
+.pairchips .chip { font-size: 12px; }
+.chip--gold { background: var(--gold-tint); border-color: var(--gold); color: var(--gold-ink); }
+.pairs { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 2px; }
+.pairs__row { display: grid; grid-template-columns: 4.2em 3.6em 1fr; gap: 8px; align-items: center; padding: 8px 6px 8px 10px; border-left: 4px solid transparent; border-top: 1px solid var(--line); }
+.pairs__row:first-child { border-top: 0; }
+.pairs__row--best { border-left-color: var(--gold); }
+.pairs__day { display: grid; }
+.pairs__v { font-size: 18px; }
+.cmp { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cmp th, .cmp td { text-align: left; padding: 8px 4px; border-top: 1px solid var(--line); }
+.cmp thead th { border-top: 0; font-weight: 600; }
+.cmp tbody th { font-weight: 400; }
+.cmp--lead th, .cmp--lead td { font-weight: 700; }

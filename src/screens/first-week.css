@@ -1,0 +1,27 @@
+/* The guided first week (design Phase 3, boards 82–85; 1.10.0-alpha.49). Loads with My Focus's first-week card and
+   the day screens; the hero card and the profile accent (--pa) come from hero.css. */
+.fweek { display: flex; flex-direction: column; margin: 2px 0 0; padding: 0; list-style: none; }
+.fday { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.fday b { display: block; font-size: 15px; line-height: 20px; }
+.fday .small { display: block; }
+.fday__n { width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--track); color: var(--muted); }
+.fday--done .fday__n { background: var(--accent); color: var(--on-accent); }
+.fday--today { margin: 0 -10px; padding: 9px 10px; border-radius: 14px; border-top-color: transparent; background: var(--pa-tint); }
+li:has(> .fday--today) + li > .fday { border-top-color: transparent; }
+.fday--today .fday__n { background: var(--pa); color: #fff; }
+.fday__go { font-size: 14px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.fday__end { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.win.fwin { margin-top: 0; }
+.win.fwin span { display: block; }
+.fcols { display: flex; align-items: flex-end; gap: 8px; height: 150px; margin-top: 4px; }
+.fcol { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 4px; text-align: center; }
+.fcol i { display: block; min-height: 4px; border-radius: 7px 7px 3px 3px; background: var(--accent); }
+.fcol b { font-size: 13px; line-height: 16px; }
+.fcol span { font-size: 12px; line-height: 14px; color: var(--muted); }
+.fnext__name { margin: 0; font-size: 20px; line-height: 26px; font-weight: 700; }
+/* the tier chip, as Map draws it (map.css), so Today and Add need not load the Map's styles */
+.ftier { flex: none; display: inline-block; font-size: 12px; line-height: 16px; font-weight: 700; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
+.ftier--F { background: var(--gold-tint); color: var(--gold-ink); }
+.ftier--R { background: var(--accent-tint); color: var(--accent-ink); }
+.ftier--S { background: var(--track); color: var(--muted); }
+.fcol--empty i { background: var(--track); }

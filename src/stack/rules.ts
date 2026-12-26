@@ -20,8 +20,8 @@ export const SPACING: Rule[] = [
   { title: 'Magnesium 2 h from some drugs', note: 'Antibiotics, bisphosphonates, thyroxine', status: 'v08 adds', ingredients: ['I07'] },
   { title: 'No mouthwash with beetroot', note: 'Oral bacteria make the nitrite', status: 'v08 adds', ingredients: ['I10'] },
   { title: 'No caffeine 8 h before bed', note: 'Count coffee, tea and gum', status: 'v08 adds', ingredients: ['I69'] },
-  { title: 'NAC 11 h from iron', note: 'Fenton reasoning, not in v08', status: 'dashboard', ingredients: ['I21'] },
-  { title: 'ALA 10 h from minerals', note: 'Chelation reasoning, not in v08', status: 'dashboard', ingredients: ['I20'] },
+  { title: 'NAC 11 h from iron', note: 'Fenton reasoning, not in the data pack', status: 'dashboard', ingredients: ['I21'] },
+  { title: 'ALA 10 h from minerals', note: 'Chelation reasoning, not in the data pack', status: 'dashboard', ingredients: ['I20'] },
   { title: 'Arginine NO stack', note: 'L-arginine lacks 2024–26 evidence', status: 'unsupported', ingredients: ['I44'] },
   { title: 'NMN → resveratrol timing', note: 'Neither has enough v08 evidence', status: 'unsupported', ingredients: ['I19', 'I47'] }
 ];

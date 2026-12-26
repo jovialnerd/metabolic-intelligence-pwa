@@ -1,4 +1,4 @@
-import { decodeText, isZip, readZipEntry, readZipIndex } from './zip';
+import { decodeText, isZip, readZipEntry, readZipIndex, zipEntryStream } from './zip';
 import type { FileSource } from './types';
 
 /** Open a picked file: a ZIP archive is indexed (nothing unpacked yet); anything else is read as one CSV. */
@@ -16,6 +16,11 @@ export async function openSource(file: Blob, fileName: string): Promise<FileSour
         const e = byName.get(name);
         if (!e) throw new Error(`${name} is not in the archive.`);
         return decodeText(await readZipEntry(file, e));
+      },
+      async openStream(name) {
+        const e = byName.get(name);
+        if (!e) throw new Error(`${name} is not in the archive.`);
+        return zipEntryStream(file, e);
       }
     };
   }

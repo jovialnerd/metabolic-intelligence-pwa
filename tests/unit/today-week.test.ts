@@ -44,17 +44,17 @@ describe('greeting and daily words', () => {
     expect(displayName('a'.repeat(40))).toHaveLength(30);
   });
   it('the welcome line follows the verdict and the day type, kindly on a hard day', () => {
-    expect(welcomeLine(undefined, 'match')).toMatch(/^Match day! Log this morning/);
-    expect(welcomeLine(undefined)).toMatch(/^Log this morning/);
-    expect(welcomeLine('green', 'match')).toMatch(/Go play your game/);
-    expect(welcomeLine('amber')).toMatch(/one signal is off/i);
-    expect(welcomeLine('red', 'match')).toMatch(/recovery is part of training/i);
+    expect(welcomeLine(undefined, 'match')).toMatch(/^Match day! Check in/);
+    expect(welcomeLine(undefined)).toMatch(/^Check in to set today’s status/);
+    expect(welcomeLine('primed', 'match')).toMatch(/Go play your game/);
+    expect(welcomeLine('steady')).toBe('A steady day. Train as planned.');
+    expect(welcomeLine('recover', 'match')).toMatch(/recovery is part of training/i);
   });
   it('the daily line rotates by day, follows the day type, and turns to recovery on an Easy day', () => {
-    expect(dailyLine(0, 'match', 'green', 'Vali')).toBe('Trust your preparation. Play your game, Vali.');
-    expect(dailyLine(1, 'match', 'green')).toBe('Warm up well, serve with purpose, enjoy every rally.');
+    expect(dailyLine(0, 'match', 'primed', 'Vali')).toBe('Trust your preparation. Play your game, Vali.');
+    expect(dailyLine(1, 'match', 'steady')).toBe('Warm up well, serve with purpose, enjoy every rally.');
     expect(dailyLine(3, 'match', undefined, 'Vali')).toBe(dailyLine(0, 'match', undefined, 'Vali'));
-    expect(dailyLine(0, 'match', 'red', 'Vali')).toMatch(/^Listen to today’s signals, Vali/);
+    expect(dailyLine(0, 'match', 'recover', 'Vali')).toMatch(/^Listen to today’s signals, Vali/);
     expect(dailyLine(2, null, undefined)).toMatch(/\.$/);
   });
   it('check-in scales in words, as the check-in defines them (soreness 4 is sore, not good)', () => {

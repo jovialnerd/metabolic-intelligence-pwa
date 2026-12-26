@@ -1,4 +1,7 @@
+import { opensFor } from '../setup/opens';
+import { setup } from '../setup/setup';
 import { useDietNutrients } from '../markers/data';
+import { PlanHead } from './PlanHead';
 import { useEffect, useState } from 'preact/hooks';
 import { subparam, subroute } from '../app/router';
 import type { StackItem } from '../data/db';
@@ -6,11 +9,13 @@ import { pack } from '../data/pack-state';
 import { personalDb } from '../data/personal';
 import { dataVersion, saveStackChoice, stackChoice, shared } from '../data/settings';
 import { latestSnapshot, type LegacySnapshot } from '../legacy/snapshot';
-import { activeStack, leftOutByGate, limitFlags, missingFromPack, passesGate, type LimitFlag } from '../stack/active';
+import { activeStack, formatDose, leftOutByGate, limitFlags, missingFromPack, passesGate, type LimitFlag } from '../stack/active';
 import { auditItems, doseFlags, missingKeeps, type AuditGroup } from '../stack/audit';
-import { CYCLING, SPACING, type Rule } from '../stack/rules';
+import { keptChanges, settleKept, type KeptChange } from '../stack/keep';
+import { verdictWord } from '../content/verdicts';
 import { StackChange } from './StackChange';
-import { localDay } from './CheckIn';
+import { Timing } from './StackTiming';
+import { localDay } from '../ui/day';
 
 const TABS = [
   ['', 'Builder'],
@@ -20,17 +25,15 @@ const TABS = [
 
 export function Stack() {
   if (subroute.value === 'change') return <StackChange ingredientId={subparam.value} />;
-  const tab = subroute.value === 'timing' || subroute.value === 'audit' ? subroute.value : '';
+  // #/stack opens where your profile does (1.10.0-alpha.45); #/stack/builder always opens the Builder
+  const tab = subroute.value === 'timing' || subroute.value === 'audit' ? subroute.value : subroute.value === 'builder' ? '' : opensFor(setup.value).stack;
   const p = pack.value;
   return (
     <main class="screen">
-      <header class="screen-head">
-        <h1>Stack</h1>
-        <p>{p ? `Data pack ${p.pack} · ${p.ingredients.filter((i) => i.stack.full).length} evidence-qualified items` : 'Loading the data pack…'}</p>
-      </header>
+      <PlanHead current="stack" note={p ? `Stack · data pack ${p.pack} · ${p.ingredients.filter((i) => i.stack.full).length} evidence-qualified items` : 'Loading the data pack…'} />
       <nav class="segmented segmented--links" aria-label="Stack sections">
         {TABS.map(([id, label]) => (
-          <a key={label} href={`#/stack${id ? `/${id}` : ''}`} aria-current={tab === id ? 'page' : undefined}>
+          <a key={label} href={`#/stack/${id || 'builder'}`} aria-current={tab === id ? 'page' : undefined}>
             {label}
           </a>
         ))}
@@ -57,7 +60,7 @@ function UlBar({ f }: { f: LimitFlag }) {
   return (
     <div class="ulrow">
       <div class="ulrow__top">
-        <span>{f.limit.label}</span>
+        <span>{f.limit.label}{f.supplementOnly && <span class="small"> · supplement forms</span>}</span>
         <span class={`ulrow__status ulrow__status--${cls}`}>
           {n(f.compared)} / {n(f.limit.strictestUl ?? 0)} {unit} · {f.status}
         </span>
@@ -66,6 +69,53 @@ function UlBar({ f }: { f: LimitFlag }) {
         <span class={`bar__fill bar__fill--${cls}`} style={{ width: `${Math.max(2, Math.min(100, f.ratio * 100))}%` }} />
       </div>
     </div>
+  );
+}
+
+const ROLE_WORD = { Core: 'core stack', Full: 'full stack', None: 'not in a stack' } as const;
+const placeOf = (side: KeptChange['was']) => (side.inStack ? ROLE_WORD[side.role] : side.role === 'None' ? 'not in a stack' : `${ROLE_WORD[side.role]}, not in yours`);
+
+/** Items the new workbook changed: each stays as the previous pack had it until you choose (1.10.0-alpha.61). */
+function KeptCard({ rows }: { rows: StackItem[] }) {
+  const p = pack.value!;
+  const choice = stackChoice.value;
+  const [busy, setBusy] = useState(false);
+  const kept = keptChanges(p, choice, rows);
+  if (!kept.length) return null;
+  const settle = async (k: KeptChange, use: 'new' | 'old') => {
+    setBusy(true);
+    try {
+      await settleKept(p, choice, rows, k, use);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section class="card card--amber" data-testid="kept">
+      <b>Data pack {p.pack} changed {kept.length} item{kept.length > 1 ? 's' : ''} of your stack</b>
+      <p class="small">Each stays as data pack {choice.keep?.from} had it until you choose. Doses you set yourself stay yours.</p>
+      <div class="rows">
+        {kept.map((k) => (
+          <div class="row row--tall" key={k.ingredient.id} data-testid="kept-item">
+            <span class="label label--stack">
+              <b><a href={`#/library/ingredient/${k.ingredient.id}`}>{k.ingredient.name}</a></b>
+              {k.what.includes('verdict') && <span class="small">Verdict: {verdictWord(k.was.verdict)} → {verdictWord(k.now.verdict)}</span>}
+              {k.what.includes('stack') && <span class="small">Stack: {placeOf(k.was)} → {placeOf(k.now)}</span>}
+              {k.what.includes('amount') && <span class="small">Daily amount: {k.was.doseG === null ? '—' : formatDose(k.was.doseG)} → {k.now.doseG === null ? '—' : formatDose(k.now.doseG)}</span>}
+              {k.ingredient.evidenceSummary && <span class="small">Why: {k.ingredient.evidenceSummary}</span>}
+              <span class="chips">
+                <button type="button" class="btn btn--small" disabled={busy} onClick={() => void settle(k, 'new')} data-testid="kept-new">
+                  Use {p.pack}
+                </button>
+                <button type="button" class="btn btn--small btn--ghost" disabled={busy} onClick={() => void settle(k, 'old')} data-testid="kept-old">
+                  Keep as it was
+                </button>
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -87,6 +137,7 @@ function Builder() {
           <p class="small">{[...new Set(orphans.map((o) => o.ingredientId))].join(', ')}. They are kept; enter the change again for the ingredient that replaced each one.</p>
         </section>
       )}
+      <KeptCard rows={rows} />
       <section class="card">
         <div class="segmented" role="group" aria-label="Stack mode">
           <button type="button" aria-pressed={choice.mode === 'core'} onClick={() => void saveStackChoice({ ...choice, mode: 'core' })}>
@@ -115,19 +166,19 @@ function Builder() {
       </section>
 
       <section class="card">
-        <h2>Daily totals vs upper limit</h2>
-        <p class="small">Supplements only until your usual diet is entered (Markers › Profile).</p>
+        <h2>Daily Totals vs Upper Limit</h2>
+        <p class="small">Supplements only until your usual diet is entered (Add › Body and scans). A limit marked “supplement forms” counts capsules, tablets and whey, not the food powders.</p>
         {flags.map((f) => (
           <UlBar key={f.limit.nutrientId} f={f} />
         ))}
       </section>
 
       <section class="card">
-        <h2>In this stack · grade A · B · C</h2>
+        <h2>In This Stack · Grade A · B · C</h2>
         <div class="chips">
           {items.map(({ ingredient: i, change }) => (
-            <a key={i.id} class={`chip chip--${i.grade}${passesGate(i) ? '' : ' chip--dashed'}`} href={`#/stack/change/${i.id}`}>
-              <b>{i.grade}</b> {i.name.replace(/\s*\(.*\)$/, '')}
+            <a key={i.id} class={`chip chip--${i.grade ?? 'D'}${passesGate(i) ? '' : ' chip--dashed'}`} href={`#/stack/change/${i.id}`}>
+              <b>{i.grade ?? '—'}</b> {i.name.replace(/\s*\(.*\)$/, '')}
               {change ? ' ·' : ''}
             </a>
           ))}
@@ -139,41 +190,7 @@ function Builder() {
   );
 }
 
-const STATUS_CLASS: Record<Rule['status'], string> = { v08: 'pill--ok', 'v08 adds': 'pill--info', dashboard: 'pill--grey', unsupported: 'pill--alert' };
-
-function Timing() {
-  const [view, setView] = useState<'spacing' | 'cycling'>('spacing');
-  const list = view === 'spacing' ? SPACING : CYCLING;
-  return (
-    <>
-      <div class="segmented" role="group" aria-label="Rule type">
-        <button type="button" aria-pressed={view === 'spacing'} onClick={() => setView('spacing')}>
-          Spacing · {SPACING.length}
-        </button>
-        <button type="button" aria-pressed={view === 'cycling'} onClick={() => setView('cycling')}>
-          Cycling & claims · {CYCLING.length}
-        </button>
-      </div>
-      <section class="card">
-        <div class="rows">
-          {list.map((r) => (
-            <div class="row row--tall" key={r.title}>
-              <span class="label">
-                <b class="ink">{r.title}</b>
-                <br />
-                {r.note}
-              </span>
-              <span class={`pill ${STATUS_CLASS[r.status]}`}>{r.status}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-      <p class="small">v08 = the workbook’s timing and interaction columns. Dashboard rules show but never block a dose.</p>
-    </>
-  );
-}
-
-const GROUP_LABEL: Record<AuditGroup, string> = { keep: 'Keep', conditional: 'Conditional', drop: 'Drop', insufficient: 'Not enough evidence' };
+const GROUP_LABEL: Record<AuditGroup, string> = { keep: 'Keep', conditional: 'Conditional', optional: 'Optional', drop: 'Drop', insufficient: 'Not enough evidence' };
 
 function Audit() {
   const p = pack.value!;
@@ -186,7 +203,7 @@ function Audit() {
   if (!snap)
     return (
       <section class="card">
-        <h2>No protocol to audit yet</h2>
+        <h2>No Protocol to Audit Yet</h2>
         <p>Import your BioAge dashboard (the saved HTML page) to check its 63 supplement doses against data pack {p.pack}.</p>
         <a class="btn btn--primary btn--block" href="#/markers/import/dashboard">
           Import old dashboard
@@ -205,7 +222,7 @@ function Audit() {
           Your dashboard protocol, {snap.protocol.length} items, checked against data pack {p.pack}.
         </p>
         <div class="stats" data-testid="audit-counts">
-          {(['keep', 'conditional', 'drop', 'insufficient'] as const).map((g) => (
+          {(['keep', 'conditional', 'optional', 'drop', 'insufficient'] as const).filter((g) => g !== 'optional' || count(g) > 0).map((g) => (
             <div key={g}>
               <b>{count(g)}</b>
               <span>{GROUP_LABEL[g]}</span>
@@ -227,7 +244,7 @@ function Audit() {
       {view === 'flags' && (
         <section class="card">
           <div class="rows">
-            {flags.length === 0 && <p>No doses above the v08 dose or an upper limit.</p>}
+            {flags.length === 0 && <p>No doses above the data pack’s dose or an upper limit.</p>}
             {flags.map((f) => (
               <div class="row row--tall" key={f.item.inputId}>
                 <span class="label">
@@ -262,12 +279,17 @@ function Audit() {
           <p>
             <b>Conditional ({count('conditional')})</b> · {names('conditional').join(', ')}
           </p>
+          {count('optional') > 0 && (
+            <p>
+              <b>Optional ({count('optional')})</b> · {names('optional').join(', ')}
+            </p>
+          )}
           {count('drop') > 0 && (
             <p>
               <b>Drop ({count('drop')})</b> · {names('drop').join(', ')}
             </p>
           )}
-          {extra.length > 0 && <p>Not in your protocol but Keep in {p.pack}: {extra.map((i) => `${i.name.replace(/\s*\(.*\)$/, '')} (${i.grade})`).join(', ')}.</p>}
+          {extra.length > 0 && <p>Not in your protocol but Keep in {p.pack}: {extra.map((i) => `${i.name.replace(/\s*\(.*\)$/, '')} (${i.grade ?? '—'})`).join(', ')}.</p>}
         </section>
       )}
     </>

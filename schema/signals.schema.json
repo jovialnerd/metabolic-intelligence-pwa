@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "signals.schema.json",
+  "title": "Signals pack: the skin AGE reading's age table and guide, and early signals (workbook v05 on)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pack",
+    "source",
+    "counts",
+    "skin",
+    "early"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "pack": {
+      "type": "string",
+      "pattern": "^v\\d+$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "workbook",
+        "sha256"
+      ]
+    },
+    "counts": {
+      "type": "object"
+    },
+    "skin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slope",
+        "start",
+        "bands",
+        "guide"
+      ],
+      "properties": {
+        "slope": {
+          "type": "number"
+        },
+        "start": {
+          "type": "number"
+        },
+        "bands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "mean",
+              "sd",
+              "use"
+            ],
+            "properties": {
+              "from": {
+                "type": "number"
+              },
+              "to": {
+                "type": "number"
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "n": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mean": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "use": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "guide": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "text"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "not": {
+                  "const": "What it predicts"
+                }
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "early": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "signal",
+          "total"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^I\\d+$"
+          },
+          "signal": {
+            "type": "string"
+          },
+          "direction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "recent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "older": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "trials": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reviews": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "show": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "forms": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "safety": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "studies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{6,9}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

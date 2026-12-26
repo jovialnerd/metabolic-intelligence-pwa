@@ -25,6 +25,8 @@ export interface MetricDef {
   estimate?: boolean;
   category?: number;
   decimals: number;
+  /** Minutes from midnight of the night's date, shown as a clock time (bedtime, wake time). */
+  clock?: boolean;
   /**
    * Resolution at which two values count as the same reading, in the canonical unit.
    * Set where an app shows a rounded number that may later arrive unrounded in an
@@ -56,6 +58,8 @@ const defs: MetricDef[] = [
   { id: 'fat_mass', label: 'Fat mass', unit: 'kg', units: MASS, range: [1, 120], tier: 'F', category: 5, decimals: 2 },
   { id: 'fat_pct', label: 'Body fat', unit: '%', range: [2, 70], tier: 'F', category: 5, decimals: 1 },
   { id: 'muscle_mass', label: 'Muscle mass', unit: 'kg', units: MASS, range: [10, 130], tier: 'F', category: 5, decimals: 2 },
+  // Withings writes it to Health Connect as lean body mass: weight minus fat mass (decided 2026-12-10).
+  { id: 'fat_free_mass', label: 'Fat-free mass', unit: 'kg', units: MASS, range: [20, 160], tier: 'F', category: 5, decimals: 2 },
   { id: 'bone_mass', label: 'Bone mass', unit: 'kg', units: MASS, range: [0.5, 8], tier: 'F', category: 5, decimals: 2 },
   { id: 'body_water', label: 'Body water', unit: 'kg', units: MASS, range: [10, 100], tier: 'F', category: 5, decimals: 2 },
   { id: 'ecw', label: 'Extracellular water', unit: 'kg', units: MASS, range: [5, 60], tier: 'F', category: 5, decimals: 1 },
@@ -78,6 +82,9 @@ const defs: MetricDef[] = [
   { id: 'bp_heart_rate', label: 'Heart rate at BP reading', unit: 'bpm', range: [30, 200], tier: 'F', category: 7, decimals: 0 },
   { id: 'hr_scale', label: 'Standing heart rate (scale)', unit: 'bpm', range: [30, 200], tier: 'F', category: 7, decimals: 0 },
   { id: 'pwv', label: 'Pulse wave velocity', unit: 'm/s', range: [3, 20], tier: 'F', category: 7, decimals: 1 },
+  // Skin AGE reading, AGE Reader on the inner forearm (1.10.0-alpha.75, board 177): the average of three readings, in
+  // arbitrary units. The plausible range is the workbook's own (Profile Input row 124, 0.5–8 AU). A clinic device: tier S.
+  { id: 'skin_af', label: 'Skin AGE reading', unit: 'AU', range: [0.5, 8], tier: 'S', category: 28, decimals: 2, list: true },
   { id: 'vascular_age', label: 'Vascular age', unit: 'y', range: [15, 110], tier: 'F', estimate: true, category: 7, decimals: 0 },
   { id: 'nerve_health_feet', label: 'Nerve health score, feet', unit: 'score', range: [0, 100], tier: 'F', decimals: 0 },
   { id: 'nerve_health_left_foot', label: 'Nerve health score, left foot', unit: 'score', range: [0, 100], tier: 'F', decimals: 0 },
@@ -94,6 +101,9 @@ const defs: MetricDef[] = [
   { id: 'rmssd_supine', label: 'HRV lying (orthostatic test)', unit: 'ms', range: [3, 250], tier: 'F', category: 25, decimals: 0 },
   { id: 'rmssd_standing', label: 'HRV standing (orthostatic test)', unit: 'ms', range: [2, 250], tier: 'F', category: 25, decimals: 0 },
 
+  // Steps: read only by staging 1.10.0-alpha.50 and no longer (alpha.51). Kept so steps stored then still show.
+  { id: 'steps', label: 'Steps', unit: 'steps', range: [0, 150_000], tier: 'F', decimals: 0 },
+
   // Sleep (Polar)
   { id: 'sleep_duration', label: 'Sleep time', unit: 's', units: { min: 60, h: 3600 }, range: [0, 16 * 3600], tier: 'F', category: 8, decimals: 0, step: 60 },
   { id: 'sleep_deep', label: 'Deep sleep', unit: 's', units: { min: 60, h: 3600 }, range: [0, 8 * 3600], tier: 'F', category: 8, decimals: 0, step: 60 },
@@ -103,12 +113,24 @@ const defs: MetricDef[] = [
   { id: 'sleep_efficiency', label: 'Sleep efficiency', unit: '%', range: [0, 100], tier: 'F', category: 8, decimals: 1 },
   { id: 'sleep_continuity', label: 'Sleep continuity', unit: 'index 1–5', range: [0, 5], tier: 'F', category: 8, decimals: 1 },
   { id: 'sleep_score', label: 'Sleep score', unit: 'score', range: [0, 100], tier: 'F', category: 8, decimals: 1, step: 1 },
+  // Bedtime and wake time: minutes from midnight of the night's date (the morning you woke); bedtime before midnight is negative.
+  { id: 'sleep_start', label: 'Bedtime (fell asleep)', unit: 'min', range: [-720, 720], tier: 'F', category: 8, decimals: 0, clock: true },
+  { id: 'sleep_end', label: 'Wake time', unit: 'min', range: [-360, 1080], tier: 'F', category: 8, decimals: 0, clock: true },
 
   // How you feel (morning check-in)
   { id: 'readiness', label: 'Readiness (how ready you feel)', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 25, decimals: 0 },
   { id: 'soreness', label: 'Muscle soreness', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 25, decimals: 0 },
   { id: 'joints', label: 'Knees, shoulders, Achilles', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 24, decimals: 0 },
   { id: 'energy', label: 'Energy', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 25, decimals: 0 },
+  // 1.10.0-alpha.36 (Phase 6, build A): stress in the check-in, how hard a workout was, and the quick test's average.
+  { id: 'stress', label: 'Stress', unit: 'score 1–5', range: [1, 5], tier: 'F', category: 25, decimals: 0 },
+  /** Your rating of a workout, 0–10 (Borg CR-10), dated with the workout's start; Perceived Load is it × minutes. */
+  { id: 'session_rpe', label: 'Workout effort (0–10)', unit: 'CR-10', range: [0, 10], tier: 'F', decimals: 0 },
+  { id: 'session_minutes', label: 'Workout minutes, as you rated it', unit: 'min', range: [1, 600], tier: 'F', decimals: 0 },
+  // 1.10.0-alpha.40: a match or competition, tagged with the effort (1) or not (0); kept apart in the week's load.
+  { id: 'session_match', label: 'Match or competition', unit: 'yes/no', range: [0, 1], tier: 'F', decimals: 0 },
+  { id: 'cmj_height_avg', label: 'Countermovement jump, average of the tries', unit: 'm', units: { cm: 0.01 }, range: [0.03, 1.2], tier: 'F', decimals: 3 },
+  { id: 'single_leg_stance_ec_avg', label: 'Single-leg balance, eyes closed, average of the tries', unit: 's', range: [0, 120], tier: 'F', decimals: 1 },
 
   // Fitness and neuromuscular (Polar tests)
   { id: 'vo2max_fitness_test', label: 'VO₂max (Polar fitness test)', unit: 'mL/kg/min', range: [10, 95], tier: 'F', estimate: true, category: 23, decimals: 0 },

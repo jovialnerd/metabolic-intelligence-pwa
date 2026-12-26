@@ -1,0 +1,28 @@
+/* Three for Today, the guardrail, staff cards and youth mode (Phase 6, build C, 1.10.0-alpha.38). */
+.acts { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.act { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--card-border); }
+.act:last-child { border-bottom: 0; }
+.act > :not(.act__n) { grid-column: 2; }
+.act__n { grid-row: 1 / span 6; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 13px; background: var(--accent-tint); color: var(--accent); font-weight: 700; font-size: 13px; }
+.act--done .act__n { background: var(--accent); color: var(--on-accent); }
+.act--not .act__title { text-decoration: line-through; text-decoration-thickness: 1px; }
+.act__tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.act__title { font-size: 15px; line-height: 20px; }
+.act__why { font-size: 13px; line-height: 18px; color: var(--ink); padding: 6px 8px; margin-top: 4px; border-radius: 8px; background: var(--ground); }
+.act__from { font-size: 12px; line-height: 17px; color: var(--muted); margin-top: 4px; text-decoration: none; }
+.act__from::before { content: "\2197\00a0"; }
+.act__ctl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.act__ctl button { min-height: 34px; padding: 0 12px; border: 1px solid var(--card-border); border-radius: 17px; background: var(--card); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.act__ctl button[aria-pressed='true'] { background: var(--accent-tint); color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; font-weight: 700; }
+.guard { display: grid; gap: 4px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--amber-tint); color: var(--amber-text); }
+.guard__k { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.guard b { color: var(--ink); }
+.guard .small { color: var(--ink); }
+.guard .btn { justify-self: start; }
+.fuel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0; }
+.fuel > span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: var(--ground); font-size: 12px; text-align: center; }
+.fuel > span.on { box-shadow: 0 0 0 2px var(--accent) inset; }
+.fuel b { font-size: 22px; line-height: 26px; }
+.fuel em { font-style: normal; color: var(--muted); font-size: 11px; }
+.proof { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--ground); color: var(--ink); }
+.act__ai { margin: 8px 0 0; color: var(--muted); }

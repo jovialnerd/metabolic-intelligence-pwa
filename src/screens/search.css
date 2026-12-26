@@ -1,0 +1,24 @@
+/* Search and ask (navigation build 4, 1.10.0-alpha.44; board 98). Loads with the search screen. */
+.srch { display: flex; gap: 8px; align-items: center; }
+.srch__f { flex: 1; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px; border-radius: 24px; background: var(--card); border: 1.5px solid var(--accent); color: var(--muted); }
+.srch__f input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+.srch__f:focus-within { box-shadow: 0 0 0 3px var(--accent-tint); }
+.srch__scope { margin: -8px 4px -6px; font-size: 12.5px; color: var(--muted); }
+.srch__scope b { color: var(--ink); }
+.srch__chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+.srch__chips::-webkit-scrollbar { display: none; }
+.srch__chips button { flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--card-border); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.srch__chips button[aria-pressed='true'] { background: var(--ink); color: var(--card); border-color: transparent; }
+.srch__ans dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 12px; margin: 10px 0 6px; font-size: 13.5px; line-height: 18px; }
+.srch__ans dt { color: var(--muted); }
+.srch__ans dd { margin: 0; font-weight: 600; }
+.srch__grade { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; font-weight: 800; background: var(--track); color: var(--muted); }
+.srch__grade--A { background: var(--ink); color: var(--card); }
+.srch__grade--B { background: var(--accent-tint); color: var(--accent-ink); }
+.srch__rows { display: flex; flex-direction: column; }
+.srch__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.srch__row:first-child { border-top: 0; }
+.srch__row > a:first-child { color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 2px; min-height: 44px; justify-content: center; }
+.srch__row b { font-size: 15px; line-height: 20px; }
+.srch__none { margin: 0 4px; }
+.card.srch__later { border-style: dashed; background: transparent; }

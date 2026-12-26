@@ -1,0 +1,16 @@
+/* The ⓘ sheet (1.10.0-alpha.55, boards 136 and 138). */
+.info-b { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: -6px -6px -6px auto; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; position: relative; z-index: 2; }
+.info-b:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 0; }
+.info-sheet { box-sizing: border-box; width: 100%; max-width: 560px; max-height: 86vh; margin: auto auto 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: light-dark(var(--card), #181c24); color: var(--ink); box-shadow: 0 -12px 30px -12px rgba(0,0,0,.35); overflow: auto; overscroll-behavior: contain; }
+.info-sheet::backdrop { background: rgba(10,12,16,.45); }
+.info-sheet__in { padding: 8px 18px max(22px, env(safe-area-inset-bottom)); }
+.info-sheet__grab { display: block; width: 40px; height: 4px; margin: 0 auto 6px; border-radius: 2px; background: var(--line); }
+.info-sheet__h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.info-sheet__h h2 { margin: 0; font: 800 18px/24px var(--font-head); }
+.info-sheet__x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: light-dark(rgba(0,0,0,.05), rgba(255,255,255,.08)); color: var(--ink); cursor: pointer; }
+.info-list { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; gap: 11px; }
+.info-row { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+.info-row > span:last-child { display: grid; gap: 1px; font-size: 13.5px; line-height: 18px; color: var(--muted); }
+.info-row b { font-size: 14.5px; color: var(--ink); }
+.info-row__m { display: grid; place-items: center; width: 30px; min-height: 20px; }
+.info-note { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); }

@@ -1,6 +1,6 @@
 {
-  "pack": "v08",
-  "file": "datapack-v08.json",
-  "sha256": "397383943960a599a33cfc8332325c1b561e1c1e39b7671b5146981c8e707b9c",
-  "schema": 1
+  "pack": "v11",
+  "file": "datapack-v11.json",
+  "sha256": "6e20026827134fcc1673e4ff93f06536e24906c43f2aa6ac7119a663c2716f3a",
+  "schema": 2
 }

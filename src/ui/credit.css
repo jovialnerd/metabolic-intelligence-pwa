@@ -1,0 +1,12 @@
+/* The credit (1.10.0-alpha.76): loaded with it, never in the start-up CSS. */
+.credit { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 2px 6px; margin: 0; font: 500 12px/15px var(--font-body); letter-spacing: 0.01em; color: var(--muted); --credit-i: #0a8c4e; }
+/* 85 units tall with 3 of air above and below: the logo itself is 15 px, its letters on the words' baseline */
+.credit svg { display: block; flex: none; height: 16.1px; width: auto; margin-bottom: -0.6px; color: var(--ink); }
+.credit__i { fill: var(--credit-i); }
+:root[data-theme='dark'] .credit { --credit-i: #10d070; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .credit { --credit-i: #10d070; } }
+.credit--row { padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--line); }
+.credit--foot { justify-content: flex-start; margin-top: 0; }
+.credit--splash { position: absolute; left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); color: #8091a6; --credit-i: #10d070; }
+.credit--splash svg { color: #ffffff; }
+.splash--exit .credit--splash { opacity: 0; transition: opacity 0.3s; }

@@ -33,7 +33,7 @@ const find = (obs: Observation[], metric: string, date: string) => obs.find((o) 
 describe('morning CSV template', () => {
   it('has ISO dates, units in the headers and one example row', () => {
     expect(TEMPLATE_NAME).toBe('polar_daily.csv');
-    expect(HEADER).toBe('date,hrv_rmssd_ms,hr_night_bpm,breathing_rate_per_min,ans_charge,nightly_recharge_1to6,sleep_h,sleep_score,soreness_1to5,joints_1to5,energy_1to5,note');
+    expect(HEADER).toBe('date,hrv_rmssd_ms,hr_night_bpm,breathing_rate_per_min,ans_charge,nightly_recharge_1to6,sleep_h,sleep_score,soreness_1to5,joints_1to5,energy_1to5,stress_1to5,note');
     expect(morningTemplateCsv().trim().split('\n')).toHaveLength(2);
   });
   it('is recognised as a morning CSV and by no other source; other sources’ files are not', async () => {
@@ -45,7 +45,7 @@ describe('morning CSV template', () => {
     expect(morning.recognise(await openSource(new Blob([WITHINGS_FILES['pwv.csv']!]), 'pwv.csv'))).toBe(0);
   });
   it('skips the template’s example row if it is left in', async () => {
-    const p = await morning.parse(await csv(morningTemplateCsv() + '2026-12-09,53,55,,,5,,,2,1,4,\n'));
+    const p = await morning.parse(await csv(morningTemplateCsv() + '2026-12-09,53,55,,,5,,,2,1,4,,\n'));
     expect(p.rowsRead).toBe(1);
     expect(p.skipped[0]?.what).toBe('1 example row');
     expect(p.observations.every((o) => o.date === '2026-12-09')).toBe(true);
@@ -54,7 +54,7 @@ describe('morning CSV template', () => {
 
 describe('morning CSV import', () => {
   it('maps the columns, stores Polar’s numbers as Polar’s, and keeps blanks blank', async () => {
-    const text = `${HEADER}\n2026-12-08,53,55,14.2,4.0,5,7.60,82,2,3,4,"Left knee, a bit stiff"\n2026-12-09,,57,,,,,,,,3,\n`;
+    const text = `${HEADER}\n2026-12-08,53,55,14.2,4.0,5,7.60,82,2,3,4,2,"Left knee, a bit stiff"\n2026-12-09,,57,,,,,,,,3,,\n`;
     const p = await morning.parse(await csv(text));
     expect(find(p.observations, 'hrv_rmssd_night', '2026-12-08')).toMatchObject({ value: 53, source: 'polar', unit: 'ms' });
     expect(find(p.observations, 'sleep_duration', '2026-12-08')?.value).toBeCloseTo(27360, 6);
@@ -62,6 +62,7 @@ describe('morning CSV import', () => {
     expect(find(p.observations, 'soreness', '2026-12-08')).toMatchObject({ value: 2, source: 'self' });
     expect(find(p.observations, 'joints', '2026-12-08')?.value).toBe(3);
     expect(find(p.observations, 'energy', '2026-12-08')?.value).toBe(4);
+    expect(find(p.observations, 'stress', '2026-12-08')).toMatchObject({ value: 2, source: 'self' }); // 1.10.0-alpha.36
     expect(p.checkIns).toEqual([
       { date: '2026-12-08', source: 'self', note: 'Left knee, a bit stiff' },
       { date: '2026-12-09', source: 'self' }

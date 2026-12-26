@@ -6,13 +6,15 @@ import { pack } from './pack';
 const change = (over: Partial<StackItem>): StackItem => ({ effectiveDate: '2026-12-01', ingredientId: 'I07', product: 'Mg', dose: 1.5, unit: 'g', window: 'winddown', nsf: 'Y', status: 'active', ...over });
 
 describe('active stack', () => {
-  it('follows the builder choice: 25 items full, 8 core; the gate removes uncertified items', () => {
+  it('follows the builder choice: 25 items full, 6 core (pack v10); the gate removes uncertified items', () => {
     expect(activeStack(pack, { mode: 'full', gate: false }, [], '2026-12-09')).toHaveLength(25);
-    expect(activeStack(pack, { mode: 'core', gate: false }, [], '2026-12-09')).toHaveLength(8);
+    // v10: beta-alanine and citrulline moved from Keep to Conditional (full stack)
+    expect(activeStack(pack, { mode: 'core', gate: false }, [], '2026-12-09').map((i) => i.ingredient.id)).toEqual(['I01', 'I05', 'I06', 'I07', 'I10', 'I11']);
     const gated = activeStack(pack, { mode: 'full', gate: true }, [], '2026-12-09').map((i) => i.ingredient.id);
     expect(gated).not.toContain('I03'); // citrulline: no NSF product
     expect(gated).toContain('I10'); // beetroot: plain food, exempt
-    expect(leftOutByGate(pack, 'core').map((i) => i.id)).toEqual(['I03']);
+    expect(leftOutByGate(pack, 'core').map((i) => i.id)).toEqual([]);
+    expect(leftOutByGate(pack, 'full').map((i) => i.id)).toEqual(['I03', 'I20', 'I22', 'I28']);
     expect(stackKey({ mode: 'core', gate: true })).toBe('coreGated');
   });
   it('applies the latest dated change in effect, and ignores future ones', () => {

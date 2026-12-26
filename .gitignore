@@ -8,3 +8,23 @@ playwright-report/
 Thumbs.db
 lhci/
 .lighthouseci/
+
+# Signing keys and other secrets, never committed
+private/
+dist-staging
+# Personal health exports (Health Connect, Polar, Withings): kept on this computer, never committed
+local-data/
+Health Connect*.zip
+
+# Documents, decks, workbooks and old release zips kept at the top of the project folder: not part of the app
+/*.pdf
+/*.pptx
+/*.xlsx
+/*.mp4
+/*.png
+/*.zip
+/*.txt
+/*.html
+!/index.html
+# An older copy of the project, with its own git history
+/metabolic-intelligence-pwa/

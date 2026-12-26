@@ -1,0 +1,78 @@
+/* Onboarding and the one-source-per-kind chooser (1.10.0-alpha.21): loaded with their screens, not at start. */
+.ob h1 { font-family: var(--font-head); font-size: 26px; line-height: 1.2; margin: 4px 0 8px; outline: none; }
+.ob h2 { font-size: 17px; margin: 2px 0 6px; }
+.ob h3 { font-size: 14px; margin: 12px 0 4px; }
+.ob__lead { color: var(--muted); margin: 0 0 12px; }
+.ob__status { margin: 0 0 10px; }
+.ob__cards { display: grid; gap: 10px; }
+.ob-card { background: var(--card); border: 2px solid var(--card-border); border-radius: var(--radius); padding: 2px; }
+.ob-card--on { border-color: var(--accent); background: var(--accent-tint); }
+.ob-card--off { opacity: 0.6; }
+.ob-card__pick { display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.ob-card__pick:disabled { cursor: default; }
+.ob-card__box { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--card-border); display: grid; place-items: center; font-weight: 800; color: var(--on-accent); }
+.ob-card--on .ob-card__box { background: var(--accent); border-color: var(--accent); }
+.ob-card__text { display: flex; flex-direction: column; gap: 2px; }
+.ob-card__text b { font-size: 16px; }
+.ob-card__more { padding: 0 12px 12px 48px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ob-card__depends { margin: 0; }
+.ob__simple { margin: 14px 0 4px; }
+.ob__note { margin: 10px 0 0; }
+.ob__nav { margin-top: 16px; gap: 8px; }
+.ob__group { border: 0; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ob__group legend, .ob__field label, .ob-science__row b { font-weight: 700; padding: 0; margin-bottom: 2px; }
+.ob__field { margin-top: 12px; }
+.ob__chips { flex-wrap: wrap; }
+.ob-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ob-week__day { min-height: 56px; border: 0; border-radius: 10px; font: inherit; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+.ob-week__day b { font-size: 12px; }
+.ob-week__day--training { background: var(--accent-tint); color: var(--accent-ink); }
+.ob-week__day--match { background: var(--amber-tint); color: var(--amber-text); }
+.ob-week__day--rest { background: var(--track); color: var(--muted); }
+.ob-match { display: flex; flex-direction: column; gap: 4px; }
+.ob-science__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ob-src p { margin: 0 0 8px; }
+.ob-asks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ob-asks li { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.ob-asks li > span { display: flex; flex-direction: column; gap: 2px; }
+.ob-goal ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.ob-sys { list-style: none; padding: 0 !important; gap: 10px !important; }
+.ob-sys li { display: flex; flex-direction: column; gap: 2px; }
+.ob-kind { border: 0; display: flex; flex-direction: column; gap: 8px; }
+.ob-kind legend { float: left; width: 100%; font-weight: 700; padding: 0; }
+.ob-opt { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.ob-opt input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.ob-opt > span { display: flex; flex-direction: column; flex: 1; }
+.ob-offers { list-style: none; padding: 0; display: grid; gap: 8px; }
+
+/* Running onboarding again: what finishing changes (1.10.0-alpha.25) */
+.ob-changes { margin-top: 16px; }
+.ob-changes h2 { font-size: 1rem; margin: 0 0 8px; }
+.ob-changes__list { margin: 0; display: grid; grid-template-columns: minmax(84px, auto) 1fr; gap: 10px 12px; }
+.ob-changes__list dt { font-weight: 700; }
+.ob-changes__list dd { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ob-changes > .small { margin: 12px 0 0; }
+
+/* Boards 72–74 (1.10.0-alpha.31): goal taglines, three sport lists, what your data already knows. */
+.uxtag { display: block; margin-top: 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--gold-ink); }
+.uxslotsels { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.uxslotsel { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 10px; }
+.uxslotsel__n { font-size: 13px; font-weight: 700; color: var(--muted); }
+.uxslotsel select { min-height: 46px; width: 100%; border: 1px solid var(--card-border); border-radius: 12px; padding: 0 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; }
+.uxslotsel:first-child select { border: 2px solid var(--accent); }
+.uxslotsel:first-child .uxslotsel__n { color: var(--accent); }
+.ob__group .uxlive { display: block; margin: 2px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-tint); color: var(--accent-ink); }
+.uxsrcpick { align-items: center; }
+.uxsrcpick .ob-card__text { flex: 1; }
+.uxsrc__ic { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: var(--accent-tint); color: var(--accent); }
+.uxsrc__ic--gold { background: var(--gold-tint); color: var(--gold-ink); }
+.card.uxpreview { gap: 4px; margin-top: 12px; border: 1.5px dashed var(--gold); }
+.card.uxpreview b { font-size: 16px; line-height: 22px; }
+.ob .uxcta { margin-top: 14px; }
+.ob__after { display: flex; justify-content: space-between; margin-top: 6px; }
+.ob__after .linkbtn { min-height: 44px; }
+.ob .uxbp .linkbtn { align-self: center; }
+.ob .uxbp__test { display: grid; gap: 8px; }
+.ob .uxbp__test .small { margin: 0; }
+.ob-card--on .uxsrc__ic { background: var(--card); }
+.ob__cards + .ob-src, .ob-src + .ob-src { margin-top: 12px; }

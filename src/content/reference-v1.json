@@ -1,0 +1,1102 @@
+{
+ "version": 1,
+ "date": "2026-12-14",
+ "bioage": {
+  "AGING_DATA": [
+   {
+    "id": "nad",
+    "name": "NAD⁺ Metabolism",
+    "icon": "🪙",
+    "color": "#e879f9",
+    "formal": "Nicotinamide Adenine Dinucleotide Metabolome",
+    "decline": 55,
+    "at33": "NAD⁺ levels are at near-peak. NAMPT expression is robust, maintaining efficient salvage pathway flux. CD38 expression is low. NAD⁺/NADH ratio supports optimal Complex I activity, SIRT1-7 function, and PARP-mediated DNA repair. ~500-800 μmol/kg in muscle tissue.",
+    "at65": "NAD⁺ reduced ~50-60%. NAMPT expression declined ~30%. CD38 expression increased 2-3× (driven by chronic NF-κB). PARP1 competes with sirtuins for shrinking NAD⁺ pool. Salvage pathway cannot keep pace with consumption. Mitochondrial NAD⁺ pool especially depleted.",
+    "metrics": [
+     {
+      "label": "Tissue NAD⁺",
+      "young": 92,
+      "old": 40
+     },
+     {
+      "label": "NAMPT activity",
+      "young": 88,
+      "old": 58
+     },
+     {
+      "label": "CD38 levels (inv.)",
+      "young": 85,
+      "old": 30
+     },
+     {
+      "label": "Sirtuin substrate availability",
+      "young": 90,
+      "old": 38
+     }
+    ],
+    "cascadeTo": [
+     "sirtuins",
+     "mito_dynamics",
+     "ddr",
+     "nfkb"
+    ],
+    "cascadeDesc": "NAD⁺ depletion is arguably the single most impactful upstream driver — it simultaneously starves sirtuins, impairs DNA repair, and degrades mitochondrial function."
+   },
+   {
+    "id": "sirtuins",
+    "name": "Sirtuins (SIRT1-7)",
+    "icon": "🧬",
+    "color": "#a78bfa",
+    "formal": "NAD⁺-Dependent Deacylase Family",
+    "decline": 50,
+    "at33": "SIRT1 robustly deacetylates p53, FOXOs, PGC-1α, NF-κB p65. SIRT3 maintains mitochondrial protein acetylation homeostasis (SOD2 fully active). SIRT6 preserves telomeric heterochromatin. Full NAD⁺ availability enables rapid response to metabolic shifts.",
+    "at65": "SIRT1 activity ~50% reduced (NAD⁺ limitation + reduced expression). SIRT3 decline → SOD2 hyperacetylation (K68) → 40% reduced activity → increased mitochondrial ROS. SIRT6 decline → H3K9 hyperacetylation at telomeres → accelerated shortening. SIRT1 cannot adequately suppress NF-κB or activate PGC-1α.",
+    "metrics": [
+     {
+      "label": "SIRT1 activity",
+      "young": 90,
+      "old": 42
+     },
+     {
+      "label": "SIRT3 activity",
+      "young": 88,
+      "old": 45
+     },
+     {
+      "label": "SIRT6 activity",
+      "young": 85,
+      "old": 48
+     },
+     {
+      "label": "Pan-sirtuin function",
+      "young": 90,
+      "old": 43
+     }
+    ],
+    "cascadeTo": [
+     "epigenome",
+     "nfkb",
+     "foxo",
+     "mito_dynamics"
+    ],
+    "cascadeDesc": "Sirtuin failure radiates outward — epigenetic drift accelerates, inflammation becomes chronic, FOXO stress resistance programs shut down, and mitochondrial biogenesis stalls."
+   },
+   {
+    "id": "mtor",
+    "name": "mTOR Pathway",
+    "icon": "⚡",
+    "color": "#6c8cff",
+    "formal": "Mechanistic Target of Rapamycin",
+    "decline": 35,
+    "at33": "mTORC1 activity is pulsatile — activated by feeding/growth factors, suppressed during fasting/exercise. Clean on/off switching enables alternation between growth (fed state) and repair (fasted/exercise). Anabolic sensitivity high: leucine threshold for mTOR activation is low.",
+    "at65": "Basal mTORC1 tonically elevated (hyperinsulinemia → PI3K/AKT; reduced AMPK suppression; reduced SIRT1→TSC2 activation). Paradoxical anabolic resistance: despite elevated basal mTOR, stimulus-responsive protein synthesis is blunted (~30-40% reduced MPS response to same protein bolus). Autophagy constitutively suppressed.",
+    "metrics": [
+     {
+      "label": "Basal mTORC1 (inv. = better)",
+      "young": 75,
+      "old": 35
+     },
+     {
+      "label": "Pulsatile regulation",
+      "young": 92,
+      "old": 45
+     },
+     {
+      "label": "Anabolic sensitivity",
+      "young": 90,
+      "old": 55
+     },
+     {
+      "label": "Autophagy suppression (inv.)",
+      "young": 80,
+      "old": 35
+     }
+    ],
+    "cascadeTo": [
+     "autophagy",
+     "foxo",
+     "hif"
+    ],
+    "cascadeDesc": "Chronic mTOR elevation constitutively suppresses autophagy/TFEB, keeps FOXOs cytoplasmic, and prevents the repair phase of the growth-repair cycle."
+   },
+   {
+    "id": "ampk",
+    "name": "AMPK Pathway",
+    "icon": "🔋",
+    "color": "#22d3ee",
+    "formal": "AMP-Activated Protein Kinase",
+    "decline": 35,
+    "at33": "Highly sensitive to energy deficit. Moderate exercise immediately activates AMPK via LKB1 and rising AMP/ATP ratio. Robustly phosphorylates ULK1, TSC2, Raptor, ACC, PGC-1α, FOXO3. Clean mTOR suppression during exercise. Rapid metabolic switching between glucose and fatty acid oxidation.",
+    "at65": "Activation threshold elevated — requires greater energy deficit for equivalent response. LKB1 activity reduced ~20%. Chronic caloric surplus (visceral fat → substrate oversupply) keeps AMP/ATP ratio low. Exercise-induced AMPK activation blunted ~30-40%. Downstream substrate phosphorylation reduced proportionally. mTOR suppression during exercise is incomplete.",
+    "metrics": [
+     {
+      "label": "AMPK sensitivity",
+      "young": 90,
+      "old": 55
+     },
+     {
+      "label": "Exercise-induced activation",
+      "young": 92,
+      "old": 58
+     },
+     {
+      "label": "LKB1 upstream signal",
+      "young": 88,
+      "old": 68
+     },
+     {
+      "label": "mTOR counter-regulation",
+      "young": 90,
+      "old": 52
+     }
+    ],
+    "cascadeTo": [
+     "mtor",
+     "autophagy",
+     "mito_dynamics",
+     "sirtuins"
+    ],
+    "cascadeDesc": "Weakened AMPK cannot adequately counter mTOR, leaving the cell stuck in growth mode. Autophagy initiation is impaired, and PGC-1α activation for mitochondrial biogenesis is insufficient."
+   },
+   {
+    "id": "nfkb",
+    "name": "NF-κB / Inflammaging",
+    "icon": "🔥",
+    "color": "#fb923c",
+    "formal": "Nuclear Factor Kappa-B — Chronic Activation",
+    "decline": 60,
+    "at33": "NF-κB activation is acute and resolves rapidly. TNFα/IL-1β stimulus → IKK → IκBα degradation → p65 nuclear translocation → gene transcription → SIRT1 deacetylates p65 → IκBα resynthesis → resolution within hours. Baseline inflammatory cytokines low (CRP <1 mg/L, IL-6 <2 pg/mL).",
+    "at65": "Chronically partially active (inflammaging). p65 acetylation prolonged (SIRT1 decline), resolution impaired. Senescent cell SASP provides continuous paracrine activation. Visceral fat (expanded ~40-80% vs 33) secretes IL-6, TNFα. Circulating CRP 2-4× elevated, IL-6 2-3× elevated. NF-κB drives CD38 (NAD⁺ depletion), suppresses AMPK, competes with Nrf2. A20/CYLD negative regulators less effective.",
+    "metrics": [
+     {
+      "label": "Resolution efficiency",
+      "young": 90,
+      "old": 35
+     },
+     {
+      "label": "Baseline cytokines (inv.)",
+      "young": 88,
+      "old": 40
+     },
+     {
+      "label": "SASP burden (inv.)",
+      "young": 92,
+      "old": 30
+     },
+     {
+      "label": "Nrf2 competition (inv.)",
+      "young": 85,
+      "old": 38
+     }
+    ],
+    "cascadeTo": [
+     "nad",
+     "sirtuins",
+     "ampk",
+     "nrf2",
+     "pi3k_akt"
+    ],
+    "cascadeDesc": "Chronic NF-κB is the engine of inflammaging — it depletes NAD⁺ (via CD38), starves sirtuins, suppresses AMPK, outcompetes Nrf2, and creates a tissue environment hostile to muscle regeneration."
+   },
+   {
+    "id": "mito_dynamics",
+    "name": "Mitochondrial Dynamics & QC",
+    "icon": "🔄",
+    "color": "#f59e0b",
+    "formal": "Mitochondrial Quality Control System",
+    "decline": 42,
+    "at33": "Dynamic fusion/fission balance maintains a healthy interconnected network. MFN2/OPA1 (fusion) and DRP1 (fission) in equilibrium. PINK1/Parkin mitophagy efficiently clears depolarized mitochondria. PGC-1α-driven biogenesis replenishes the pool. mtDNA heteroplasmy low (<5% in muscle). OXPHOS capacity near maximum.",
+    "at65": "Shift toward fragmentation (reduced MFN2/OPA1, relatively preserved DRP1). PINK1/Parkin mitophagy impaired due to reduced autophagic flux. PGC-1α activation blunted (reduced SIRT1/AMPK). mtDNA mutations accumulated (heteroplasmy 15-30% in some fibers). Complex I/III efficiency reduced. ROS production per ATP generated increased ~2×. Net OXPHOS capacity down ~35-40% in skeletal muscle.",
+    "metrics": [
+     {
+      "label": "Fusion/fission balance",
+      "young": 88,
+      "old": 50
+     },
+     {
+      "label": "Mitophagy efficiency",
+      "young": 90,
+      "old": 48
+     },
+     {
+      "label": "OXPHOS capacity",
+      "young": 92,
+      "old": 58
+     },
+     {
+      "label": "mtDNA integrity",
+      "young": 95,
+      "old": 60
+     }
+    ],
+    "cascadeTo": [
+     "redox",
+     "nad",
+     "calcium",
+     "p53"
+    ],
+    "cascadeDesc": "Dysfunctional mitochondria persist (can't be cleared), produce excess ROS, deplete NAD⁺ via reduced OXPHOS, leak calcium, and trigger chronic low-level DDR activation."
+   },
+   {
+    "id": "autophagy",
+    "name": "Autophagy",
+    "icon": "♻️",
+    "color": "#34d399",
+    "formal": "Autophagic-Lysosomal Degradation",
+    "decline": 45,
+    "at33": "Basal autophagy efficiently maintains proteostasis and organelle quality. mTOR suppression during fasting/exercise rapidly activates ULK1. TFEB translocates to nucleus, driving lysosomal biogenesis. Mitophagy (PINK1/Parkin) clears damaged mitochondria within hours. Lysosomal pH and enzyme activity optimal. p62 turnover efficient (no accumulation).",
+    "at65": "Autophagic flux reduced ~40-50%. Chronic mTORC1 keeps ULK1 phosphorylated at S757 and TFEB cytoplasmic. Reduced AMPK/FOXO drive of ATG gene transcription. Lysosomal dysfunction: lipofuscin accumulation impairs pH maintenance and cathepsin activity. p62/SQSTM1 accumulates (marker of impaired flux). Selective autophagy (mitophagy, aggrephagy) especially compromised.",
+    "metrics": [
+     {
+      "label": "Autophagic flux",
+      "young": 90,
+      "old": 48
+     },
+     {
+      "label": "Lysosomal function",
+      "young": 88,
+      "old": 52
+     },
+     {
+      "label": "Mitophagy clearance",
+      "young": 90,
+      "old": 45
+     },
+     {
+      "label": "TFEB activation",
+      "young": 85,
+      "old": 42
+     }
+    ],
+    "cascadeTo": [
+     "ups",
+     "mito_dynamics",
+     "nrf2",
+     "proteostasis"
+    ],
+    "cascadeDesc": "Failed autophagy allows damaged mitochondria to persist, protein aggregates to accumulate, and breaks the p62-Keap1-Nrf2 positive feedback loop."
+   },
+   {
+    "id": "p53",
+    "name": "p53 / DDR",
+    "icon": "🔬",
+    "color": "#f87171",
+    "formal": "Tumor Suppression & DNA Damage Response",
+    "decline": 38,
+    "at33": "Low basal DDR activation — few persistent γH2AX foci (<5 per nucleus). DNA repair pathways (BER, NER, HR, NHEJ) all at full capacity. p53 levels low (efficient MDM2-mediated turnover). When activated, p53 response is acute and resolves after repair. Cells overwhelmingly choose repair over senescence.",
+    "at65": "Chronically elevated low-level DDR (persistent γH2AX foci increase 3-5×). Accumulated DNA damage overwhelms repair capacity. PARP1 is NAD⁺-limited. BER capacity down ~30%, HR down ~25% (less relevant in post-mitotic muscle). More cells shunted to senescence rather than repair (senescent cell burden 5-10× higher). p53 oscillations less clean — chronic partial activation rather than acute pulses.",
+    "metrics": [
+     {
+      "label": "DNA repair capacity",
+      "young": 90,
+      "old": 58
+     },
+     {
+      "label": "Persistent DDR foci (inv.)",
+      "young": 92,
+      "old": 45
+     },
+     {
+      "label": "Repair vs senescence ratio",
+      "young": 88,
+      "old": 42
+     },
+     {
+      "label": "PARP efficiency",
+      "young": 90,
+      "old": 48
+     }
+    ],
+    "cascadeTo": [
+     "nfkb",
+     "telomeres",
+     "autophagy",
+     "epigenome"
+    ],
+    "cascadeDesc": "More cells entering senescence (rather than repair) drives SASP, amplifies NF-κB, accelerates telomere dysfunction, and causes permanent epigenetic changes at damage sites."
+   },
+   {
+    "id": "nrf2",
+    "name": "Nrf2 Pathway",
+    "icon": "🛡️",
+    "color": "#4ade80",
+    "formal": "Nuclear Factor Erythroid 2-Related Factor 2",
+    "decline": 35,
+    "at33": "Robust stress-inducible response. Oxidative/electrophilic stress rapidly modifies Keap1 cysteines → Nrf2 nuclear translocation → ARE-driven gene transcription peaks within 4-6 hours. Full induction of HO-1, NQO1, GCLC, GSTs, proteasomal subunits. Efficient resolution (Keap1 re-engagement after stress resolves).",
+    "at65": "Nrf2 response capacity reduced ~30-40%. Mechanisms: increased GSK-3β activity (drives β-TrCP-mediated Nrf2 degradation independent of Keap1), promoter methylation at some ARE-containing genes, chronic NF-κB competing for limited CBP/p300 coactivators, impaired p62-mediated Keap1 sequestration (due to reduced autophagy). Same oxidative insult produces slower, lower-magnitude antioxidant response.",
+    "metrics": [
+     {
+      "label": "Nrf2 induction capacity",
+      "young": 90,
+      "old": 58
+     },
+     {
+      "label": "ARE gene responsiveness",
+      "young": 88,
+      "old": 55
+     },
+     {
+      "label": "CBP/p300 availability",
+      "young": 85,
+      "old": 50
+     },
+     {
+      "label": "Keap1 sensitivity",
+      "young": 88,
+      "old": 62
+     }
+    ],
+    "cascadeTo": [
+     "redox",
+     "ups",
+     "autophagy"
+    ],
+    "cascadeDesc": "Blunted Nrf2 means reduced antioxidant enzyme induction, lower proteasome capacity, and weakened redox defense — each oxidative insult causes more persistent damage."
+   },
+   {
+    "id": "foxo",
+    "name": "FOXO Transcription Factors",
+    "icon": "🦊",
+    "color": "#facc15",
+    "formal": "Forkhead Box O (FOXO1/3/4)",
+    "decline": 40,
+    "at33": "FOXOs cycle between cytoplasm (insulin/fed state) and nucleus (fasting/exercise/stress) with clean switching. Nuclear FOXO3 drives SOD2, catalase, ATG genes, p27, GADD45. SIRT1 deacetylation tunes output toward stress resistance. AMPK phosphorylation provides robust activation during exercise.",
+    "at65": "Hyperinsulinemia keeps FOXOs more chronically phosphorylated/cytoplasmic (increased PI3K/AKT basal activity). Reduced AMPK activation → less compensatory FOXO nuclear import. Reduced SIRT1 → less FOXO deacetylation → when FOXOs do enter nucleus, output is shifted from stress resistance toward pro-apoptotic genes. Net stress resistance program significantly weakened.",
+    "metrics": [
+     {
+      "label": "Nuclear FOXO3 availability",
+      "young": 88,
+      "old": 50
+     },
+     {
+      "label": "SOD2/catalase transcription",
+      "young": 90,
+      "old": 52
+     },
+     {
+      "label": "Autophagy gene drive",
+      "young": 85,
+      "old": 48
+     },
+     {
+      "label": "Stress resistance output",
+      "young": 90,
+      "old": 50
+     }
+    ],
+    "cascadeTo": [
+     "redox",
+     "autophagy",
+     "ddr",
+     "mito_dynamics"
+    ],
+    "cascadeDesc": "FOXO inactivation shuts down the cell's stress resistance program — reduced antioxidant enzymes, less autophagy, impaired DNA repair gene expression."
+   },
+   {
+    "id": "redox",
+    "name": "Redox Homeostasis",
+    "icon": "⚖️",
+    "color": "#2dd4bf",
+    "formal": "Cellular Redox Regulatory Network",
+    "decline": 38,
+    "at33": "GSH/GSSG ratio high (~100:1 in cytoplasm). TXN system fully reduced. SOD2 fully active (properly deacetylated by SIRT3). GPX1/4 at full capacity. NADPH supply robust. Physiological ROS from NOX and mitochondria serve signaling functions. Oxidative bursts from exercise are rapidly quenched (within minutes to hours).",
+    "at65": "GSH/GSSG ratio declined (~50-60:1). SOD2 ~40% reduced activity (SIRT3-dependent hyperacetylation). NADPH supply reduced (declining G6PD, reduced NNT in mitochondria). Mitochondrial ROS production per ATP increased ~2×. Exercise-induced oxidative bursts take longer to resolve (hours vs minutes). Protein carbonylation and lipid peroxidation markers elevated 2-3×. Redox signaling thresholds altered.",
+    "metrics": [
+     {
+      "label": "GSH/GSSG ratio",
+      "young": 90,
+      "old": 55
+     },
+     {
+      "label": "SOD2 activity",
+      "young": 92,
+      "old": 55
+     },
+     {
+      "label": "NADPH availability",
+      "young": 88,
+      "old": 60
+     },
+     {
+      "label": "ROS clearance speed",
+      "young": 90,
+      "old": 52
+     }
+    ],
+    "cascadeTo": [
+     "mito_dynamics",
+     "ddr",
+     "calcium",
+     "nfkb"
+    ],
+    "cascadeDesc": "Pro-oxidant shift damages mitochondrial membranes/mtDNA, generates DNA lesions activating DDR, oxidizes calcium channels, and activates NF-κB inflammatory signaling."
+   },
+   {
+    "id": "epigenome",
+    "name": "Epigenetic Regulation",
+    "icon": "📖",
+    "color": "#f472b6",
+    "formal": "Epigenomic Landscape",
+    "decline": 40,
+    "at33": "DNA methylation patterns stable and cell-type specific. H3K9me3 maintains heterochromatin at repetitive elements. H3K27me3 (Polycomb) silences developmental genes appropriately. SIRT1/6-mediated deacetylation maintains proper histone mark patterns. Transcriptional noise low. Epigenetic clock measures biological age ~33.",
+    "at65": "~30 years of epigenetic drift accumulated. Global hypomethylation (especially repetitive elements → transposon derepression → cGAS-STING activation → inflammation). Focal hypermethylation at specific promoters. H3K9me3 loss at heterochromatin. Reduced SIRT6 → H3K9 hyperacetylation at telomeres. Transcriptional noise increased ~2-3×. Epigenetic clocks measure biological age 60-70+ depending on lifestyle.",
+    "metrics": [
+     {
+      "label": "Methylation fidelity",
+      "young": 90,
+      "old": 55
+     },
+     {
+      "label": "Heterochromatin integrity",
+      "young": 88,
+      "old": 50
+     },
+     {
+      "label": "Transcriptional noise (inv.)",
+      "young": 90,
+      "old": 48
+     },
+     {
+      "label": "Epigenetic clock deviation",
+      "young": 95,
+      "old": 55
+     }
+    ],
+    "cascadeTo": [
+     "telomeres",
+     "nfkb",
+     "p53",
+     "gene_expression"
+    ],
+    "cascadeDesc": "Epigenetic drift derepresses transposons (triggering innate immunity), destabilizes telomeric chromatin, and introduces transcriptional noise that impairs coordinated stress responses."
+   },
+   {
+    "id": "pi3k_akt",
+    "name": "PI3K/AKT Signaling",
+    "icon": "📡",
+    "color": "#38bdf8",
+    "formal": "Phosphoinositide 3-Kinase / Protein Kinase B",
+    "decline": 30,
+    "at33": "Insulin sensitivity high — sharp, transient PI3K/AKT activation after meals with rapid return to baseline during fasting. PTEN and PHLPP provide effective negative regulation. IRS1 not subject to chronic inhibitory phosphorylation. GLUT4 translocation efficient. Growth factor signaling responsiveness intact.",
+    "at65": "Paradoxical state: basal AKT activity elevated (compensatory hyperinsulinemia) but stimulus-responsive activation blunted (IRS1 serine phosphorylation by JNK/mTORC1/S6K1 reduces tyrosine signaling). PTEN may be epigenetically altered. Net effect: FOXOs chronically suppressed, mTOR chronically partially active, but actual glucose uptake and protein synthesis responses impaired. The pathway is 'noisy' rather than cleanly pulsatile.",
+    "metrics": [
+     {
+      "label": "Insulin sensitivity",
+      "young": 90,
+      "old": 55
+     },
+     {
+      "label": "Pulsatile regulation",
+      "young": 88,
+      "old": 48
+     },
+     {
+      "label": "IRS1 integrity",
+      "young": 90,
+      "old": 52
+     },
+     {
+      "label": "GLUT4 response",
+      "young": 88,
+      "old": 58
+     }
+    ],
+    "cascadeTo": [
+     "mtor",
+     "foxo",
+     "nfkb",
+     "ampk"
+    ],
+    "cascadeDesc": "Dysregulated PI3K/AKT creates chronic mTOR elevation + FOXO suppression + IKK activation while paradoxically reducing actual metabolic responsiveness."
+   },
+   {
+    "id": "ups",
+    "name": "Ubiquitin-Proteasome System",
+    "icon": "🗑️",
+    "color": "#94a3b8",
+    "formal": "UPS — Targeted Proteolysis",
+    "decline": 32,
+    "at33": "26S proteasome fully assembled and active. β5 (chymotrypsin-like) activity at maximum. Substrate flux managed efficiently — damaged/misfolded proteins cleared within hours. Nrf2-driven proteasomal subunit transcription maintains capacity. E3 ligase specificity intact. UPS handles ~80% of protein degradation.",
+    "at65": "Proteasome activity reduced ~25-35% in muscle. Oxidative modification of 20S subunits impairs catalytic activity. Reduced Nrf2 drive → less subunit replenishment. Substrate overload (more damaged proteins). Immunoproteasome prevalence increased (shifted degradation profile). Ubiquitin pathway still functional but capacity:demand ratio unfavorable.",
+    "metrics": [
+     {
+      "label": "Proteasome activity",
+      "young": 90,
+      "old": 60
+     },
+     {
+      "label": "Substrate clearance rate",
+      "young": 88,
+      "old": 58
+     },
+     {
+      "label": "Capacity vs demand",
+      "young": 90,
+      "old": 52
+     },
+     {
+      "label": "Subunit replenishment",
+      "young": 85,
+      "old": 55
+     }
+    ],
+    "cascadeTo": [
+     "autophagy",
+     "upr",
+     "proteostasis"
+    ],
+    "cascadeDesc": "Reduced UPS forces more load onto autophagy (which is also impaired), creating a dual-failure in proteostasis that allows aggregates to accumulate."
+   },
+   {
+    "id": "hif",
+    "name": "HIF Pathway",
+    "icon": "🫁",
+    "color": "#f97316",
+    "formal": "Hypoxia-Inducible Factor Signaling",
+    "decline": 30,
+    "at33": "Robust HIF-1α stabilization during exercise-induced local hypoxia. Strong VEGF induction → maintained capillary density in muscle (~5-6 capillaries per fiber). Metabolic adaptation to hypoxia efficient. PHD activity properly calibrated.",
+    "at65": "HIF-1α stabilization response sluggish (~30% reduced). VEGF induction blunted → capillary density reduced (~3-4 per fiber, 20-30% reduction). Longer O₂ diffusion distance in muscle tissue. REDD1-mediated mTOR feedback altered. Chronic mTOR-driven HIF translation (non-hypoxic) may cause inappropriate low-level HIF activity.",
+    "metrics": [
+     {
+      "label": "HIF-1α response",
+      "young": 88,
+      "old": 60
+     },
+     {
+      "label": "VEGF induction",
+      "young": 90,
+      "old": 58
+     },
+     {
+      "label": "Capillary density",
+      "young": 90,
+      "old": 65
+     },
+     {
+      "label": "Metabolic adaptation",
+      "young": 85,
+      "old": 60
+     }
+    ],
+    "cascadeTo": [
+     "mito_dynamics",
+     "redox",
+     "angiogenesis"
+    ],
+    "cascadeDesc": "Blunted HIF response means less angiogenesis, reduced capillary density, longer O₂ diffusion distance, and impaired metabolic adaptation to exercise-induced hypoxia."
+   },
+   {
+    "id": "calcium",
+    "name": "Calcium Signaling",
+    "icon": "💫",
+    "color": "#818cf8",
+    "formal": "Intracellular Calcium Signal Transduction",
+    "decline": 28,
+    "at33": "Cytoplasmic Ca²⁺ tightly maintained at ~100 nM. SERCA2a pump activity high → rapid ER/SR refilling. RyR and IP3R properly regulated. Excitation-contraction coupling rapid and efficient. Mitochondrial calcium uptake via MCU properly buffered. CaMKII activation kinetics normal.",
+    "at65": "SERCA2a pump efficiency reduced ~20-30% (oxidative modifications, reduced expression). ER/SR calcium stores leakier (oxidized RyR channels). Resting cytoplasmic Ca²⁺ slightly elevated. Calcium transients in muscle slower and smaller amplitude. Mitochondrial calcium buffering impaired → increased susceptibility to mPTP opening. CaMKII may be chronically partially active.",
+    "metrics": [
+     {
+      "label": "SERCA pump efficiency",
+      "young": 90,
+      "old": 65
+     },
+     {
+      "label": "Ca²⁺ transient speed",
+      "young": 92,
+      "old": 68
+     },
+     {
+      "label": "Resting Ca²⁺ control",
+      "young": 90,
+      "old": 70
+     },
+     {
+      "label": "Mito Ca²⁺ buffering",
+      "young": 88,
+      "old": 60
+     }
+    ],
+    "cascadeTo": [
+     "mito_dynamics",
+     "upr",
+     "muscle_contraction"
+    ],
+    "cascadeDesc": "Impaired calcium handling directly affects muscle contraction kinetics, makes mitochondria vulnerable to calcium overload, and stresses the ER (triggering UPR)."
+   },
+   {
+    "id": "telomeres",
+    "name": "Telomere Maintenance",
+    "icon": "🧶",
+    "color": "#fb7185",
+    "formal": "Telomere Biology & Chromosome End Protection",
+    "decline": 35,
+    "at33": "Leukocyte telomere length ~7-8 kb. Satellite cell telomeres sufficient for robust replicative capacity. Shelterin complex intact, suppressing DDR at chromosome ends. SIRT6 maintains telomeric H3K9me3. Telomere shortening rate ~25-50 bp/year.",
+    "at65": "Leukocyte telomere length ~5.5-6.5 kb (1-2 kb shorter). Satellite cell telomeres approaching critical thresholds in some cells → replicative exhaustion. Reduced SIRT6 → telomeric chromatin decompaction → accelerated shortening. More telomere dysfunction-induced foci (TIFs). Shortened telomeres in immune cells → immunosenescence.",
+    "metrics": [
+     {
+      "label": "Telomere length",
+      "young": 88,
+      "old": 60
+     },
+     {
+      "label": "Satellite cell reserves",
+      "young": 90,
+      "old": 55
+     },
+     {
+      "label": "Shelterin integrity",
+      "young": 90,
+      "old": 65
+     },
+     {
+      "label": "Telomeric chromatin",
+      "young": 88,
+      "old": 55
+     }
+    ],
+    "cascadeTo": [
+     "p53",
+     "nfkb",
+     "immune_senescence"
+    ],
+    "cascadeDesc": "Short telomeres trigger DDR→p53→senescence in satellite cells (limiting muscle repair) and immune cells (immunosenescence), with SASP amplifying inflammaging."
+   },
+   {
+    "id": "mapk",
+    "name": "MAPK/ERK Cascade",
+    "icon": "🎯",
+    "color": "#10b981",
+    "formal": "Mitogen-Activated Protein Kinase Cascades",
+    "decline": 28,
+    "at33": "ERK pathway cleanly activated by growth factors with rapid signal termination (DUSPs/MKPs). Stress-activated JNK/p38 quiescent at baseline, robustly activated by acute stress, then resolved. Scaffold proteins (KSR, JIPs) maintain signaling specificity.",
+    "at65": "Basal JNK/p38 chronically partially active (driven by inflammaging, ROS). JNK-mediated IRS1 serine phosphorylation contributes to insulin resistance. ERK response to growth factors may be blunted (receptor desensitization). p38-driven inflammatory gene expression elevated. Chronic JNK → FOXO4 phosphorylation (but in context of AKT-mediated FOXO suppression, net effect complex).",
+    "metrics": [
+     {
+      "label": "ERK stimulus-response",
+      "young": 88,
+      "old": 65
+     },
+     {
+      "label": "JNK basal activity (inv.)",
+      "young": 88,
+      "old": 45
+     },
+     {
+      "label": "p38 basal activity (inv.)",
+      "young": 85,
+      "old": 42
+     },
+     {
+      "label": "Signal specificity",
+      "young": 90,
+      "old": 62
+     }
+    ],
+    "cascadeTo": [
+     "pi3k_akt",
+     "nfkb",
+     "foxo"
+    ],
+    "cascadeDesc": "Chronic JNK/p38 activation drives insulin resistance (via IRS1), amplifies NF-κB inflammatory signaling, and disrupts clean growth factor responsiveness."
+   },
+   {
+    "id": "hormones",
+    "name": "Hormonal Milieu",
+    "icon": "💉",
+    "color": "#f472b6",
+    "formal": "Anabolic-Catabolic Hormonal Balance",
+    "decline": 45,
+    "at33": "Testosterone ~550-750 ng/dL (free T ~15-25 pg/mL). GH pulsatile secretion robust (~500 μg/day). IGF-1 ~250-350 ng/mL. Cortisol:testosterone ratio favors anabolism. Thyroid axis optimal. Insulin sensitivity high, leptin sensitivity maintained.",
+    "at65": "Testosterone ~350-500 ng/dL (30-40% decline), free T ~8-15 pg/mL (40-50% decline due to rising SHBG). GH secretion ~200 μg/day (60% decline). IGF-1 ~120-200 ng/mL (40% decline). Cortisol stable → catabolic ratio shifted. Reduced androgen receptor density in muscle. Satellite cell activation impaired. Net anabolic drive substantially reduced.",
+    "metrics": [
+     {
+      "label": "Free testosterone",
+      "young": 90,
+      "old": 48
+     },
+     {
+      "label": "GH pulsatility",
+      "young": 88,
+      "old": 35
+     },
+     {
+      "label": "IGF-1 levels",
+      "young": 85,
+      "old": 52
+     },
+     {
+      "label": "Anabolic:catabolic ratio",
+      "young": 90,
+      "old": 48
+     }
+    ],
+    "cascadeTo": [
+     "pi3k_akt",
+     "mtor",
+     "satellite_cells",
+     "bone"
+    ],
+    "cascadeDesc": "Declining anabolic hormones reduce PI3K/AKT/mTOR stimulus-driven activation, impair satellite cell proliferation, and shift the muscle toward net protein breakdown."
+   },
+   {
+    "id": "upr",
+    "name": "Unfolded Protein Response",
+    "icon": "🏭",
+    "color": "#c084fc",
+    "formal": "ER Stress Response",
+    "decline": 30,
+    "at33": "UPR at baseline quiescent — BiP adequately chaperones ER protein load. IRE1α/PERK/ATF6 sensors inactive. ER calcium stores full. ERAD efficiently retrotranslocates misfolded proteins for proteasomal degradation. Folding capacity matches synthetic demand.",
+    "at65": "Basal UPR mildly activated (chronic ER stress). BiP expression may be increased but insufficient. PERK arm partially active → reduced global translation (contributes to anabolic resistance). Calcium leak from oxidized IP3R/RyR stresses ER. ERAD less efficient (reduced proteasome capacity). Closer to CHOP-mediated apoptotic threshold.",
+    "metrics": [
+     {
+      "label": "ER folding capacity",
+      "young": 90,
+      "old": 62
+     },
+     {
+      "label": "UPR resolution",
+      "young": 88,
+      "old": 55
+     },
+     {
+      "label": "ERAD efficiency",
+      "young": 88,
+      "old": 58
+     },
+     {
+      "label": "Apoptotic threshold margin",
+      "young": 90,
+      "old": 58
+     }
+    ],
+    "cascadeTo": [
+     "ups",
+     "autophagy",
+     "calcium",
+     "nfkb"
+    ],
+    "cascadeDesc": "Chronic ER stress loads the proteasome (already compromised), activates NF-κB (via PERK/IRE1), and disrupts calcium homeostasis."
+   }
+  ],
+  "TIMELINE_DATA": [
+   {
+    "age": "30-35",
+    "title": "Peak and Early Inflection",
+    "text": "Systems at near-maximum capacity. NAD⁺ begins subtle decline (~5% from peak). Telomeres shortening at steady rate. Testosterone peaks then begins 1-2%/year decline. GH pulsatility starts reducing. First detectable epigenetic clock acceleration in some individuals.",
+    "systems": [
+     "nad",
+     "hormones",
+     "telomeres",
+     "epigenome"
+    ]
+   },
+   {
+    "age": "35-40",
+    "title": "Silent Accumulation Phase",
+    "text": "NAD⁺ down ~15-20% from peak. SIRT1 activity measurably reduced. First signs of insulin sensitivity decline in sedentary individuals. Visceral fat begins accumulating. mTOR regulation less pulsatile. VO₂max declining ~5-7% from peak. Mitochondrial heteroplasmy increasing.",
+    "systems": [
+     "nad",
+     "sirtuins",
+     "pi3k_akt",
+     "mtor",
+     "mito_dynamics"
+    ]
+   },
+   {
+    "age": "40-45",
+    "title": "Inflammaging Onset",
+    "text": "NF-κB basal activity measurably elevated. CRP and IL-6 beginning to rise. CD38 expression increasing. Senescent cell burden reaching functional threshold. Autophagy decline becomes measurable (~15-20% from peak). First satellite cell replicative limits appearing. Type II fiber loss accelerating.",
+    "systems": [
+     "nfkb",
+     "autophagy",
+     "p53",
+     "telomeres",
+     "hormones"
+    ]
+   },
+   {
+    "age": "45-50",
+    "title": "Vicious Cycles Engage",
+    "text": "NAD⁺-SIRT1-NF-κB loop now self-sustaining. Insulin resistance clinically detectable in many. Testosterone 20-30% below peak (free T even more). mTOR-autophagy-mitochondrial decay loop operational. Anabolic resistance emerging — same exercise produces less adaptation. Recovery noticeably slower. VO₂max down ~15-20%.",
+    "systems": [
+     "nad",
+     "nfkb",
+     "sirtuins",
+     "mtor",
+     "autophagy",
+     "ampk",
+     "mapk"
+    ]
+   },
+   {
+    "age": "50-55",
+    "title": "Accelerating Decline",
+    "text": "Sarcopenia measurable (~10-15% muscle mass lost from peak). Power output declining steeply. Mitochondrial OXPHOS down ~25-30%. Epigenetic drift accelerating. HIF/VEGF response blunted — capillary rarefaction. Redox balance tipping pro-oxidant. Multiple vicious cycles reinforcing each other. Hormonal milieu decisively catabolic.",
+    "systems": [
+     "mito_dynamics",
+     "redox",
+     "hif",
+     "epigenome",
+     "hormones",
+     "foxo",
+     "calcium"
+    ]
+   },
+   {
+    "age": "55-60",
+    "title": "Compound Failures",
+    "text": "All systems now showing significant decline. Inter-system compensatory mechanisms exhausted. Senescent cell-driven SASP creating systemic inflammatory burden. DNA repair capacity clearly compromised. UPS/autophagy dual failure → protein aggregation. Calcium handling impaired → increased injury susceptibility. Metabolic flexibility significantly compromised.",
+    "systems": [
+     "p53",
+     "ups",
+     "upr",
+     "calcium",
+     "ddr",
+     "nrf2",
+     "telomeres"
+    ]
+   },
+   {
+    "age": "60-65",
+    "title": "New Equilibrium at Lower Function",
+    "text": "Systems reach a degraded but somewhat stable state. VO₂max ~35% below peak. Strength ~25-30% reduced. Power ~40-45% reduced. Recovery takes 2-3× longer. Anabolic resistance requires substantially higher stimulus thresholds. Physical performance capacity roughly halved relative to 33. Homeostatic reserve margin thin — stressors that were easily managed at 33 now risk decompensation.",
+    "systems": [
+     "all"
+    ]
+   }
+  ],
+  "VICIOUS_CYCLES": [
+   {
+    "title": "The NAD⁺-Sirtuin-Inflammation Death Spiral",
+    "impact": "Drives ~60% of metabolic aging phenotype",
+    "steps": [
+     {
+      "text": "NAD⁺ ↓",
+      "color": "#e879f9"
+     },
+     {
+      "text": "SIRT1 ↓",
+      "color": "#a78bfa"
+     },
+     {
+      "text": "NF-κB p65 acetylated",
+      "color": "#fb923c"
+     },
+     {
+      "text": "CD38 ↑",
+      "color": "#fb923c"
+     },
+     {
+      "text": "NAD⁺ ↓↓",
+      "color": "#e879f9"
+     }
+    ],
+    "detail": "This is the most destructive self-reinforcing loop. NAD⁺ depletion reduces SIRT1 activity, which leaves NF-κB p65 acetylated (active) for longer periods. Active NF-κB transcribes CD38, the major cellular NAD⁺ hydrolase. Increased CD38 degrades more NAD⁺, further reducing SIRT1 activity. Each revolution of this cycle amplifies both inflammation and NAD⁺ depletion. In parallel, the NF-κB-driven inflammatory milieu recruits macrophages to adipose tissue, which also express CD38, creating a systemic amplification beyond the single cell."
+   },
+   {
+    "title": "The mTOR-Autophagy-Mitochondrial Decay Loop",
+    "impact": "Primary driver of bioenergetic decline",
+    "steps": [
+     {
+      "text": "mTOR tonic ↑",
+      "color": "#6c8cff"
+     },
+     {
+      "text": "Autophagy ↓",
+      "color": "#34d399"
+     },
+     {
+      "text": "Damaged mito persist",
+      "color": "#f59e0b"
+     },
+     {
+      "text": "ROS ↑, ATP ↓",
+      "color": "#2dd4bf"
+     },
+     {
+      "text": "AMPK blunted",
+      "color": "#22d3ee"
+     },
+     {
+      "text": "mTOR stays ↑",
+      "color": "#6c8cff"
+     }
+    ],
+    "detail": "Chronic mTORC1 elevation constitutively suppresses autophagy (ULK1 S757 phosphorylation) and TFEB (kept cytoplasmic). This prevents mitophagy, allowing damaged mitochondria with heteroplasmic mtDNA mutations to persist. These dysfunctional mitochondria produce more ROS per ATP and have lower total ATP output. The reduced energy deficit means AMPK activation threshold isn't reached, so AMPK cannot suppress mTOR. Without AMPK-mediated TSC2/Raptor phosphorylation, mTOR remains elevated. Result: progressive mitochondrial quality deterioration with each failed clearance cycle, directly reducing VO₂max and endurance capacity."
+   },
+   {
+    "title": "The Senescence-SASP-Inflammation Cascade",
+    "impact": "Exponential tissue-level degradation",
+    "steps": [
+     {
+      "text": "DNA damage ↑",
+      "color": "#f87171"
+     },
+     {
+      "text": "p53 → Senescence",
+      "color": "#f87171"
+     },
+     {
+      "text": "SASP secretion",
+      "color": "#fb923c"
+     },
+     {
+      "text": "NF-κB in neighbors",
+      "color": "#fb923c"
+     },
+     {
+      "text": "Paracrine damage",
+      "color": "#f87171"
+     },
+     {
+      "text": "More senescence",
+      "color": "#f87171"
+     }
+    ],
+    "detail": "Accumulated DNA damage and shortened telomeres activate persistent DDR → p53/p21 → irreversible cell cycle arrest (senescence). Senescent cells secrete the SASP — a cocktail of IL-6, IL-1β, TNFα, MMPs, and growth factors — via NF-κB-driven transcription. These SASP factors activate NF-κB in neighboring cells, create oxidative stress, and cause DNA damage in bystander cells, pushing them toward senescence. This creates exponential growth in senescent cell burden. In muscle, senescent satellite cells cannot proliferate for repair; senescent fibroblasts alter ECM composition; senescent endothelial cells impair capillary function."
+   },
+   {
+    "title": "The Insulin Resistance-Hyperinsulinemia Trap",
+    "impact": "Locks growth/repair switch in wrong position",
+    "steps": [
+     {
+      "text": "JNK/inflammation",
+      "color": "#10b981"
+     },
+     {
+      "text": "IRS1 Ser-phos",
+      "color": "#38bdf8"
+     },
+     {
+      "text": "Insulin resistance",
+      "color": "#38bdf8"
+     },
+     {
+      "text": "Hyperinsulinemia",
+      "color": "#38bdf8"
+     },
+     {
+      "text": "PI3K/AKT/mTOR ↑",
+      "color": "#6c8cff"
+     },
+     {
+      "text": "FOXO ↓, autophagy ↓",
+      "color": "#facc15"
+     }
+    ],
+    "detail": "Chronic JNK activation (from inflammaging and ROS) phosphorylates IRS1 at serine residues (S307, S636), reducing insulin-stimulated tyrosine phosphorylation. The pancreas compensates with higher insulin output. Chronic hyperinsulinemia drives basal PI3K/AKT, which constitutively activates mTOR (suppressing autophagy) and suppresses FOXOs (reducing stress resistance). The paradox: cells are insulin-resistant for glucose uptake but insulin-sensitive for growth suppression of repair pathways. FOXO suppression reduces SOD2/catalase → more ROS → more JNK → more IRS1 phosphorylation."
+   },
+   {
+    "title": "The Epigenetic-Transposon-Innate Immunity Loop",
+    "impact": "Emerging driver of sterile inflammation",
+    "steps": [
+     {
+      "text": "SIRT6/DNMT1 ↓",
+      "color": "#f472b6"
+     },
+     {
+      "text": "Heterochromatin loss",
+      "color": "#f472b6"
+     },
+     {
+      "text": "Transposon activation",
+      "color": "#f472b6"
+     },
+     {
+      "text": "Cytoplasmic DNA",
+      "color": "#f87171"
+     },
+     {
+      "text": "cGAS-STING → IFN",
+      "color": "#fb923c"
+     },
+     {
+      "text": "More epigenetic damage",
+      "color": "#f472b6"
+     }
+    ],
+    "detail": "Declining SIRT6 and DNMT1 fidelity lead to progressive loss of H3K9me3 and DNA methylation at repetitive elements (LINE-1, Alu, HERV). Derepressed transposons produce RNA and attempt retrotransposition, generating cytoplasmic DNA intermediates. The cGAS-STING innate immune sensor detects this cytoplasmic DNA and triggers type I interferon responses, activating NF-κB and inflammatory gene expression. This inflammatory milieu further impairs sirtuin function and epigenetic maintenance, accelerating heterochromatin loss. This recently-discovered loop may explain why inflammaging occurs even in the absence of traditional inflammatory triggers."
+   },
+   {
+    "title": "The Redox-Calcium-Mitochondrial Apoptosis Axis",
+    "impact": "Drives muscle fiber loss in sarcopenia",
+    "steps": [
+     {
+      "text": "ROS ↑",
+      "color": "#2dd4bf"
+     },
+     {
+      "text": "RyR oxidized → leaky",
+      "color": "#818cf8"
+     },
+     {
+      "text": "ER Ca²⁺ → cytoplasm",
+      "color": "#818cf8"
+     },
+     {
+      "text": "Mito Ca²⁺ overload",
+      "color": "#f59e0b"
+     },
+     {
+      "text": "mPTP opening → apoptosis",
+      "color": "#f87171"
+     },
+     {
+      "text": "Fiber loss → less SOD2",
+      "color": "#2dd4bf"
+     }
+    ],
+    "detail": "Elevated mitochondrial ROS oxidize ryanodine receptor (RyR) cysteine residues, causing chronic calcium leak from the SR. Excess cytoplasmic calcium is taken up by mitochondria via MCU. When mitochondrial calcium exceeds buffering capacity, the mitochondrial permeability transition pore (mPTP) opens, collapsing membrane potential, releasing cytochrome c, and triggering caspase-mediated apoptosis. In muscle, this causes individual fiber death (especially type II fibers). Lost fibers mean less total SOD2 and antioxidant capacity, increasing ROS burden on remaining fibers. This directly drives sarcopenia — the age-related loss of muscle fibers that cannot be replaced in the absence of functional satellite cells."
+   }
+  ]
+ },
+ "metabolic": {
+  "RFD_PROTOCOLS": [
+   {
+    "name": "Velocity-Based Training (half-squat)",
+    "load": "85% 1RM",
+    "vol": "Stop each set at 10% velocity loss (~3–5 reps); 3–5 sets",
+    "rest": "3–4 min",
+    "freq": "2×/wk",
+    "ev": "Most beach-specific: 16 male beach players, the 10% velocity-loss cutoff progressively raised CMJ height vs a 10–20% group.",
+    "grade": "A"
+   },
+   {
+    "name": "Contrast / PAP (heavy lift → matched jump)",
+    "load": "~80% 1RM conditioning lift",
+    "vol": "3 sets: heavy lift (3 reps) paired with explosive jump (3–5)",
+    "rest": "3–7 min between heavy & jump; rest fully",
+    "freq": "1–2×/wk",
+    "ev": "Heavy lift at ~80% 1RM then 3–7 min rest potentiates the jump. Response is individual — test it on yourself (one elite study found no group effect).",
+    "grade": "B"
+   },
+   {
+    "name": "Depth / Drop Jumps",
+    "load": "Bodyweight; box 12–18 in",
+    "vol": "2–4 sets × 5–8 reps; minimize ground-contact time",
+    "rest": "2–3 min (full CNS recovery)",
+    "freq": "1×/wk",
+    "ev": "Classic reactive-RFD tool; on sand yields higher RFD & deeper knee ROM but lower peak power. Highly CNS-fatiguing — use sparingly on fresh legs.",
+    "grade": "A"
+   },
+   {
+    "name": "Sand Plyometric Block",
+    "load": "Bodyweight on sand",
+    "vol": "CMJ, hops, bounds; 80–120 contacts/session",
+    "rest": "walk-back between reps",
+    "freq": "2×/wk",
+    "ev": "8-wk RCT: sand plyos improved CMJ RFD & peak force more than rigid surface; rigid won for drop-jump height → train BOTH surfaces.",
+    "grade": "A"
+   },
+   {
+    "name": "French Contrast Method (advanced)",
+    "load": "heavy → plyo → weighted-explosive → assisted",
+    "vol": "1 complex set = 4 exercises (e.g. squat → box jump → trap-bar jump → band-assisted jump)",
+    "rest": "~20 s between exercises, 2–5 min between sets",
+    "freq": "1×/wk",
+    "ev": "Stacks two potentiation waves; reserve for an experienced strength base.",
+    "grade": "C"
+   }
+  ]
+ }
+}

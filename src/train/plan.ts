@@ -1,5 +1,3 @@
-import type { DataPack } from '../data/pack-types';
-import { formatDose, type ActiveItem } from '../stack/active';
 
 export type DayType = 'match' | 'training' | 'rest';
 export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -31,69 +29,79 @@ export function addDays(date: string, n: number): string {
   return iso(d);
 }
 
-/** A set match date wins; otherwise the weekly pattern; null when neither says. */
-export function dayType(date: string, week: WeekPattern, match: MatchDay | null): DayType | null {
-  if (match?.date === date.slice(0, 10)) return 'match';
-  return week[weekdayOf(date)] ?? null;
+/** A day type set for one date from Today ("Change day type"): training or rest. Match days are saved matches. */
+export interface DayFor {
+  date: string;
+  type: DayType;
+  /** Before v1.6.1 a match set from Today kept its first serve here; it is now a saved match. */
+  firstServe?: string;
 }
 
-const toMin = (hhmm: string) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
-};
+/** Everything that decides a date's day type. Every screen asks through dayType(), so they agree. */
+export interface DaySources {
+  week: WeekPattern;
+  matches: MatchDay[];
+  dayFor?: DayFor | null;
+}
+
+export const DEFAULT_SERVE = '10:00';
+
+/** Today's change wins, then a saved match, then the usual week; null when none says. */
+export function dayType(date: string, s: DaySources): DayType | null {
+  const d = date.slice(0, 10);
+  if (s.dayFor?.date === d) return s.dayFor.type;
+  if (s.matches.some((m) => m.date === d)) return 'match';
+  return s.week[weekdayOf(d)] ?? null;
+}
+
+export function matchOn(date: string, matches: MatchDay[]): MatchDay | null {
+  return matches.find((m) => m.date === date.slice(0, 10)) ?? null;
+}
+
+/** The first serve on a date: the saved match's, else the default (a match day from the usual week). */
+export function firstServeOn(date: string, matches: MatchDay[]): string {
+  return matchOn(date, matches)?.firstServe ?? DEFAULT_SERVE;
+}
+
+/** One match per date (the later entry wins), sorted by date. */
+export function sortMatches(list: MatchDay[]): MatchDay[] {
+  const by = new Map<string, MatchDay>();
+  for (const m of list) if (m?.date) by.set(m.date.slice(0, 10), { ...m, date: m.date.slice(0, 10), firstServe: m.firstServe || DEFAULT_SERVE });
+  return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/** A match set from Today before v1.6.1 lived in the day change; it becomes a saved match (a saved one for that date wins). */
+export function normalizeDays(matches: MatchDay[], dayFor: DayFor | null): { matches: MatchDay[]; dayFor: DayFor | null } {
+  if (dayFor?.type !== 'match') return { matches: sortMatches(matches), dayFor };
+  const has = matches.some((m) => m.date === dayFor.date);
+  return { matches: sortMatches(has ? matches : [...matches, { date: dayFor.date, firstServe: dayFor.firstServe ?? DEFAULT_SERVE }]), dayFor: null };
+}
+
+export interface MatchSlot {
+  date: string;
+  firstServe: string;
+  /** False for a match day that comes only from the usual week (first serve not set yet). */
+  saved: boolean;
+}
+
+/** Match days from `from` on: every saved match, and usual-week match days in the next `days` days. */
+export function matchDaysFrom(from: string, s: DaySources, days = 14): MatchSlot[] {
+  const out = new Map<string, MatchSlot>();
+  for (let i = 0; i < days; i++) {
+    const d = addDays(from, i);
+    if (dayType(d, s) === 'match') {
+      const m = matchOn(d, s.matches);
+      out.set(d, { date: d, firstServe: m?.firstServe ?? DEFAULT_SERVE, saved: !!m });
+    }
+  }
+  for (const m of s.matches) if (m.date >= from && !out.has(m.date) && dayType(m.date, s) === 'match') out.set(m.date, { date: m.date, firstServe: m.firstServe, saved: true });
+  return [...out.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
 export const fromMin = (m: number) => {
   const x = ((m % 1440) + 1440) % 1440;
   return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
 };
-
-export interface PlanStep {
-  /** HH:MM, or a word for steps not tied to the clock. */
-  time: string;
-  rel: string;
-  title: string;
-  grade?: string;
-  note: string;
-  ingredientId?: string;
-  /** Minutes from midnight, for steps tied to the clock. */
-  at?: number;
-}
-
-/** v08 ingredients the match-day plan uses: creatine, whey, beetroot, caffeine. */
-export const PLAN_IDS = { creatine: 'I01', whey: 'I05', beetroot: 'I10', caffeine: 'I69' } as const;
-
-/**
- * Match-day plan, timed from the first serve. Supplement steps appear only for items in
- * the active stack, with v08's dose, grade and timing text (data pack, not the dashboard).
- * Body-mass checks follow v08 category 18 (body-mass change across exercise).
- */
-export function matchPlan(pack: DataPack, active: ActiveItem[], firstServe: string): PlanStep[] {
-  const t = toMin(firstServe);
-  const item = (id: string) => active.find((i) => i.ingredient.id === id);
-  const beet = item(PLAN_IDS.beetroot);
-  const caf = item(PLAN_IDS.caffeine);
-  const whey = item(PLAN_IDS.whey);
-  const crea = item(PLAN_IDS.creatine);
-  const name = (i: ActiveItem) => i.ingredient.name.replace(/\s*\(.*\)$/, '');
-  const steps: PlanStep[] = [
-    beet
-      ? { at: t - 180, time: fromMin(t - 180), rel: 'T − 3 h', title: `Meal + ${name(beet)} ${formatDose(beet.doseG)}`, grade: beet.ingredient.grade ?? undefined, note: beet.ingredient.timing ?? '', ingredientId: beet.ingredient.id }
-      : { at: t - 180, time: fromMin(t - 180), rel: 'T − 3 h', title: 'Last full meal', note: 'A meal that sits well before play' },
-    ...(caf ? [{ at: t - 60, time: fromMin(t - 60), rel: 'T − 60 min', title: `${name(caf)} ${formatDose(caf.doseG)}`, grade: caf.ingredient.grade ?? undefined, note: caf.ingredient.timing ?? '', ingredientId: caf.ingredient.id }] : []),
-    { at: t - 25, time: fromMin(t - 25), rel: 'T − 25 min', title: 'Warm-up + jump primer', note: 'Log one countermovement jump to see today’s power' },
-    { at: t - 5, time: fromMin(t - 5), rel: 'T − 5 min', title: 'Weigh in', note: 'Body mass before play (v08 category 18)' },
-    { time: 'Between', rel: 'matches', title: 'Fluids, salt, carbs', note: 'Weigh again after the last match: the loss shows what to drink back' },
-    whey
-      ? { time: 'After', rel: 'last match', title: `${name(whey)} ${formatDose(whey.doseG)} + meal`, grade: whey.ingredient.grade ?? undefined, note: `${whey.ingredient.timing ?? ''}${crea ? `. ${name(crea)} ${formatDose(crea.doseG)} any time today` : ''}`, ingredientId: whey.ingredient.id }
-      : { time: 'After', rel: 'last match', title: 'Protein-rich meal', note: crea ? `${name(crea)} ${formatDose(crea.doseG)} any time today` : '' }
-  ];
-  void pack;
-  return steps;
-}
-
-/** The next clock-tied step at or after `nowMin`, if any. */
-export function nextStep(steps: PlanStep[], nowMin: number): PlanStep | undefined {
-  return steps.find((s) => s.at !== undefined && s.at >= nowMin - 5);
-}
 
 /**
  * Caffeine: EFSA NDA Panel, Scientific Opinion on the safety of caffeine, EFSA Journal

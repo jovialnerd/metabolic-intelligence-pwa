@@ -40,6 +40,8 @@ export async function writePack(db: PackDB, pack: DataPack): Promise<void> {
       { key: 'source', value: pack.source },
       { key: 'counts', value: pack.counts },
       { key: 'checks', value: pack.checks },
+      // Schema 2: the Lifestyle x Food & Supps rules (one meta row; the pack database keeps its tables).
+      { key: 'pairings', value: pack.pairings ?? [] },
       { key: 'loadedAt', value: new Date().toISOString() }
     ]);
   });
@@ -47,7 +49,7 @@ export async function writePack(db: PackDB, pack: DataPack): Promise<void> {
 
 export type PackState =
   | { status: 'none' }
-  | { status: 'ready'; pack: string; counts: DataPack['counts']; db: PackDB }
+  | { status: 'ready'; pack: string; counts: DataPack['counts']; db: PackDB; replaced?: string[] }
   | { status: 'error'; message: string };
 
 /**
@@ -58,6 +60,7 @@ export type PackState =
 export async function ensurePack(mode: string, pointer: PackPointer = BUNDLED_PACK, base = import.meta.env.BASE_URL): Promise<PackState> {
   if (!pointer.pack || !pointer.file) return { status: 'none' };
   const db = openPackDb(mode, pointer.pack);
+  let replaced: string[] = [];
   try {
     const loaded = await db.meta.get('pack');
     if (loaded?.value !== pointer.pack) {
@@ -66,21 +69,29 @@ export async function ensurePack(mode: string, pointer: PackPointer = BUNDLED_PA
       const text = await res.text();
       if (pointer.sha256 && (await sha256Hex(text)) !== pointer.sha256) throw new Error(`${pointer.file} does not match its checksum`);
       await writePack(db, JSON.parse(text) as DataPack);
-      await removeOlderPacks(mode, pointer.pack);
+      replaced = await removeOlderPacks(mode, pointer.pack);
     }
     const counts = ((await db.meta.get('counts'))?.value ?? {}) as DataPack['counts'];
-    return { status: 'ready', pack: pointer.pack, counts, db };
+    return { status: 'ready', pack: pointer.pack, counts, db, ...(replaced.length ? { replaced } : {}) };
   } catch (e) {
     return { status: 'error', message: e instanceof Error ? e.message : String(e) };
   }
 }
 
-/** Deletes databases of older packs; the personal database is never touched. */
-async function removeOlderPacks(mode: string, current: string): Promise<void> {
-  if (!('databases' in indexedDB)) return;
+/**
+ * Deletes databases of older packs and returns their versions (the swap the Stack flags, src/stack/keep.ts); the
+ * personal database is never touched.
+ */
+async function removeOlderPacks(mode: string, current: string): Promise<string[]> {
+  if (!('databases' in indexedDB)) return [];
   const keep = packDbName(mode, current);
   const prefix = packDbName(mode, '');
+  const gone: string[] = [];
   for (const info of await indexedDB.databases()) {
-    if (info.name && info.name.startsWith(prefix) && info.name !== keep) await Dexie.delete(info.name);
+    if (info.name && info.name.startsWith(prefix) && info.name !== keep) {
+      await Dexie.delete(info.name);
+      gone.push(info.name.slice(prefix.length));
+    }
   }
+  return gone.sort();
 }

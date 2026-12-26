@@ -1,0 +1,74 @@
+/* Markers › Metabolism (1.10.0-alpha.28): loaded with the screen, so the start-up CSS stays within its budget. */
+.metsec { padding: 8px 4px 0; }
+.metlist { padding: 4px 16px; }
+.metlist > :first-child, .metpanel:first-child { border-top: 0 !important; }
+.metpanel { border-top: 1px solid var(--line); }
+.metpanel > .eyebrow { padding: 12px 0 2px; }
+.metrow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.metpanel .metrow:first-of-type { border-top: 0; }
+.metrow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.metrow__text > b { font-size: 15px; line-height: 19px; font-weight: 600; }
+.metrow__go { flex: none; color: var(--muted); }
+.metnum { flex: none; width: 34px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+.metnum--scored, .metcount--scored, .metpill--scored { background: var(--accent-tint); color: var(--accent-ink); }
+.metnum--range, .metcount--range, .metpill--range { background: var(--sea-tint); color: var(--sea-ink); }
+.metnum--needs, .metcount--needs, .metpill--needs { background: var(--amber-tint); color: var(--amber-text); }
+.metnum--learn, .metcount--learn, .metpill--learn { background: var(--track); color: var(--grey-ink); }
+.mettone--scored { color: var(--accent-ink); }
+.mettone--range { color: var(--sea-ink); }
+.mettone--needs { color: var(--amber-text); }
+.mettone--learn { color: var(--grey-ink); }
+.metcounts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0; }
+.metcount { padding: 8px 10px; border-radius: 12px; font-size: 13px; line-height: 17px; }
+.metcount b { font-size: 17px; }
+.metpills { display: flex; flex-wrap: wrap; gap: 6px; }
+.metlead { margin: 0; font-size: 20px; line-height: 26px; font-weight: 700; }
+.metbody { margin: 0; font-size: 15px; line-height: 22px; }
+.metmarker { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--line); }
+.metmarker__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.metmarker__head b { font-size: 15px; line-height: 20px; font-weight: 600; }
+.metverdict { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 15px; line-height: 21px; }
+.metverdict b { font-weight: 600; }
+.metslots { display: flex; flex-direction: column; }
+.metslot { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
+.metslot:first-child { border-top: 0; }
+.metslot__text { flex: 1; display: flex; flex-direction: column; font-size: 14px; line-height: 20px; }
+.metslot__text b { font-weight: 600; }
+.mettier { flex: none; width: 26px; border-radius: 8px; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; }
+.mettier--R { background: var(--win-tint); color: var(--win-ink); }
+.mettier--F { background: var(--accent-tint); color: var(--accent-ink); }
+.mettier--S { background: var(--amber-tint); color: var(--amber-text); }
+.mettier--X { background: var(--track); color: var(--grey-ink); }
+.metsupp { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.metsupp__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.metsupp__head b { font-size: 15px; line-height: 20px; font-weight: 600; }
+.metsupp__gives { font-size: 14px; line-height: 20px; }
+.metstack { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--good); }
+.metstack::before { content: ''; width: 8px; height: 8px; border-radius: 4px; background: var(--accent); }
+.metgrade--A { background: var(--win-tint); color: var(--win-ink); }
+.metgrade--B { background: var(--accent-tint); color: var(--accent-ink); }
+.metgrade--C { background: var(--track); color: var(--grey-ink); }
+.metgrade--D { background: var(--alert-tint); color: var(--alert-text); }
+.metwatch { border: 1px solid var(--card-border); border-radius: 14px; background: var(--ground); padding: 0 14px; }
+.metwatch summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; cursor: pointer; }
+.metwatch__row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.metwatch__row > span:first-child { display: flex; flex-direction: column; font-size: 14px; line-height: 20px; }
+.mettable { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; }
+.mettable th, .mettable td { text-align: left; padding: 8px 6px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.mettable thead th { border-top: 0; color: var(--muted); font-weight: 600; }
+.mettable .num { text-align: right; padding-right: 10px; white-space: nowrap; }
+.hs-title__icon.metnum--scored, .hs-title__icon.metnum--range, .hs-title__icon.metnum--needs, .hs-title__icon.metnum--learn { font-size: 18px; }
+.card h2.metbig { margin: 0; font-size: 34px; line-height: 40px; font-weight: 700; }
+.card h2.metbig small { font-size: 17px; line-height: 22px; font-weight: 500; color: var(--muted); }
+/* 1.10.0-alpha.29: foods from workbook v10 */
+.metfoods { display: flex; flex-direction: column; gap: 8px; }
+.metfoods + .eyebrow { margin-top: 12px; }
+.metfood__src { color: var(--muted); }
+.metwhat__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.metwhat__toggle { display: inline-flex; grid-template-columns: none; padding: 3px; gap: 2px; }
+.metwhat__toggle button { padding: 0 12px; font-size: 13px; }
+.metrange { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 20px; }
+.metrange b { font-weight: 600; }
+.metfocus { display: flex; flex-direction: column; }
+.metfocus__row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.metfocus__row:first-child { border-top: 0; }

@@ -1,0 +1,28 @@
+/*
+ * The profile accent and the hero card (1.10.0-alpha.46; moved out of FirstDays.css). --pa is the profile accent: it
+ * marks what is yours (never a status), set from the main goal on <html data-accent>. Each screen that shows a hero
+ * card or a large call to action imports this file, so its look never depends on which screen was opened first.
+ */
+:root { --pa: var(--gold); --pa-tint: var(--gold-tint); --pa-ink: var(--gold-ink); }
+:root[data-accent='athlete'] { --pa: #e8693f; --pa-tint: #ffeadf; --pa-ink: #8a3416; }
+:root[data-accent='longevity'] { --pa: var(--sea); --pa-tint: var(--sea-tint); --pa-ink: var(--sea-ink); }
+:root[data-accent='coach'] { --pa: #6f4bb8; --pa-tint: #efe8fb; --pa-ink: #4a2f86; }
+:root[data-theme='dark'][data-accent='athlete'] { --pa: #ff9b74; --pa-tint: #3a2219; --pa-ink: #ffc2a8; }
+:root[data-theme='dark'][data-accent='coach'] { --pa: #c9a9f7; --pa-tint: #2a2140; --pa-ink: #dccbff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-accent='athlete'] { --pa: #ff9b74; --pa-tint: #3a2219; --pa-ink: #ffc2a8; }
+  :root:not([data-theme='light'])[data-accent='coach'] { --pa: #c9a9f7; --pa-tint: #2a2140; --pa-ink: #dccbff; }
+}
+
+.btn.uxcta { min-height: 52px; font-size: 16px; font-weight: 700; }
+
+/* 1.10.0-alpha.67 (Phase 11): one flat surface, no top line or wash; the colour stays in the head's icon and title */
+.card.uxhero { --hd: var(--pa); gap: 10px; }
+.card.uxhero .fcard__title svg { color: var(--pa); }
+.card.uxhero h2:not(.fcard__title) { margin: 0; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.005em; color: var(--ink); }
+.card .uxhero__kick { margin: 0; font-size: 15px; line-height: 21px; color: var(--muted); }
+.card .uxhero__how { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; line-height: 21px; color: var(--muted); }
+.card.uxhero--soft { border-top: 0; }
+.uxhero .chips { margin-top: 0; }
+.uxhero .chips .chip { font-weight: 600; }
+.uxhero .headlink { align-self: flex-start; min-height: 44px; display: flex; align-items: center; }

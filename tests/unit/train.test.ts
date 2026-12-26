@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeStack } from '../../src/stack/active';
-import { addDays, baseline, CAFFEINE, caffeineStatus, dayType, matchPlan, mondayOf, nextStep, weekdayOf } from '../../src/train/plan';
+import { addDays, baseline, CAFFEINE, caffeineStatus, dayType, DEFAULT_SERVE, firstServeOn, matchDaysFrom, mondayOf, normalizeDays, sortMatches, weekdayOf } from '../../src/train/plan';
+import { buildDayPlan, DEFAULT_ANCHORS, nextTimed } from '../../src/today/dayplan';
 import { pack } from './pack';
 
 describe('week and day types', () => {
@@ -10,40 +11,56 @@ describe('week and day types', () => {
     expect(mondayOf('2026-12-13')).toBe('2026-12-07');
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
   });
-  it('a set match date wins over the weekly pattern', () => {
-    const week = { sat: 'rest' as const, wed: 'training' as const };
-    expect(dayType('2026-12-09', week, null)).toBe('training');
-    expect(dayType('2026-12-12', week, { date: '2026-12-12', firstServe: '10:00' })).toBe('match');
-    expect(dayType('2026-12-10', week, null)).toBeNull();
+  it('one rule for every screen: Today’s change, then a saved match, then the usual week', () => {
+    const week = { sat: 'rest' as const, wed: 'training' as const, sun: 'match' as const };
+    const matches = [{ date: '2026-12-12', firstServe: '18:00' }];
+    expect(dayType('2026-12-09', { week, matches })).toBe('training');
+    expect(dayType('2026-12-12', { week, matches })).toBe('match');
+    expect(dayType('2026-12-10', { week, matches })).toBeNull();
+    expect(dayType('2026-12-12', { week, matches, dayFor: { date: '2026-12-12', type: 'rest' } })).toBe('rest');
+    expect(firstServeOn('2026-12-12', matches)).toBe('18:00');
+    expect(firstServeOn('2026-12-13', matches)).toBe(DEFAULT_SERVE); // a match day from the usual week
+  });
+  it('a match set from Today in v1.6.0 becomes a saved match; a saved one for that date wins', () => {
+    const v160 = normalizeDays([{ date: '2026-12-12', firstServe: '18:00' }], { date: '2026-12-10', type: 'match', firstServe: '10:00' });
+    expect(v160).toEqual({ matches: [{ date: '2026-12-10', firstServe: '10:00' }, { date: '2026-12-12', firstServe: '18:00' }], dayFor: null });
+    expect(normalizeDays([{ date: '2026-12-10', firstServe: '18:00' }], { date: '2026-12-10', type: 'match' }).matches).toEqual([{ date: '2026-12-10', firstServe: '18:00' }]);
+    expect(normalizeDays([], { date: '2026-12-10', type: 'rest' }).dayFor).toEqual({ date: '2026-12-10', type: 'rest' });
+    expect(sortMatches([{ date: '2026-12-12', firstServe: '09:00' }, { date: '2026-12-11', firstServe: '' }, { date: '2026-12-12', firstServe: '18:00' }])).toEqual([{ date: '2026-12-11', firstServe: '10:00' }, { date: '2026-12-12', firstServe: '18:00' }]);
+  });
+  it('match days ahead: saved ones, and usual-week ones without a first serve yet', () => {
+    const s = { week: { sun: 'match' as const }, matches: [{ date: '2026-12-10', firstServe: '18:00' }, { date: '2027-01-30', firstServe: '09:00' }], dayFor: null };
+    expect(matchDaysFrom('2026-12-10', s)).toEqual([
+      { date: '2026-12-10', firstServe: '18:00', saved: true },
+      { date: '2026-12-13', firstServe: '10:00', saved: false },
+      { date: '2026-12-20', firstServe: '10:00', saved: false },
+      { date: '2027-01-30', firstServe: '09:00', saved: true }
+    ]);
+    expect(matchDaysFrom('2026-12-10', { ...s, dayFor: { date: '2026-12-13', type: 'rest' } }).map((m) => m.date)).not.toContain('2026-12-13');
   });
 });
 
-describe('match-day plan', () => {
+describe('match-day plan (the day-plan engine)', () => {
   const full = activeStack(pack, { mode: 'full', gate: true }, [], '2026-12-12');
-  it('times every step from the first serve, with v08 doses and grades', () => {
-    const steps = matchPlan(pack, full, '10:00');
-    expect(steps.map((s) => `${s.time} ${s.title}`)).toEqual([
-      '07:00 Meal + Beetroot Powder 5 g',
-      '09:00 Caffeine 200 mg',
-      '09:35 Warm-up + jump primer',
-      '09:55 Weigh in',
-      'Between Fluids, salt, carbs',
-      'After Whey Protein Isolate 25 g + meal'
-    ]);
-    expect(steps[1]!.grade).toBe('B');
-    expect(steps[5]!.note).toMatch(/Creatine Monohydrate 5 g any time today/);
-    expect(matchPlan(pack, full, '08:30')[0]!.time).toBe('05:30');
+  const plan = (active = full, firstServe = '10:00') => buildDayPlan({ type: 'match', anchors: DEFAULT_ANCHORS, firstServe, active, pack, weightKg: 82 });
+  it('times every window from the first serve, with v08 doses and grades', () => {
+    const p = plan();
+    expect(p.windows.map((w) => `${w.time} ${w.label}`)).toEqual(['06:45 Breakfast, pre-match', '09:00 Final hour', '09:35 Warm-up and weigh-in', '10:00 Between matches', 'After Post-match recovery', '19:30 Dinner', '21:45 Wind-down']);
+    const caf = p.windows[1]!.entries.find((e) => e.id === 'I69')!;
+    expect([caf.dose, caf.grade]).toEqual(['200 mg', 'A']); // caffeine is grade A in pack v10
+    expect(p.windows[0]!.entries.some((e) => e.id === 'I10')).toBe(true); // beetroot with the pre-match meal
+    expect(plan(full, '14:00').windows.find((w) => w.id === 'prematch')?.time).toBe('11:00');
   });
   it('leaves out supplements that are not in the active stack (caffeine needs the full stack)', () => {
     const core = activeStack(pack, { mode: 'core', gate: true }, [], '2026-12-12');
-    const steps = matchPlan(pack, core, '10:00');
-    expect(steps.some((s) => /Caffeine/.test(s.title))).toBe(false);
-    expect(steps).toHaveLength(5);
+    const p = plan(core);
+    expect(p.windows.flatMap((w) => w.entries).some((e) => e.id === 'I69')).toBe(false);
+    expect(p.caffeineUntil).toBeNull();
   });
-  it('the next step is the first timed one not yet past', () => {
-    const steps = matchPlan(pack, full, '10:00');
-    expect(nextStep(steps, 8 * 60)?.title).toBe('Caffeine 200 mg');
-    expect(nextStep(steps, 11 * 60)).toBeUndefined();
+  it('the next timed window is the first not yet past', () => {
+    const p = plan();
+    expect(nextTimed(p, 8 * 60)?.label).toBe('Final hour');
+    expect(nextTimed(p, 11 * 60)?.label).toBe('Dinner');
   });
 });
 

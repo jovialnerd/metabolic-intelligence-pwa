@@ -1,5 +1,5 @@
 import { csvObjects } from '../csv';
-import { buildMorning, ISO_DAY, isExampleNote, MORNING_FIELDS, MORNING_SOURCE, morningColumn } from '../morning';
+import { buildMorning, isExampleNote, isRealDay, MORNING_FIELDS, MORNING_SOURCE, morningColumn, quoteDay } from '../morning';
 import type { CheckInRecord, Observation, ParsedImport, SourceAdapter } from '../types';
 
 /**
@@ -61,8 +61,8 @@ export const morning: SourceAdapter = {
         continue;
       }
       const date = (r[dateCol] ?? '').trim();
-      if (!ISO_DAY.test(date)) {
-        badDates.push(date || '(blank)');
+      if (!isRealDay(date)) {
+        badDates.push(date);
         continue;
       }
       read++;
@@ -75,7 +75,7 @@ export const morning: SourceAdapter = {
       checkIns.push(built.checkIn);
       for (const [label, why] of Object.entries(built.errors)) badValues.push(`${date} ${label}: ${why}`);
     }
-    if (badDates.length) warnings.push(`${badDates.length} row${badDates.length > 1 ? 's' : ''} left out: the date must be written YYYY-MM-DD (found ${badDates.slice(0, 3).map((d) => `"${d}"`).join(', ')}).`);
+    if (badDates.length) warnings.push(`${badDates.length} row${badDates.length > 1 ? 's' : ''} left out: the date must be a real date written YYYY-MM-DD (found ${badDates.slice(0, 3).map(quoteDay).join('; ')}).`);
     if (badValues.length) warnings.push(`${badValues.length} value${badValues.length > 1 ? 's' : ''} left out: ${badValues.slice(0, 3).join('; ')}${badValues.length > 3 ? '…' : ''}.`);
     const unknown = header.filter((h) => !['date', 'note'].includes(h.trim().toLowerCase()) && !morningColumn(h));
     if (unknown.length) warnings.push(`Columns ignored: ${unknown.join(', ')}. Known columns: ${MORNING_FIELDS.map((f) => f.csv[0]![0]).join(', ')}, note.`);

@@ -41,3 +41,8 @@ export const UNMEASURED: SystemDef[] = [
   { id: 'ups', name: 'Proteasome (UPS)' },
   { id: 'upr', name: 'UPR / ER stress' }
 ];
+
+/** A cell system's name without its bracketed aside: "Proteasome" for "Proteasome (UPS)". */
+export function systemName(id: string): string {
+  return ([...MEASURABLE, ...SPECIALTY, ...UNMEASURED].find((x) => x.id === id)?.name ?? id).replace(/\s*\(.*\)$/, '');
+}

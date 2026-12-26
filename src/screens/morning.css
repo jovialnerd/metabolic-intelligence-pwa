@@ -1,0 +1,5 @@
+/* The morning card's lines (board 157, 1.10.0-alpha.64), loaded with them */
+.morning__line { display: flex; gap: 8px; margin: 0 !important; color: var(--ink) !important; font-size: 14px; line-height: 20px; }
+.morning__line svg, .morning__next svg { flex: none; margin-top: 2px; color: var(--accent); }
+.morning__next { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--sun-tint); color: var(--ink); text-decoration: none; }
+.morning__next > span:nth-child(2) { display: flex; flex-direction: column; }

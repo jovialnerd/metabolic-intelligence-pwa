@@ -7,7 +7,8 @@ import type { Observation, ParsedImport } from '../import/types';
 import { formatDay } from '../markers/dates';
 import type { MarkerLog } from '../data/db';
 import { metric, toCanonical, unitsOf } from '../metrics/registry';
-import { localDay } from './CheckIn';
+import { localDay } from '../ui/day';
+import { titleCase } from '../ui/title';
 
 export interface EntrySection {
   id: string;
@@ -22,6 +23,8 @@ export interface EntryProps {
   back: [label: string, href: string];
   /** Source written on every row, e.g. "lab", "withings", "dexa", "diet". */
   source: string;
+  /** Called once the values are saved (the lab panel counts its taps). */
+  onSaved?: () => void;
   sourceLabel: string;
   dateLabel: string;
   sections: EntrySection[];
@@ -89,6 +92,7 @@ export function EntryForm(props: EntryProps) {
     const keep = new Set(plan.held.map((h) => h.key));
     const r = await commitImport(db, plan, keep, 'form');
     touch();
+    props.onSaved?.();
     setStage({ name: 'saved', batchId: r.batchId, n: r.added, undone: false });
   }
 
@@ -100,7 +104,7 @@ export function EntryForm(props: EntryProps) {
           <h1>{props.title}</h1>
         </header>
         <section class="card card--tint" data-testid="entry-saved">
-          <h2>{stage.undone ? 'Removed' : `Saved ${stage.n} value${stage.n === 1 ? '' : 's'}`}</h2>
+          <h2>{stage.undone ? 'Removed' : `Saved ${stage.n} Value${stage.n === 1 ? '' : 's'}`}</h2>
           <p>{stage.undone ? 'Nothing from this entry is kept.' : `Dated ${formatDay(date)}. Earlier values stay; the newest is shown as current.`}</p>
           <div class="actions">
             {!stage.undone && (
@@ -159,7 +163,7 @@ export function EntryForm(props: EntryProps) {
 
       <section class="card">
         <div class="entry-title">
-          <h2>{cur.label}</h2>
+          <h2>{titleCase(cur.label)}</h2>
           {cur.note && <span class="small">{cur.note}</span>}
         </div>
         {cur.fields.map((id) => {
@@ -201,7 +205,7 @@ export function EntryForm(props: EntryProps) {
 
       {stage.name === 'confirm' && (
         <section class="card card--amber" role="alert">
-          <h2>Check before saving</h2>
+          <h2>Check Before Saving</h2>
           <ul class="plain">
             {stage.plan.held.map((h) => (
               <li key={h.key}>

@@ -87,3 +87,19 @@ export function decodeText(b: Uint8Array): string {
   const s = decoder.decode(b);
   return s.charCodeAt(0) === 0xfeff ? s.slice(1) : s;
 }
+
+/**
+ * One entry's bytes as a stream, unpacked as they arrive: for an entry too large to hold twice in memory
+ * (Health Connect's export database is hundreds of MB). Deflate uses the platform's DecompressionStream.
+ */
+export async function zipEntryStream(blob: Blob, e: ZipEntry): Promise<ReadableStream<Uint8Array>> {
+  const head = await bytes(blob, e.offset, e.offset + 30);
+  const hv = new DataView(head.buffer, head.byteOffset, head.byteLength);
+  if (hv.getUint32(0, true) !== LOC) throw new Error(`Damaged ZIP entry: ${e.name}`);
+  const start = e.offset + 30 + hv.getUint16(26, true) + hv.getUint16(28, true);
+  const raw = blob.slice(start, start + e.compressedSize).stream() as ReadableStream<Uint8Array>;
+  if (e.method === 0) return raw;
+  if (e.method !== 8) throw new Error(`${e.name}: compression method ${e.method} is not supported.`);
+  if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unpack large ZIP files. Update it, or use Chrome.');
+  return raw.pipeThrough(new DecompressionStream('deflate-raw') as unknown as TransformStream<Uint8Array, Uint8Array>);
+}

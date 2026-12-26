@@ -1,0 +1,19 @@
+/* Home's group tiles and the group pages (Phase 13, boards 171–172; 1.10.0-alpha.70). Loaded with them, so the
+   start-up stylesheet stays within its budget. */
+.gtiles { display: flex; gap: 10px; margin: 0 -16px; padding: 2px 16px 4px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.gtiles::-webkit-scrollbar { display: none; }
+.gtile { flex: none; width: 112px; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 20px; background: var(--card); color: var(--ink); text-decoration: none; scroll-snap-align: start; box-sizing: border-box; }
+.gtile b { font-size: 16px; font-weight: 600; }
+.gtile__i { width: 40px; height: 40px; border-radius: 20px; background: var(--icon-bg); display: flex; align-items: center; justify-content: center; flex: none; }
+.gtile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tone-amber { color: var(--sun-icon); }
+.group__t { font-family: var(--font-head); font-size: 28px; line-height: 34px; font-weight: 700; margin: 4px 4px 0; }
+.group__note { margin: -6px 4px 2px; color: var(--muted); }
+.group__link { flex-direction: row !important; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; }
+.group__lt { display: flex; flex-direction: column; flex: 1; gap: 2px; min-width: 0; }
+.group__lt b { font-size: 16px; }
+.group__go { font-size: 22px; color: var(--muted); }
+/* the head over My Focus, with Edit (board 171) */
+.focushead { display: flex; align-items: center; justify-content: space-between; margin: 6px 4px 0; }
+.focushead h2 { margin: 0; font-family: var(--font-head); font-size: 24px; line-height: 30px; font-weight: 700; }
+.focushead a { background: var(--accent-tint); color: var(--accent-ink); font-weight: 700; font-size: 15px; border-radius: 14px; padding: 8px 16px; text-decoration: none; min-height: 24px; }

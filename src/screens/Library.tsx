@@ -1,54 +1,82 @@
 import { useEffect, useState } from 'preact/hooks';
 import { subparam, subroute } from '../app/router';
+import { MainHead } from './MainHead';
+import { opensFor } from '../setup/opens';
+import { setup } from '../setup/setup';
 import { pack } from '../data/pack-state';
 import { personalDb } from '../data/personal';
 import { stackChoice } from '../data/settings';
 import type { JsValue } from '../legacy/js-literal';
-import { latestSnapshot, type LegacySnapshot } from '../legacy/snapshot';
+import { latestSnapshot } from '../legacy/snapshot';
+import { referenceTables, type ReferenceTables } from '../content/reference';
 import { formatDay } from '../markers/dates';
 import { useMarkerRows, useProfile } from '../markers/data';
 import { latestByMetric } from '../markers/latest';
 import { ageOn } from '../markers/profile';
 import { metric } from '../metrics/registry';
 import { activeStack, formatDose, keyNutrient, passesGate } from '../stack/active';
-import { localDay } from './CheckIn';
+import { localDay } from '../ui/day';
 import { useStackRows } from './Stack';
+import { lazyPart, lazyScreen } from '../app/lazy';
 
-const TABS = [['', 'Ingredients'], ['evidence', 'Evidence map'], ['biology', 'Biology']] as const;
+// Cooking and buying (Phase 15, boards 175–176; 1.10.0-alpha.74), loaded with the item's page.
+const CookingCard = lazyPart(() => import('./Kitchen').then((m) => m.CookingCard), { quiet: true });
+const BuyingCard = lazyPart(() => import('./Kitchen').then((m) => m.BuyingCard), { quiet: true });
+// A supplement's early signal (Phase 16, board 178; 1.10.0-alpha.75).
+const EarlySignalCard = lazyPart(() => import('./EarlySignal').then((m) => m.EarlySignalCard), { quiet: true });
+import { EvidenceBehindCard, EvidenceByCategory, EvidenceSummary, GradedForCard, SystemsBehindCard } from './LibraryFor';
+import { isProduct, typeOf, VERDICT_ORDER, verdictClass, verdictWord } from '../content/verdicts';
+import type { Ingredient } from '../data/pack-types';
+
+/** The science foundation's pages (1.10.0-alpha.19): loaded on first use, with the science pack. */
+const SystemPage = lazyPart<{ id: string }>(() => import('./Science').then((m) => m.SystemPage));
+const SystemsList = lazyScreen(() => import('./Science').then((m) => m.SystemsList));
+
+const TABS = [['ingredients', 'Ingredients'], ['evidence', 'Evidence map'], ['biology', 'Biology']] as const;
 
 export function Library() {
   if (subroute.value === 'ingredient') return <IngredientDetail id={subparam.value} />;
-  const tab = subroute.value === 'evidence' || subroute.value === 'biology' ? subroute.value : '';
+  if (subroute.value === 'system') return <SystemPage id={subparam.value} />;
+  if (subroute.value === 'categories') return <main class="screen" data-testid="library-categories">{pack.value ? <EvidenceByCategory p={pack.value} /> : <p class="small">Loading the data pack…</p>}</main>;
+  // #/library opens where your profile does (1.10.0-alpha.45): the ingredients, or the evidence map
+  const tab = subroute.value === 'evidence' || subroute.value === 'biology' || subroute.value === 'ingredients' ? subroute.value : opensFor(setup.value).library;
   const p = pack.value;
   return (
     <main class="screen">
-      <header class="screen-head">
-        <h1>Library</h1>
-        <p>{p ? `Data pack ${p.pack}: ${p.ingredients.length} ingredients, ${p.rows.length} graded rows, ${p.ledger.length} ledger entries` : 'Loading the data pack…'}</p>
-      </header>
+      <MainHead title="Library" />
+      <p class="small mainhead__note" data-testid="library-pack">{p ? `Data pack ${p.pack}: ${p.ingredients.length} ingredients, ${p.rows.length} graded rows, ${p.ledger.length} ledger entries` : 'Loading the data pack…'}</p>
       <nav class="segmented segmented--links" aria-label="Library sections">
         {TABS.map(([id, label]) => (
-          <a key={label} href={`#/library${id ? `/${id}` : ''}`} aria-current={tab === id ? 'page' : undefined}>{label}</a>
+          <a key={label} href={`#/library/${id}`} aria-current={tab === id ? 'page' : undefined}>{label}</a>
         ))}
       </nav>
-      {p && tab === '' && <Ingredients />}
-      {p && tab === 'evidence' && <EvidenceMap />}
-      {tab === 'biology' && <Biology />}
+      {p && tab === 'ingredients' && <><GradedForCard p={p} /><Ingredients /></>}
+      {p && tab === 'evidence' && <><EvidenceBehindCard p={p} /><EvidenceSummary p={p} more /><EvidenceMap /></>}
+      {tab === 'biology' && <>{p && <SystemsBehindCard p={p} />}<Biology /></>}
     </main>
   );
 }
 
-const VERDICTS = ['All', 'Keep', 'Conditional', 'Drop', 'Insufficient evidence'] as const;
-const verdictClass = (v: string) => (v.startsWith('Keep') ? 'pill--ok' : v === 'Conditional' ? 'pill--info' : v === 'Drop' ? 'pill--alert' : 'pill--grey');
+/** Item types a schema-2 pack lists, in this order; a schema-1 pack has supplements and food powders only. */
+const TYPES = [
+  { key: 'products', label: 'Supplements & powders', test: (i: Ingredient) => isProduct(i) },
+  { key: 'foods', label: 'Foods', test: (i: Ingredient) => typeOf(i) === 'Food' },
+  { key: 'practices', label: 'Practices', test: (i: Ingredient) => typeOf(i) === 'Practice' }
+] as const;
 
 function Ingredients() {
   const p = pack.value!;
   const stackRows = useStackRows();
   const [q, setQ] = useState('');
   const [v, setV] = useState<string>('All');
+  const [t, setT] = useState<string>('products');
   const inStack = new Set(activeStack(p, stackChoice.value, stackRows, localDay()).map((i) => i.ingredient.id));
-  const shown = p.ingredients
-    .filter((i) => (v === 'All' || i.verdict.startsWith(v)) && (!q.trim() || `${i.name} ${i.v04Names ?? ''} ${i.role ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())))
+  const types = TYPES.filter((x) => p.ingredients.some(x.test));
+  const ofType = p.ingredients.filter((i) => (types.find((x) => x.key === t) ?? types[0]!).test(i));
+  // The verdict filters are the verdicts this list uses, in the workbook's order.
+  const verdicts = ['All', ...VERDICT_ORDER.filter((x) => ofType.some((i) => i.verdict === x))];
+  const shown = ofType
+    .filter((i) => (v === 'All' || i.verdict === v) && (!q.trim() || `${i.name} ${i.v04Names ?? ''} ${i.role ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => Number(inStack.has(b.id)) - Number(inStack.has(a.id)) || a.name.localeCompare(b.name));
   return (
     <>
@@ -56,8 +84,17 @@ function Ingredients() {
         <span class="sr-only">Search ingredients</span>
         <input type="search" placeholder="Search ingredients" value={q} onInput={(e) => setQ((e.currentTarget as HTMLInputElement).value)} data-testid="ingredient-search" />
       </label>
+      {types.length > 1 && (
+        <div class="segmented" role="group" aria-label="Item type" data-testid="ingredient-types">
+          {types.map((x) => (
+            <button key={x.key} type="button" aria-pressed={t === x.key} onClick={() => { setT(x.key); setV('All'); }}>
+              {x.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div class="filters" role="group" aria-label="Filter by verdict">
-        {VERDICTS.map((x) => <button key={x} type="button" aria-pressed={v === x} onClick={() => setV(x)}>{x === 'Insufficient evidence' ? 'Not enough evidence' : x}</button>)}
+        {verdicts.map((x) => <button key={x} type="button" aria-pressed={v === x} onClick={() => setV(x)}>{verdictWord(x)}</button>)}
       </div>
       <section class="card" data-testid="ingredient-list">
         <div class="rows">
@@ -68,7 +105,7 @@ function Ingredients() {
                 <span class="small">{[i.role, i.nsf === 'Yes' ? 'NSF' : i.nsf === 'Exempt (food)' ? 'food' : 'no NSF product'].filter(Boolean).join(' · ')}</span>
               </span>
               <span class="ingrow__tags">
-                <span class={`pill ${verdictClass(i.verdict)}`}>{i.verdict === 'Insufficient evidence' ? 'Not enough' : i.verdict}</span>
+                <span class={`pill ${verdictClass(i.verdict)}`}>{verdictWord(i.verdict, true)}</span>
                 {i.grade && <span class="grade">{i.grade}</span>}
               </span>
             </a>
@@ -86,7 +123,7 @@ function IngredientDetail({ id }: { id: string }) {
   const [all, setAll] = useState(false);
   if (!p) return <main class="screen" />;
   const i = p.ingredients.find((x) => x.id === id);
-  if (!i) return <main class="screen"><p>Not in data pack {p.pack}. <a href="#/library">Library</a></p></main>;
+  if (!i) return <main class="screen"><p>Not in data pack {p.pack}. <a href="#/library/ingredients">Library</a></p></main>;
   const ledger = p.ledger.filter((l) => l.ingredientId === i.id).sort((a, b) => Number(b.qualifies) - Number(a.qualifies) || (b.year ?? 0) - (a.year ?? 0));
   const counted = ledger.filter((l) => l.qualifies).length;
   const cats = p.rows.filter((r) => r.ingredientId === i.id).map((r) => ({ r, c: p.categories.find((c) => c.id === r.categoryId) }));
@@ -96,15 +133,20 @@ function IngredientDetail({ id }: { id: string }) {
   return (
     <main class="screen">
       <header class="screen-head">
-        <a class="backlink" href="#/library">‹ Library</a>
+        <a class="backlink" href="#/library/ingredients">‹ Library</a>
         <h1 data-testid="ingredient-name">{i.name}</h1>
         <div class="chips">
           <span class={`pill ${verdictClass(i.verdict)}`}>{i.verdict.toUpperCase()}</span>
           {i.grade && <span class="pill pill--warn">Grade {i.grade}</span>}
-          <span class={`pill ${passesGate(i) ? 'pill--ok' : 'pill--grey'}`}>NSF: {i.nsf}</span>
-          {!i.v04Names && <span class="pill pill--ink">New in v08</span>}
+          {i.type && i.type !== 'Supplement' && <span class="pill pill--grey" data-testid="ingredient-type">{i.type}</span>}
+          {isProduct(i) && <span class={`pill ${passesGate(i) ? 'pill--ok' : 'pill--grey'}`}>NSF: {i.nsf}</span>}
+          {!i.v04Names && <span class="pill pill--ink">{p.schema === 2 ? 'New in this workbook' : 'New since v04'}</span>}
+          {i.earlySignal?.startsWith('Early signal') && <span class="pill pill--warn" data-testid="early-pill">EARLY SIGNAL</span>}
         </div>
       </header>
+
+      <CookingCard id={i.id} />
+      <EarlySignalCard id={i.id} />
 
       <section class="card" data-testid="ledger">
         <div class="card__head"><b class="eyebrow">Evidence 2024–26</b><b>{counted} counted of {ledger.length}</b></div>
@@ -123,11 +165,16 @@ function IngredientDetail({ id }: { id: string }) {
         {ledger.length > 3 && <button class="btn btn--small" onClick={() => setAll(!all)} data-testid="ledger-all">{all ? 'Show fewer' : `All ${ledger.length} ledger rows`}</button>}
       </section>
 
+      <BuyingCard id={i.id} organicLink />
+
       <section class="card facts">
         <span>Dose</span><span>{i.doseBasis ?? (i.doseG ? formatDose(i.doseG) : '—')}</span>
         <span>Timing</span><span>{i.timing ?? '—'}</span>
         <span>Role</span><span>{[i.role, ...cats.map(({ r, c }) => `${c?.name ?? `cat. ${r.categoryId}`} (${r.grade})`)].filter(Boolean).join(' · ') || '—'}</span>
-        <span>Products</span><span>{i.nsfProducts ?? '—'}</span>
+        {i.preparation && i.preparation !== 'As sold' && <><span>Preparation</span><span>{i.preparation}</span></>}
+        {isProduct(i) && <><span>Products</span><span>{i.nsfProducts ?? '—'}</span></>}
+        {i.sourcing && i.sourcing !== 'None' && <><span>Sourcing</span><span>{i.sourcing}</span></>}
+        {i.over65 && i.over65 !== 'Same.' && <><span>65 and over</span><span>{i.over65}</span></>}
         {active && <><span>Your stack</span><span>{formatDose(active.doseG)} a day{active.change ? ` since ${formatDay(active.change.effectiveDate)}` : ''} · <a href={`#/stack/change/${i.id}`}>change</a></span></>}
       </section>
 
@@ -157,7 +204,7 @@ function EvidenceMap() {
   const ing = (id: string) => p.ingredients.find((i) => i.id === id);
   return (
     <>
-      <p class="small note">Replaces the dashboard’s points map. Each marker category lists only the ingredients v08 grades for that role: {p.rows.length} rows in {cats.length} categories. Dashed = no NSF single-ingredient product.</p>
+      <p class="small note">Replaces the dashboard’s points map. Each marker category lists only the ingredients the data pack grades for that role: {p.rows.length} rows in {cats.length} categories. Dashed = no NSF single-ingredient product.</p>
       <section class="card" data-testid="evidence-map">
         {cats.map((c) => (
           <div class="evcat" key={c.id}>
@@ -197,33 +244,32 @@ const CYCLE_CHIPS: [RegExp, Chip[]][] = [
 ];
 
 function Biology() {
-  const [snap, setSnap] = useState<LegacySnapshot | null | undefined>(undefined);
-  const [view, setView] = useState<'cycles' | 'timeline' | 'systems'>('cycles');
+  const [ref, setRef] = useState<ReferenceTables | undefined>(undefined);
+  // The view is kept in the address (#/library/biology/systems), so a system page's back link returns to it.
+  const fromHash = subparam.value === 'timeline' || subparam.value === 'systems' ? subparam.value : 'cycles';
+  const [view, setViewState] = useState<'cycles' | 'timeline' | 'systems'>(fromHash);
+  const setView = (v: 'cycles' | 'timeline' | 'systems') => { setViewState(v); history.replaceState(null, '', `#/library/biology/${v}`); };
   const rows = useMarkerRows() ?? [];
   const profile = useProfile();
-  useEffect(() => { void latestSnapshot(personalDb(), 'bioage').then(setSnap); }, []);
-  if (snap === undefined) return null;
-  if (snap === null)
-    return (
-      <section class="card">
-        <h2>From your BioAge dashboard</h2>
-        <p>Its vicious cycles, decline timeline and system texts show here once the dashboard page is imported on this phone.</p>
-        <a class="btn btn--primary btn--block" href="#/markers/import/dashboard">Import old dashboard</a>
-      </section>
-    );
+  // Your imported BioAge dashboard when there is one, else the app's built-in reference (1.10.0-alpha.18).
+  useEffect(() => { void latestSnapshot(personalDb(), 'bioage').then((snap) => referenceTables(snap, 'bioage')).then(setRef); }, []);
+  if (ref === undefined) return null;
+  const imported = ref.from === 'import';
   const latest = latestByMetric(rows);
-  const cycles = (snap.consts.VICIOUS_CYCLES as Record<string, JsValue>[] | undefined) ?? [];
-  const timeline = (snap.consts.TIMELINE_DATA as Record<string, JsValue>[] | undefined) ?? [];
-  const systems = (snap.consts.AGING_DATA as Record<string, JsValue>[] | undefined) ?? [];
+  const cycles = (ref.consts.VICIOUS_CYCLES as Record<string, JsValue>[] | undefined) ?? [];
+  const timeline = (ref.consts.TIMELINE_DATA as Record<string, JsValue>[] | undefined) ?? [];
   const age = profile ? ageOn(profile, localDay()) : null;
-  const inBand = (band: string) => { const [lo, hi] = band.split('-').map(Number); return age !== null && lo !== undefined && hi !== undefined && age >= lo && age < hi + (hi === 65 ? 50 : 0); };
+  // The last band is open-ended; under the first one, the user's age shows on the age-25 row.
+  const lastBand = String(timeline[timeline.length - 1]?.age ?? '');
+  const inBand = (band: string) => { const [lo, hi] = band.split('-').map(Number); return age !== null && lo !== undefined && hi !== undefined && age >= lo && (age < hi || band === lastBand); };
+  const firstLo = Number(String(timeline[0]?.age ?? '30').split('-')[0]);
   const chipValue = (c: Chip) => { const r = c.metric ? latest.get(c.metric) : undefined; return r && !r.estimate ? ` ${Number(r.value.toFixed(metric(r.metric).decimals > 1 ? 2 : 1))}` : ''; };
   return (
     <>
       <div class="filters" role="tablist" aria-label="Biology views">
-        {(['cycles', 'timeline', 'systems'] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} aria-pressed={view === v} onClick={() => setView(v)} data-testid={`bio-${v}`}>{v === 'cycles' ? 'Cycles' : v === 'timeline' ? 'Timeline' : 'Systems'}</button>)}
+        {(['cycles', 'timeline', 'systems'] as const).map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} data-testid={`bio-${v}`}>{v === 'cycles' ? 'Cycles' : v === 'timeline' ? 'Timeline' : 'Systems'}</button>)}
       </div>
-      <p class="small note">Text from your dashboard ({snap.fileName}); it has no source in the v08 ledger. Chips show what you can actually measure, by tier.</p>
+      {view !== 'systems' && <p class="small note" data-testid="bio-source">{imported ? `Text from your dashboard (${ref.fileName ?? ''})` : 'Reference text built into the app'}; it has no source in the data pack’s evidence ledger yet.{view === 'cycles' ? ' Chips show what you can actually measure, by tier.' : ''}</p>}
       {view === 'cycles' && (
         <section class="card" data-testid="cycles">
           {cycles.map((c, k) => {
@@ -243,22 +289,19 @@ function Biology() {
       )}
       {view === 'timeline' && (
         <section class="card" data-testid="timeline">
+          <div class={`band band--start${age !== null && age < firstLo ? ' band--you' : ''}`} data-testid="timeline-25">
+            <span class="band__age">25</span>
+            <span class="label label--stack"><b>The young reference age{age !== null && age < firstLo ? ` · you are ${Math.floor(age)}` : ''}</b><span class="small">Every marker is compared with published values at about 25 and at your own age. The bands below are the old dashboard’s account, not yet sourced.</span></span>
+          </div>
           {timeline.map((b, k) => (
             <div class={`band${inBand(String(b.age)) ? ' band--you' : ''}`} key={k}>
               <span class="band__age">{String(b.age).replace('-', '–')}</span>
-              <span class="label label--stack"><b>{String(b.title ?? '')}{inBand(String(b.age)) ? ' · your band' : ''}</b><span class="small">{String(b.text ?? '')}</span></span>
+              <span class="label label--stack"><b>{String(b.title ?? '')}{inBand(String(b.age)) ? ` · your band, you are ${Math.floor(age!)}` : ''}</b><span class="small">{String(b.text ?? '')}</span></span>
             </div>
           ))}
         </section>
       )}
-      {view === 'systems' && (
-        <section class="card" data-testid="bio-systems-list">
-          <div class="sysgrid">
-            {systems.map((s) => <div key={String(s.id)}><b>{String(s.name ?? s.id)}</b><span class="value--flag small">↓{String(s.decline ?? '?')}%</span></div>)}
-          </div>
-          <p class="small">The dashboard’s estimate of each system’s decline from 33 to 65, unsourced.</p>
-        </section>
-      )}
+      {view === 'systems' && <SystemsList />}
     </>
   );
 }

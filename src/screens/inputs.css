@@ -1,0 +1,24 @@
+/* Phase 6, build A (1.10.0-alpha.36): the check-in's new parts, the talk screen, the weekly check and the effort tap; loaded with those screens. */
+.btn--alert { background: var(--alert); border-color: var(--alert); color: var(--on-accent); text-decoration: none; }
+.choice--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice--11 { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; }
+.choice--11 button { padding: 0; }
+.symptoms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.symptoms button, .opts button { min-height: 38px; padding: 0 12px; border: 1px solid var(--card-border); border-radius: 19px; background: var(--card); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.symptoms .symptom--talk { border: 1.5px dashed var(--alert); }
+.symptoms button[aria-pressed='true'], .opts button[aria-pressed='true'] { background: var(--accent-tint); color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; font-weight: 700; }
+.symptoms .symptom--talk[aria-pressed='true'] { background: var(--alert-tint); color: var(--alert-text); box-shadow: 0 0 0 2px var(--alert) inset; }
+.opts { display: grid; gap: 6px; }
+.opts button { border-radius: 12px; text-align: left; }
+.ends b { color: var(--ink); }
+.loadbars { display: grid; gap: 8px; margin-top: 8px; }
+.loadbar { display: grid; grid-template-columns: 7.5em 1fr 3.5em; gap: 8px; align-items: center; font-size: 13px; }
+.loadbar i { display: block; height: 10px; border-radius: 5px; background: var(--accent); }
+.loadbar--muted i { background: var(--muted); opacity: 0.5; }
+.loadbar b { text-align: right; }
+
+/* The match tag on the effort tap (1.10.0-alpha.40). */
+.tick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--card-border); }
+.tick:last-child { border-bottom: 0; }
+.tick .small { grid-column: 1; }
+.tick input { grid-row: 1 / span 2; grid-column: 2; width: 22px; height: 22px; accent-color: var(--accent); }

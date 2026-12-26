@@ -1,19 +1,24 @@
 import { signal } from '@preact/signals';
+import { movedTo, ROUTES, type Route } from './nav';
 
-export const TABS = ['today', 'train', 'stack', 'markers', 'library'] as const;
-export type Tab = (typeof TABS)[number];
+export { BAR, barItemFor, movedTo, TABS, type BarItem, type Route, type Tab } from './nav';
 
 function parts(): string[] {
   return window.location.hash.replace(/^#\/?/, '').split('/');
 }
 
-/** Insights is a screen of its own: a sixth nav item on wide screens, reached from Today on a phone. */
-export type Route = Tab | 'insights';
-
 function readTab(): Route {
   const name = parts()[0] ?? '';
-  return (TABS as readonly string[]).includes(name) || name === 'insights' ? (name as Route) : 'today';
+  return ROUTES.includes(name) ? (name as Route) : 'today';
 }
+
+/** Replaces a moved address in place, so Back does not return to it. */
+function redirect(): void {
+  const to = movedTo(window.location.hash);
+  if (to) history.replaceState(history.state, '', to);
+}
+
+redirect();
 
 /** Hash routing (#/today, #/markers/import…) so any static server works without rewrite rules. */
 export const route = signal<Route>(readTab());
@@ -26,6 +31,7 @@ export const subparam = signal<string>(decodeURIComponent(parts()[2] ?? ''));
 
 export function startRouter(): void {
   window.addEventListener('hashchange', () => {
+    redirect();
     route.value = readTab();
     subroute.value = parts()[1] ?? '';
     subparam.value = decodeURIComponent(parts()[2] ?? '');

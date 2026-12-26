@@ -13,6 +13,10 @@ import { LEGACY_TO_V08 } from '../../src/legacy/map';
 import { snapshotObservations } from '../../src/legacy/values';
 import { kdmStatus, phenoAgeStatus } from '../../src/markers/bioage';
 import type { MarkerLog } from '../../src/data/db';
+import { dashPlans } from '../../src/legacy/dayplan';
+import { activeStack } from '../../src/stack/active';
+import { buildDayPlan, DEFAULT_ANCHORS } from '../../src/today/dayplan';
+import { pack } from '../unit/pack';
 
 const B = process.env.MI_REAL_BIOAGE;
 const M = process.env.MI_REAL_METABOLIC;
@@ -67,6 +71,20 @@ describe.skipIf(!M)('real Metabolic Intelligence dashboard', () => {
     console.log(`metabolic: consts ${Object.entries(s.consts).map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : typeof v}`).join(', ')}; warnings: ${p.warnings.join(' ') || 'none'}`);
     expect(s.kind).toBe('metabolic');
     expect(p.warnings).toEqual([]);
+  });
+  it('its three day plans: slots, items and what the default stack already covers (counts only)', async () => {
+    const s = (await parse(M!)).snapshots![0]!;
+    const plans = dashPlans(s, pack);
+    const active = activeStack(pack, { mode: 'full', gate: true }, [], '2026-12-10');
+    for (const day of ['training', 'match', 'rest'] as const) {
+      const slots = plans[day] ?? [];
+      const items = slots.flatMap((x) => x.items);
+      const plan = buildDayPlan({ type: day, anchors: DEFAULT_ANCHORS, firstServe: '12:00', active, pack, weightKg: 80, dash: slots });
+      const extras = plan.windows.flatMap((w) => w.entries).filter((e) => e.kind === 'dash');
+      console.log(`${day}: ${slots.length} slots, ${items.length} items (${items.filter((i) => !i.ingredientId).length} not in v08); plan ${plan.windows.length} windows, ${extras.length} dashboard extras, ${plan.covered} covered`);
+      expect(slots.length).toBeGreaterThanOrEqual(5);
+      expect(items.every((i) => i.name.length <= 40)).toBe(true);
+    }
   });
 });
 

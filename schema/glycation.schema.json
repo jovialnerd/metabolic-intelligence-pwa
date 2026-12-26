@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "glycation.schema.json",
+  "title": "Glycation pack (workbook AGE layer, v05 on)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "pack", "source", "built", "counts", "pathway", "methods", "tests", "foodPrep", "sourcing", "organic", "early"],
+  "$defs": {
+    "id": { "anyOf": [{ "type": "string", "pattern": "^I\\d+$" }, { "type": "null" }] },
+    "num": { "type": ["number", "null"] },
+    "pair": { "type": "object", "required": ["label", "text"], "properties": { "label": { "type": "string" }, "text": { "type": "string" } } },
+    "table": { "type": "object", "required": ["header", "rows"], "properties": { "header": { "type": "array", "items": { "type": "string" } }, "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } } } },
+    "step": { "type": "object", "required": ["step", "method", "found", "how", "verdict"], "properties": { "method": { "type": ["string", "null"], "pattern": "^AM\\d+$" } } }
+  },
+  "properties": {
+    "schema": { "const": 1 },
+    "pack": { "type": "string", "pattern": "^v\\d+$" },
+    "source": { "type": "object", "required": ["workbook", "sha256"] },
+    "built": { "type": "string" },
+    "counts": { "type": "object" },
+    "pathway": {
+      "type": "object",
+      "required": ["title", "intro", "short", "stages", "proved", "mixed", "skin"],
+      "properties": {
+        "short": { "type": "array", "items": { "$ref": "#/$defs/pair" } },
+        "stages": { "type": "array", "minItems": 6, "maxItems": 6, "items": { "type": "object", "required": ["stage", "what", "lifestyle", "food", "items", "howFast", "shown", "notShown"] } },
+        "proved": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+        "mixed": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+        "skin": {
+          "type": "object",
+          "required": ["slope", "start", "bands", "guide"],
+          "properties": {
+            "slope": { "type": "number" },
+            "start": { "type": "number" },
+            "bands": { "type": "array", "items": { "type": "object", "required": ["from", "to", "mean", "sd", "use"], "properties": { "from": { "type": "number" }, "to": { "type": "number" }, "mean": { "$ref": "#/$defs/num" }, "sd": { "$ref": "#/$defs/num" } } } },
+            "guide": { "type": "array", "items": { "$ref": "#/$defs/pair" } }
+          }
+        }
+      }
+    },
+    "methods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "stage", "domain", "method", "verdict", "sources"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^AM\\d+$" },
+          "domain": { "enum": ["Lifestyle", "Exposure", "Food nature", "Food preparation", "Food and superfood", "Supplement"] },
+          "verdict": { "enum": ["Supported", "Promising", "Mixed", "No clear effect", "Too few sources", "No independent study"] },
+          "sources": { "$ref": "#/$defs/num" }
+        }
+      }
+    },
+    "tests": { "type": "array", "minItems": 5, "maxItems": 5 },
+    "foodPrep": { "type": "array", "items": { "type": "object", "required": ["id", "ingredient", "preparation"], "properties": { "id": { "$ref": "#/$defs/id" } } } },
+    "sourcing": { "type": "array", "items": { "type": "object", "required": ["id", "ingredient", "risk", "priority", "organic"], "properties": { "id": { "$ref": "#/$defs/id" } } } },
+    "organic": { "type": "object", "required": ["summary", "rows"] },
+    "early": { "type": "array", "items": { "type": "object", "required": ["id", "supplement", "signal"], "properties": { "id": { "$ref": "#/$defs/id" } } } }
+  }
+}

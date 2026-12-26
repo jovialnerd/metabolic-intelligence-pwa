@@ -6,8 +6,11 @@ import { personalDb } from '../data/personal';
 import { stackChoice, touch } from '../data/settings';
 import { activeStack, formatDose, keyNutrient, limitFlags, passesGate } from '../stack/active';
 import { WINDOWS, windowLabel, windowsFor, type WindowId } from '../stack/windows';
-import { localDay } from './CheckIn';
+import { localDay } from '../ui/day';
 import { useStackRows } from './Stack';
+import { lazyPart } from '../app/lazy';
+
+const BuyingCard = lazyPart(() => import('./Kitchen').then((m) => m.BuyingCard), { quiet: true });
 
 function tomorrow(): string {
   const d = new Date();
@@ -71,7 +74,7 @@ export function StackChange({ ingredientId }: { ingredientId: string }) {
       <header class="screen-head">
         <h1>Change a dose</h1>
         <p>
-          <a href="#/stack">Stack</a> › {ing.name}
+          <a href="#/stack/builder">Stack</a> › {ing.name}
         </p>
       </header>
       <p class="small">Each change is dated, so markers can be compared before and after.</p>
@@ -103,7 +106,7 @@ export function StackChange({ ingredientId }: { ingredientId: string }) {
         {flag && (
           <div class="ulrow">
             <div class="ulrow__top">
-              <span>{key!.label} from all supplements</span>
+              <span>{key!.label} {flag.supplementOnly ? 'from supplement forms' : 'from your stack and usual diet'}</span>
               <span class={`ulrow__status ulrow__status--${flag.ratio > 1 ? 'alert' : flag.ratio >= 0.8 ? 'warn' : 'ok'}`}>
                 {Number(flag.compared.toFixed(1))} / {flag.limit.strictestUl} {key!.unit} · {flag.status}
               </span>
@@ -114,6 +117,8 @@ export function StackChange({ ingredientId }: { ingredientId: string }) {
           </div>
         )}
       </section>
+      {/* Buying it (Phase 15, board 175 screen 3; 1.10.0-alpha.74) */}
+      <BuyingCard id={ing.id} />
       <section class="card">
         <div class="field">
           <span>Window</span>
@@ -138,7 +143,7 @@ export function StackChange({ ingredientId }: { ingredientId: string }) {
         <h2>History</h2>
         <ul class="plain">
           <li>
-            v08 dose: {ing.doseG !== null ? formatDose(ing.doseG) : 'none'}
+            Data pack {p?.pack} amount: {ing.doseG !== null ? formatDose(ing.doseG) : 'none'}
             {ing.timing ? ` · ${ing.timing}` : ''}
           </li>
           {history.map((h) => (
@@ -163,7 +168,7 @@ export function StackChange({ ingredientId }: { ingredientId: string }) {
             >
               Undo
             </button>
-            <a class="btn btn--primary" href="#/stack">
+            <a class="btn btn--primary" href="#/stack/builder">
               Back to Stack
             </a>
           </div>

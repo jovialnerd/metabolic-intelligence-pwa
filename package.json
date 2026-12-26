@@ -1,7 +1,7 @@
 {
   "name": "metabolic-intelligence-pwa",
   "private": true,
-  "version": "0.8.0",
+  "version": "1.10.0-alpha.77",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -16,14 +16,23 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "datapack": "node tools/build-datapack.mjs",
+    "datapack2": "node tools/build-datapack-v2.mjs",
     "release": "node scripts/release.mjs",
     "verify": "npm run typecheck && npm test && npm run build && npm run budget && npm run e2e",
     "budget": "node scripts/budget.mjs",
-    "lighthouse": "npx --yes @lhci/cli@0.15.1 autorun"
+    "lighthouse": "npx --yes @lhci/cli@0.15.1 autorun",
+    "build:staging-e2e": "vite build --mode staging --outDir dist-staging",
+    "preview:staging": "vite preview --mode staging --outDir dist-staging --port 4174 --strictPort",
+    "foods": "node --experimental-strip-types --no-warnings=ExperimentalWarning tools/build-foods.mjs",
+    "lifestyle": "node --experimental-strip-types --no-warnings=ExperimentalWarning tools/build-lifestyle.mjs",
+    "glycation": "node --experimental-strip-types --no-warnings=ExperimentalWarning tools/build-glycation.mjs",
+    "kitchen": "node --experimental-strip-types --no-warnings=ExperimentalWarning tools/build-kitchen.mjs",
+    "signals": "node --experimental-strip-types --no-warnings=ExperimentalWarning tools/build-signals.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
+    "@mediapipe/tasks-vision": "1.4.0",
     "@preact/signals": "^2.11.4",
     "dexie": "^4.4.7",
     "dexie-export-import": "^4.4.2",

@@ -73,7 +73,8 @@ describe('protocol audit', () => {
   it('groups by the v08 verdict and flags doses above the v08 dose or an upper limit', async () => {
     const s = (await dashboard.parse(await openSource(new Blob([BIOAGE]), 'b.html'))).snapshots![0]!;
     const items = auditItems(pack, s.protocol);
-    expect(items.map((i) => i.group)).toEqual(['keep', 'conditional', 'keep', 'keep', 'insufficient', 'drop']);
+    // pack v10: one item's evidence now passes for a goal (Optional); the v09 Drop (turmeric powder) has too few sources
+    expect(items.map((i) => i.group)).toEqual(['keep', 'conditional', 'keep', 'keep', 'optional', 'insufficient']);
     const flags = doseFlags(pack, items);
     const by = Object.fromEntries(flags.map((f) => [f.item.name, f]));
     expect(by.Magnesium?.level).toBe('red');
@@ -81,8 +82,10 @@ describe('protocol audit', () => {
     expect(by['Zinc Picolinate']?.why).toMatch(/above the 25 mg/);
     expect(by['Vitamin D3']?.why).toMatch(/125 µg Vitamin D a day is above the 100 µg upper limit/);
     expect(by['Vitamin D3']?.v08).toBe('600 IU');
-    expect(by.Magnesium?.v08).toBe('≈212 mg Magnesium');
-    expect(by.EGCG?.v08).toBe('not supported');
+    // the pack's own dose of magnesium glycinate, as elemental magnesium (v08 1.5 g ≈ 212 mg; v09 0.5 g ≈ 70.5 mg)
+    const mgPack = pack.ingredients.find((i) => i.id === 'I07')!.doseG! * pack.composition['I07']!['magnesium']!;
+    expect(by.Magnesium?.v08).toBe(`≈${Number(mgPack.toFixed(1))} mg Magnesium`);
+    expect(by.EGCG?.v08).toBe('300 mg'); // pack v10: EGCG is Optional at 0.3 g a day
     expect(by.Creatine).toBeUndefined();
     expect(missingKeeps(pack, s.protocol).map((i) => i.id)).toContain('I05');
   });

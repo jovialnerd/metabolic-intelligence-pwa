@@ -1,0 +1,38 @@
+/* A history on every card (Phase 12, option B; 1.10.0-alpha.69) */
+.icard--mini { gap: 6px; }
+.imini { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.imini__v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; min-width: 0; }
+.imini__v b { font-family: var(--font-head); font-size: 34px; line-height: 40px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.imini__v small { font-size: 15px; line-height: 20px; color: var(--muted); font-weight: 500; }
+.imini__foot { font-size: 14px; line-height: 20px; color: var(--muted); }
+.spark { flex: none; overflow: visible; }
+.spark-line { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-dot { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+.spark-now { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.spark-ok { --c: light-dark(#2e8a4f, #4caf6d); }
+.spark-up { --c: light-dark(#b9840f, #f2c35b); }
+.spark-bar { stroke: var(--c); stroke-width: 6; stroke-linecap: round; opacity: .35; }
+.spark-end { fill: var(--card); stroke: var(--c); stroke-width: 2.2; }
+.spark-lane { fill: var(--ground); }
+.spark-bed { fill: var(--accent); }
+.spark-wake { fill: var(--sea); }
+@media (max-width: 359px) { .spark { width: 120px; } }
+/* Summary cards' rows (Body Composition, Health; Phase 13, 1.10.0-alpha.71) */
+.srows { gap: 4px; padding-bottom: 8px; }
+.srow { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); min-height: 44px; color: var(--ink); text-decoration: none; }
+.srow__n { display: flex; flex-direction: column; min-width: 0; }
+.srow__n b { font-size: 15px; line-height: 20px; font-weight: 600; }
+.srow__n span { font-size: 13px; line-height: 18px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+.srow__v { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.srow__v b { font-family: var(--font-head); font-size: 20px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.srow__v small { font-size: 12px; line-height: 16px; color: var(--muted); }
+.srow__c { display: flex; justify-content: flex-end; }
+.spark--sm .spark-bar { stroke-width: 4; }
+@media (max-width: 359px) { .spark.spark--sm { width: 84px; } }
+.sdot { width: 7px; height: 7px; border-radius: 4px; flex: none; display: inline-block; }
+.sdot--win { background: var(--good); }
+.sdot--improve { background: var(--amber-text); }
+.sdot--clinician { background: var(--accent-ink); }
+.sdot--steady { background: var(--muted); }
+.sdot--waiting { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.bc-change { flex-basis: 100%; font-size: 13px; line-height: 18px; color: var(--muted); }

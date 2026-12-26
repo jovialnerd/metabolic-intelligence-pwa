@@ -21,7 +21,7 @@ export function Placeholder({ title, subtitle, sections, next }: Props) {
         ))}
       </div>
       <section class="card">
-        <h2>Not built yet</h2>
+        <h2>Not Built Yet</h2>
         <p>{next}</p>
       </section>
     </main>

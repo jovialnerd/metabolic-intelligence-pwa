@@ -1,0 +1,36 @@
+/* Cooking and buying (Phase 15, boards 175–176; 1.10.0-alpha.74). Loaded with them, so the start-up stylesheet stays
+   within its budget. */
+.ck-ico { display: inline-grid; place-items: center; }
+.ck-card { color: var(--ink); }
+.ck-link { text-decoration: none; }
+.ck-sub { font-size: 13.5px; line-height: 19px; color: var(--muted); }
+.ck-note { font-size: 12.5px; line-height: 17px; color: var(--muted); margin: 4px 0 2px; }
+.ck-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.ck-chip { font: inherit; font-size: 13.5px; font-weight: 600; border: 0; border-radius: 999px; padding: 6px 11px; min-height: 32px; background: var(--icon-bg); color: var(--ink); cursor: pointer; }
+.ck-chip--on { background: var(--accent); color: #fff; }
+.ck-row { display: grid; grid-template-columns: minmax(0, 1fr) 104px 44px; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.ck-row--on b { color: var(--accent-ink); }
+.ck-bar { height: 8px; border-radius: 4px; background: var(--icon-bg); position: relative; overflow: hidden; }
+.ck-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--amber-text); }
+.ck-bar i.lo { background: var(--good); }
+.ck-none { font-size: 12px; color: var(--muted); }
+.ck-x { font: 700 12.5px var(--font-head); text-align: right; white-space: nowrap; }
+.ck-kv { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 4px 10px; font-size: 13.5px; line-height: 19px; margin: 6px 0 0; }
+.ck-kv dt { color: var(--muted); font-size: 12px; line-height: 17px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; padding-top: 1px; }
+.ck-kv dd { margin: 0; }
+.ck-dayh { margin-top: 8px; }
+.ck-day { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+.ck-day > span { background: var(--icon-bg); border-radius: 12px; padding: 8px 9px; font-size: 12px; color: var(--muted); line-height: 16px; }
+.ck-day b { display: block; font: 700 16px var(--font-head); color: var(--ink); }
+.ck-pri { font: 800 12px var(--font-head); border-radius: 8px; padding: 2px 8px; white-space: nowrap; }
+.ck-pri--High { background: var(--amber-tint); color: var(--amber-text); }
+.ck-pri--Medium { background: var(--accent-tint); color: var(--accent-ink); }
+.ck-pri--Low { background: var(--icon-bg); color: var(--muted); }
+.ck-src { font-size: 12.5px; line-height: 17px; color: var(--muted); margin: 6px 0 0; }
+.ck-src a { color: var(--accent-ink); }
+.ck-list { display: flex; flex-direction: column; }
+.ck-li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 19px; color: var(--ink); text-decoration: none; }
+.ck-li:first-child { border-top: 0; }
+.ck-li small { display: block; font-size: 12.5px; color: var(--muted); line-height: 17px; }
+.ck-shown h3 { display: block; margin: 10px 0 2px; font-size: 12px; line-height: 16px; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.ck-shown p { margin: 0; font-size: 14px; line-height: 20px; }

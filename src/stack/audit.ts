@@ -2,13 +2,14 @@ import type { DataPack, Ingredient, Limit } from '../data/pack-types';
 import { LEGACY_TO_V08 } from '../legacy/map';
 import type { ProtocolItem } from '../legacy/snapshot';
 import { keyNutrient } from './active';
+import { packRole } from '../content/verdicts';
 
 /**
  * Protocol audit (mockup 7): the old dashboard's supplement doses checked against the
  * data pack. Groups follow the v08 verdict; dose flags compare your dose with the v08 dose
  * and with the strictest upper limit of the ingredient's key nutrient.
  */
-export type AuditGroup = 'keep' | 'conditional' | 'drop' | 'insufficient';
+export type AuditGroup = 'keep' | 'conditional' | 'optional' | 'drop' | 'insufficient';
 
 export interface AuditItem {
   item: ProtocolItem;
@@ -25,12 +26,19 @@ export interface DoseFlag {
   why: string;
 }
 
+/**
+ * The group follows the stack the workbook builds (core: keep; full: conditional). Out of a stack: Drop and Not supported
+ * are "drop", too few sources "insufficient", and an item whose evidence passes for a goal (schema 2's Optional,
+ * Recommended or Supportive food) "optional".
+ */
 export function groupOf(i: Ingredient | null): AuditGroup {
   if (!i) return 'insufficient';
-  if (i.verdict === 'Keep' || i.verdict === 'Keep, fix dose') return 'keep';
-  if (i.verdict === 'Conditional') return 'conditional';
-  if (i.verdict === 'Drop') return 'drop';
-  return 'insufficient';
+  const role = packRole(i);
+  if (role === 'Core') return 'keep';
+  if (role === 'Full') return 'conditional';
+  if (i.verdict === 'Drop' || i.verdict === 'Not supported') return 'drop';
+  if (i.verdict === 'Insufficient evidence') return 'insufficient';
+  return 'optional';
 }
 
 export function auditItems(pack: DataPack, protocol: ProtocolItem[]): AuditItem[] {

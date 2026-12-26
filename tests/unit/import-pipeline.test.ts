@@ -25,6 +25,23 @@ function parsed(observations: Observation[], sessions: SessionRecord[] = [], fil
 }
 
 describe('import pipeline', () => {
+  it('gives Polar workouts stored before 1.10.0-alpha.35 their physical settings and Muscle Load, changing nothing else', async () => {
+    const d = db();
+    const w: SessionRecord = { source: 'polar', start: '2026-03-01T18:00:00-05:00', kind: 'polar:49', durationMin: 90, load: 95, externalId: 'session-new' };
+    await commitImport(d, await planImport(d, parsed([], [w])));
+    const again = await planImport(d, parsed([], [{ ...w, muscleLoad: 812, phys: { max: 182, rest: 55, curve: 'b' } }]));
+    expect(again.addSessions).toHaveLength(0);
+    expect(again.held).toHaveLength(0);
+    expect(again.labelSessions).toEqual([{ id: expect.any(Number), muscleLoad: 812, phys: { max: 182, rest: 55, curve: 'b' } }]);
+    const r = await commitImport(d, again);
+    expect(r.labelled).toBe(1);
+    const all = await d.sessions.toArray();
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ load: 95, durationMin: 90, muscleLoad: 812, phys: { max: 182, rest: 55, curve: 'b' } });
+    // A third import finds nothing to add.
+    expect((await planImport(d, parsed([], [{ ...w, muscleLoad: 812, phys: { max: 182, rest: 55, curve: 'b' } }]))).labelSessions).toBeUndefined();
+  });
+
   it('adds new values and skips duplicates', async () => {
     const d = db();
     await commitImport(d, await planImport(d, parsed([o('weight', '2026-01-01T08:00:00', 80)])));
@@ -140,5 +157,38 @@ describe('import pipeline', () => {
     expect(res.added).toBe(3650);
     expect(ticks).toBeGreaterThan(0); // the event loop kept running during the import
     expect(ms).toBeLessThan(10_000);
+  });
+
+  describe('a weigh-in far from the person’s own', () => {
+    const week = (i: number) => `2026-0${1 + Math.floor(i / 4)}-${String(1 + (i % 4) * 7).padStart(2, '0')}T07:30:00`;
+
+    it('is held with the rest of its scan, for any source; the person’s own readings go in', async () => {
+      const d = db();
+      await commitImport(d, await planImport(d, parsed([0, 1, 2, 3].map((i) => o('weight', week(i), 84 + i * 0.2)))));
+      const scan = '2026-02-08T07:31:00';
+      const plan = await planImport(d, parsed([o('weight', scan, 64), o('fat_pct', scan, 27), o('bone_mass', scan, 2.6), o('weight', '2026-02-15T07:30:00', 83.9)]));
+      expect(plan.add.map((x) => x.date)).toEqual(['2026-02-15T07:30:00']);
+      expect(plan.held.map((h) => [h.kind, h.obs!.metric])).toEqual([
+        ['unusual', 'weight'],
+        ['unusual', 'fat_pct'],
+        ['unusual', 'bone_mass']
+      ]);
+      expect(plan.held[0]!.reason).toBe('64 kg is 24% below your other weigh-ins around then (84.2 kg). Someone else on the scale, or a typo?');
+      expect(plan.held[1]!.reason).toBe('From the same weigh-in as the weight of 64 kg.');
+      // Kept, it is stored with the reason as its note; skipped, nothing of that scan is.
+      const r = await commitImport(d, plan, new Set([plan.held[0]!.key]));
+      expect(r.heldKept).toBe(1);
+    });
+
+    it('needs three other weigh-ins within 90 days, and lets a change within 15% through', async () => {
+      const d = db();
+      await commitImport(d, await planImport(d, parsed([o('weight', week(0), 84), o('weight', week(1), 84)])));
+      expect((await planImport(d, parsed([o('weight', week(2), 64)]))).held).toHaveLength(0);
+      await commitImport(d, await planImport(d, parsed([o('weight', week(3), 84)])));
+      expect((await planImport(d, parsed([o('weight', '2026-02-08T07:30:00', 72)]))).held).toHaveLength(0);
+      expect((await planImport(d, parsed([o('weight', '2026-02-08T07:30:00', 97.5)]))).held.map((h) => h.reason)).toEqual(['97.5 kg is 16% above your other weigh-ins around then (84 kg). Someone else on the scale, or a typo?']);
+      // Readings a year away do not count.
+      expect((await planImport(d, parsed([o('weight', '2027-06-01T07:30:00', 64)]))).held).toHaveLength(0);
+    });
   });
 });

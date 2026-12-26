@@ -1,5 +1,5 @@
 import { csvObjects, parseNumber } from '../csv';
-import { ISO_DAY } from '../morning';
+import { isRealDay, quoteDay } from '../morning';
 import { metric, toCanonical } from '../../metrics/registry';
 import type { Observation, ParsedImport, SourceAdapter } from '../types';
 
@@ -48,7 +48,7 @@ function wide(spec: WideSpec): SourceAdapter & { templateCsv: () => string; temp
       for (const r of rows) {
         const date = (r[dateCol] ?? '').trim();
         if (/^example/i.test(date)) continue;
-        if (!ISO_DAY.test(date)) { badDates.push(date || '(blank)'); continue; }
+        if (!isRealDay(date)) { badDates.push(date); continue; }
         read++;
         for (const h of cols) {
           const raw = (r[h] ?? '').trim();
@@ -61,7 +61,7 @@ function wide(spec: WideSpec): SourceAdapter & { templateCsv: () => string; temp
         }
       }
       const warnings: string[] = [];
-      if (badDates.length) warnings.push(`${badDates.length} row${badDates.length > 1 ? 's' : ''} left out: the date must be written YYYY-MM-DD (found ${badDates.slice(0, 3).map((d) => `"${d}"`).join(', ')}).`);
+      if (badDates.length) warnings.push(`${badDates.length} row${badDates.length > 1 ? 's' : ''} left out: the date must be a real date written YYYY-MM-DD (found ${badDates.slice(0, 3).map(quoteDay).join('; ')}).`);
       if (badValues.length) warnings.push(`${badValues.length} value${badValues.length > 1 ? 's' : ''} left out, not a number: ${badValues.slice(0, 3).join('; ')}.`);
       const unknown = header.filter((h) => h !== dateCol && !known(h));
       if (unknown.length) warnings.push(`Columns it does not know were ignored: ${unknown.join(', ')}.`);
@@ -78,9 +78,9 @@ export const dexa = wide({
   dateCol: 'scan_date',
   columns: {
     bmd_spine: ['dexa_bmd_spine', 'g/cm²'], bmd_hip: ['dexa_bmd_hip', 'g/cm²'], t_score: ['dexa_t_score', 'SD'], z_score: ['dexa_z_score', 'SD'],
-    tbs: ['dexa_tbs', 'index'], alm_kg: ['dexa_alm', 'kg'], lean_sym_pct: ['dexa_lean_sym', '%'], vat_kg: ['dexa_vat', 'kg'], ag_ratio: ['dexa_ag_ratio', 'ratio'], fmi: ['dexa_fmi', 'kg/m²']
+    tbs: ['dexa_tbs', 'index'], alm_kg: ['dexa_alm', 'kg'], lean_sym_pct: ['dexa_lean_sym', '%'], vat_kg: ['dexa_vat', 'kg'], ag_ratio: ['dexa_ag_ratio', 'ratio'], fmi: ['dexa_fmi', 'kg/m²'], height_cm: ['height', 'cm']
   },
-  example: 'EXAMPLE (one row per scan; leave a cell blank if the report does not give it),1.200,1.010,-0.2,1.1,1.36,33.2,97,0.60,0.82,3.0',
+  example: 'EXAMPLE (one row per scan; leave a cell blank if the report does not give it),1.200,1.010,-0.2,1.1,1.36,33.2,97,0.60,0.82,3.0,180',
   summary: 'One row per scan, copied from the clinic report. A real scan replaces the dashboard’s estimates as current.'
 });
 

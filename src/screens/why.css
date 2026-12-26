@@ -1,0 +1,17 @@
+/* Why this status (design board 104, 1.10.0-alpha.37): loaded with the Briefing tab. */
+.why__rows { display: grid; gap: 2px; margin-top: 8px; }
+.why__row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--card-border); }
+.why__row:last-child { border-bottom: 0; }
+.why__row .small { grid-column: 2 / -1; }
+.why__tick { color: var(--muted); font-weight: 700; text-align: center; }
+.why__row--on .why__tick { color: var(--accent); }
+.why__v { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.why__chart { width: 100%; height: auto; margin-top: 6px; }
+.why__band { fill: var(--accent-tint); }
+.why__dot { fill: var(--muted); opacity: 0.7; }
+.why__line { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.why__key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.why__key i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: -6px; }
+.why__key-l { background: var(--accent); }
+.why__key-d { width: 6px !important; height: 6px !important; border-radius: 3px !important; background: var(--muted); }
+.why__key-b { height: 8px !important; background: var(--accent-tint); }

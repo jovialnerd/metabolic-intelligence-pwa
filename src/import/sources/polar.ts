@@ -1,4 +1,5 @@
-import { metric } from '../../metrics/registry';
+import { inRange, metric } from '../../metrics/registry';
+import { minutesFromNight } from '../../markers/dates';
 import { basename, type FileSource, type Observation, type ParsedImport, type SessionRecord, type SkippedPart, type SourceAdapter, type SourceSummary } from '../types';
 
 /**
@@ -156,6 +157,12 @@ function readSleepResult(data: unknown, c: Collector): void {
     }
     c.add('sleep_efficiency', night, num(get(e, 'analysis.efficiencyPercent')));
     c.add('sleep_continuity', night, num(get(e, 'analysis.continuityIndex')));
+    // Bedtime and wake time: the hypnogram's local times ("2026-12-07T23:12:34.000-05:00"), as minutes from midnight of the night.
+    for (const [metricId, key] of [['sleep_start', 'sleepStart'], ['sleep_end', 'sleepEnd']] as const) {
+      const at = str(get(r, `sleepResult.hypnogram.${key}`));
+      const min = at && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(at) ? minutesFromNight(at, night) : null;
+      if (min !== null && inRange(metricId, min)) c.add(metricId, night, min, { value: at!, unit: 'local time' });
+    }
   }
 }
 
@@ -200,6 +207,23 @@ function readTest(data: unknown, c: Collector, kind: 'fitness' | 'ortho' | 'jump
   }
 }
 
+/**
+ * The physical settings Polar used for the session's Cardio Load: maximum and resting heart rate, and which of
+ * Banister's two weighting curves its sex setting selects (A for male, B for female). Only these three are kept.
+ */
+function physOf(p: unknown): SessionRecord['phys'] | undefined {
+  if (!p || typeof p !== 'object') return undefined;
+  const o = p as Json;
+  const out: NonNullable<SessionRecord['phys']> = {};
+  const max = num(o.maximumHeartRate), rest = num(o.restingHeartRate);
+  if (max !== undefined && max >= 100 && max <= 240) out.max = Math.round(max);
+  if (rest !== undefined && rest >= 25 && rest <= 120) out.rest = Math.round(rest);
+  const sex = String(o.sex ?? '').toUpperCase();
+  if (sex.includes('FEMALE')) out.curve = 'b';
+  else if (sex.includes('MALE')) out.curve = 'a';
+  return Object.keys(out).length ? out : undefined;
+}
+
 function readSession(data: unknown, c: Collector): void {
   const d = data as Json;
   const start = polarLocal(d?.startTime);
@@ -223,6 +247,10 @@ function readSession(data: unknown, c: Collector): void {
   if (dur !== undefined) s.durationMin = Math.round((dur / 60000) * 10) / 10;
   if (load !== undefined && load >= 0) s.load = Math.round(load * 10) / 10;
   if (pl !== undefined && pl >= 0) s.perceivedLoad = Math.round(pl * 10) / 10;
+  const ml = num(get(d, 'trainingLoadReport.muscleLoad'));
+  if (ml !== undefined && ml > 0) s.muscleLoad = Math.round(ml);
+  const phys = physOf(d.physicalInformation);
+  if (phys) s.phys = phys;
   const rpe = str(get(d, 'trainingLoadReport.sessionRpe'));
   if (rpe) s.rpe = rpe.replace(/^RPE_/, '').toLowerCase();
   for (const [k, f] of [['kcal', 'calories'], ['hrAvg', 'hrAvg'], ['hrMax', 'hrMax'], ['distanceM', 'distanceMeters']] as const) {

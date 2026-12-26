@@ -1,0 +1,534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lifestyle.schema.json",
+  "title": "Lifestyle pack (workbook lifestyle layer)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pack",
+    "source",
+    "built",
+    "fingerprint",
+    "counts",
+    "weights",
+    "categories",
+    "goals",
+    "aims",
+    "inputs",
+    "flags",
+    "actions",
+    "gates",
+    "domains",
+    "maxMeasurements"
+  ],
+  "$defs": {
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "num": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "catWeights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "weights"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "weights": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "pack": {
+      "type": "string",
+      "pattern": "^v\\d+$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workbook",
+        "sha256"
+      ],
+      "properties": {
+        "workbook": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "built": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "weights": {
+      "type": "object"
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "goals": {
+      "$ref": "#/$defs/catWeights"
+    },
+    "aims": {
+      "$ref": "#/$defs/catWeights"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "group",
+          "unit",
+          "lo",
+          "hi",
+          "fromAge",
+          "clinicianOrder",
+          "bands",
+          "informs",
+          "read",
+          "source",
+          "link",
+          "units"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "$ref": "#/$defs/text"
+          },
+          "unit": {
+            "$ref": "#/$defs/text"
+          },
+          "lo": {
+            "$ref": "#/$defs/num"
+          },
+          "hi": {
+            "$ref": "#/$defs/num"
+          },
+          "fromAge": {
+            "$ref": "#/$defs/num"
+          },
+          "clinicianOrder": {
+            "$ref": "#/$defs/num"
+          },
+          "bands": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 6,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/num"
+              }
+            }
+          },
+          "informs": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "read": {
+            "$ref": "#/$defs/text"
+          },
+          "source": {
+            "$ref": "#/$defs/text"
+          },
+          "link": {
+            "$ref": "#/$defs/text"
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unit",
+                "factor",
+                "offset"
+              ],
+              "properties": {
+                "unit": {
+                  "type": "string"
+                },
+                "factor": {
+                  "type": "number"
+                },
+                "offset": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "derived"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "derived": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "domain",
+          "role",
+          "verdict",
+          "grade",
+          "sources",
+          "grid",
+          "points",
+          "habit",
+          "habitRule",
+          "choice",
+          "targets",
+          "targetRules",
+          "benefits",
+          "mixed",
+          "safety",
+          "track",
+          "limits",
+          "targetSource",
+          "link"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z]\\d+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "$ref": "#/$defs/text"
+          },
+          "role": {
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/$defs/text"
+          },
+          "grade": {
+            "$ref": "#/$defs/text"
+          },
+          "sources": {
+            "$ref": "#/$defs/num"
+          },
+          "grid": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "habit": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "habitRule": {
+            "enum": [
+              "N6",
+              "R5",
+              null
+            ]
+          },
+          "choice": {
+            "type": "boolean"
+          },
+          "targets": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "targetRules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "when",
+                "text"
+              ],
+              "properties": {
+                "when": {
+                  "enum": [
+                    "pregnant",
+                    "kidney",
+                    "kidneyOld",
+                    "kidneyOrPotassium",
+                    "eatingDisorder",
+                    "alcohol35"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "benefits": {
+            "$ref": "#/$defs/text"
+          },
+          "mixed": {
+            "$ref": "#/$defs/text"
+          },
+          "safety": {
+            "$ref": "#/$defs/text"
+          },
+          "track": {
+            "$ref": "#/$defs/text"
+          },
+          "limits": {
+            "$ref": "#/$defs/text"
+          },
+          "targetSource": {
+            "$ref": "#/$defs/text"
+          },
+          "link": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "situation",
+          "action",
+          "effect",
+          "why",
+          "source",
+          "link"
+        ],
+        "properties": {
+          "situation": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "effect": {
+            "enum": [
+              "Block",
+              "See clinician first",
+              "Adapt"
+            ]
+          },
+          "why": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/text"
+          },
+          "link": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "maxMeasurements": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "glycation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "part",
+          "name",
+          "inputs",
+          "steps",
+          "food",
+          "note"
+        ],
+        "properties": {
+          "part": {
+            "enum": [
+              "28a",
+              "28b"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "food": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "category"
+                ],
+                "properties": {
+                  "category": {
+                    "const": true
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "eatingDisorder",
+                  "base",
+                  "kidney"
+                ],
+                "properties": {
+                  "eatingDisorder": {
+                    "type": "string"
+                  },
+                  "base": {
+                    "type": "string"
+                  },
+                  "kidney": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

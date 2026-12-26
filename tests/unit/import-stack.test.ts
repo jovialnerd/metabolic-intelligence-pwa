@@ -61,7 +61,7 @@ describe('stack.csv', () => {
     expect(plan.addStack.map((s) => s.ingredientId)).toEqual(['I07', 'I01', 'I02', 'I08']);
     expect(plan.addStack[0]).toMatchObject({ dose: 0.3, unit: 'g', window: 'winddown', product: 'Thorne Mg Bisglycinate', nsf: expect.any(String) });
     expect(plan.addStack[1]!.window).toBeTruthy(); // the data pack's own window
-    expect(plan.skipped[0]).toMatchObject({ count: 1, why: expect.stringContaining('not in data pack v08: Unobtainium') });
+    expect(plan.skipped[0]).toMatchObject({ count: 1, why: expect.stringContaining(`not in data pack ${pack.pack}: Unobtainium`) });
   });
 
   it('without the data pack, nothing is guessed', async () => {
@@ -79,7 +79,7 @@ describe('stack.csv', () => {
     const mg = activeStack(pack, FULL, rows, '2026-12-01').find((i) => i.ingredient.id === 'I07');
     expect(mg?.doseG).toBeCloseTo(0.3, 9);
     expect(activeStack(pack, FULL, rows, '2026-12-01').some((i) => i.ingredient.id === 'I02')).toBe(false); // stopped
-    expect(activeStack(pack, FULL, rows, '2026-10-01').find((i) => i.ingredient.id === 'I07')?.doseG).toBe(1.5); // before the change
+    expect(activeStack(pack, FULL, rows, '2026-10-01').find((i) => i.ingredient.id === 'I07')?.doseG).toBe(pack.ingredients.find((i) => i.id === 'I07')!.doseG); // before the change: the pack's dose
 
     const again = await planImport(d, await stack.parse(await csv(STACK)), ctx);
     expect(again.addStack).toHaveLength(0);
@@ -90,7 +90,7 @@ describe('stack.csv', () => {
     const third = await planImport(d, await stack.parse(await csv(edited)), ctx);
     expect(third.held.map((h) => h.kind)).toEqual(['changed', 'out_of_range']);
     expect(third.held[0]!.reason).toBe('Stored 300 mg (winddown), file has 200 mg (winddown).');
-    expect(third.held[1]!.reason).toMatch(/more than 10 times the v08 dose/);
+    expect(third.held[1]!.reason).toMatch(new RegExp(`more than 10 times the ${pack.pack} dose`));
     const kept = await commitImport(d, third, new Set([third.held[0]!.key]));
     expect(kept.stackAdded).toBe(1);
     expect(activeStack(pack, FULL, await d.stackConfig.toArray(), '2026-12-01').find((i) => i.ingredient.id === 'I07')?.doseG).toBeCloseTo(0.2, 9);
