@@ -107,13 +107,14 @@ object Bridge {
     }
 
     /** Opens the web app; false when no browser on the phone can host it. */
-    fun launch(activity: Activity): Boolean {
+    /** Opens the web app at `uri` (the app's start, or a launch shortcut's address since 1.0.4). */
+    fun launch(activity: Activity, uri: Uri = launchUri): Boolean {
         if (appContext == null) {
             appContext = activity.applicationContext
             log("App started (${BuildConfig.APPLICATION_ID} ${BuildConfig.VERSION_NAME}, process ${android.os.Process.myPid()}).")
         }
         session?.let {
-            open(activity, it)
+            open(activity, it, uri)
             return true
         }
         val browser = browserPackage(activity) ?: run {
@@ -133,7 +134,7 @@ object Bridge {
                 gate.reset()
                 val asked = s.validateRelationship(CustomTabsService.RELATION_USE_AS_ORIGIN, origin, null)
                 log("Asked Chrome to check use_as_origin for $origin: $asked")
-                open(activity, s)
+                open(activity, s, uri)
             }
 
             override fun onServiceDisconnected(name: ComponentName) {
@@ -147,9 +148,9 @@ object Bridge {
         return bound
     }
 
-    private fun open(activity: Activity, s: CustomTabsSession) {
-        log("Opening $launchUri")
-        TrustedWebActivityIntentBuilder(launchUri).build(s).launchTrustedWebActivity(activity)
+    private fun open(activity: Activity, s: CustomTabsSession, uri: Uri) {
+        log("Opening $uri")
+        TrustedWebActivityIntentBuilder(uri).build(s).launchTrustedWebActivity(activity)
     }
 
     /** Asks for a message channel once the page has loaded and Chrome has confirmed the site link. */

@@ -21,6 +21,10 @@ it grew out of answered on 2026-12-11 that the route works.
   long for one message, so the app reads it over the workout's window, from the app that wrote the
   workout, and sends a 5-second curve inside the workout's record. The hello lists
   `features: ["hrCurve"]`; the web app then asks once for a full sync to fill in older workouts.
+- **Launch shortcuts** (`ShortcutLinks.kt`, 1.0.4): long-press the app icon › Log a meal, Doses now or
+  Morning check-in opens the web app full screen at the same address as its own manifest shortcuts
+  (`#/today/food/now`, `#/today/doses`, `#/today/checkin`). They are published when the app starts,
+  so they appear after its first launch. Only addresses inside the app's own site are opened.
 - **Message channel** (`ChannelGate.kt`): asked for once per page load, after the page loads and
   Chrome confirms the site link. Chrome confirms the link again on every channel request, so asking
   on each confirmation looped (1.0.1 and earlier) and replaced the page's port mid-sync.
